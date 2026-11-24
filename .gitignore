@@ -1,8 +1,9 @@
 # ========== 仓库范围：仅保留指定目录 ==========
-# 入库目录：ai-test/ auto-explore/ case/ prop_new/ qualityflow/ tools/ webauto/
-# 其余顶层内容暂不入库
+# 入库目录：ai-test/ auto-explore/ case/ qualityflow/ tools/ webauto/
+# 其余顶层内容暂不入库（prop_new 为独立仓库，不作为子模块入库）
 /.screenshots/
 /.workbuddy/
+/prop_new/
 /backups/
 /config-backup/
 /db-exec-*/
