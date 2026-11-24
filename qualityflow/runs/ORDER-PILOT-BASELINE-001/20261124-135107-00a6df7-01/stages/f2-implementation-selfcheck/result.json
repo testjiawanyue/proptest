@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "flow_id": "F2",
+  "gate_id": "G2",
+  "module": "order-management",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "working_tree": {
+    "status": "dirty",
+    "diff_hash": "4d7b4e69d564273fab88eba56e2160c1d603eb16"
+  },
+  "environment_fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+  "started_at": "2026-11-24T13:51:08+08:00",
+  "finished_at": "2026-11-24T13:51:08+08:00",
+  "outcome": "pending",
+  "checks": [
+    {
+      "id": "SELF-001",
+      "title": "变更文件与任务范围一致",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-002",
+      "title": "后端构建通过",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-003",
+      "title": "前端构建和类型检查通过",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-004",
+      "title": "Lint 通过或无新增基线失败",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-005",
+      "title": "受影响的单元或组件测试通过",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-006",
+      "title": "失败已分类为代码、基线、环境或工具问题",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SEC-001",
+      "title": "无新增 Secret、Token 或生产凭据",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "ARCH-001",
+      "title": "架构和依赖规则未被明显破坏",
+      "status": "not_run",
+      "severity": "advisory",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    },
+    {
+      "id": "SELF-007",
+      "title": "工作树状态和差异哈希已记录",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:51:08+08:00",
+      "message": "待执行；不得将未执行视为通过",
+      "evidence": [],
+      "selected_attempt": null
+    }
+  ],
+  "evidence": [],
+  "summary": {
+    "total": 9,
+    "passed": 0,
+    "failed": 0,
+    "error": 0,
+    "unconfirmed": 0,
+    "not_run": 9,
+    "skipped": 0
+  },
+  "decision": {
+    "outcome": "pending",
+    "reason": "待执行和人工确认",
+    "decided_by": "待指定",
+    "decided_at": "2026-11-24T13:51:08+08:00",
+    "expires_at": null,
+    "exception_id": null
+  },
+  "source_refs": []
+}

@@ -1,0 +1,71 @@
+version: 1
+id: G1
+flow: F1
+name: 方案与计划准入
+owner_role: 开发负责人
+initial_mode: shadow
+target_mode: shadow-plus-manual-for-P0
+human_approval_required: true
+required_artifacts:
+  - plan.md
+  - impact.json
+  - test-plan.md
+  - data-plan.md
+  - rollback.md
+  - result.json
+  - result.md
+checks:
+  - id: PLAN-001
+    title: 变更影响覆盖前后端、SQL、模板、权限和测试
+    required: true
+    severity: blocking
+    source: automated
+    adapter: git
+  - id: PLAN-002
+    title: 接口契约、错误码和权限要求明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: http
+  - id: PLAN-003
+    title: 数据库迁移、前后检查和回滚明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: PLAN-004
+    title: 菜单、路由、按钮和接口权限影响明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: PLAN-005
+    title: 测试计划覆盖 L0-L5 和风险等级
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: PLAN-006
+    title: 测试数据、账号、环境和清理方式明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: PLAN-007
+    title: 回滚、降级、监控和恢复方案明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: PLAN-008
+    title: 跨模块依赖和兼容性风险已识别
+    required: true
+    severity: advisory
+    source: hybrid
+    adapter: manual
+  - id: PLAN-009
+    title: 方案评审意见已关闭或登记
+    required: true
+    severity: blocking
+    source: manual
+    adapter: manual

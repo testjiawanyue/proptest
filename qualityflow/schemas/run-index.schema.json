@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run-index.schema.json",
+  "title": "运行全局索引",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "runs"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "generated_at": {"type": ["string", "null"], "format": "date-time"},
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "change_id", "module", "risk_level", "commit", "gate_status", "result_path"],
+        "properties": {
+          "run_id": {"type": "string"},
+          "change_id": {"type": "string"},
+          "module": {"type": "string"},
+          "risk_level": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]},
+          "commit": {"type": "string"},
+          "environment_fingerprint": {"type": ["string", "null"]},
+          "working_tree": {"type": ["string", "null"]},
+          "latest_stage": {"type": ["string", "null"]},
+          "gate_status": {"type": "string", "enum": ["pass", "conditional_pass", "block", "waive", "pending", "not_run", "error"]},
+          "started_at": {"type": ["string", "null"], "format": "date-time"},
+          "updated_at": {"type": ["string", "null"], "format": "date-time"},
+          "result_path": {"type": "string"}
+        }
+      }
+    }
+  }
+}

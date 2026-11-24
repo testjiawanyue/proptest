@@ -1,0 +1,29 @@
+version: 1
+id: shadow-first
+description: 前五流程首轮影子运行配置
+gate_overrides:
+  G0:
+    mode: shadow
+    human_approval_required: true
+  G1:
+    mode: shadow
+    human_approval_required: true
+  G2:
+    mode: shadow-deterministic
+    human_approval_required: false
+  G3:
+    mode: shadow
+    human_approval_required: true
+  G4:
+    mode: manual-blocking-with-automatic-shadow
+    human_approval_required: true
+automation:
+  fail_closed_on_tool_error: true
+  allow_silent_pass: false
+  require_evidence_for_pass: true
+  require_current_commit_binding: true
+  allow_legacy_evidence_as_current: false
+human_controls:
+  independent_review_required: true
+  g4_signoff_required: true
+  redline_waiver_allowed: false

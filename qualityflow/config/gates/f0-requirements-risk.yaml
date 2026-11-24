@@ -1,0 +1,63 @@
+version: 1
+id: G0
+flow: F0
+name: 需求与风险准入
+owner_role: 需求负责人
+initial_mode: shadow
+target_mode: shadow-plus-manual
+human_approval_required: true
+required_artifacts:
+  - requirements-baseline.md
+  - risk-register.md
+  - traceability.md
+  - result.json
+  - result.md
+checks:
+  - id: REQ-001
+    title: 需求和 Spec 版本可追溯
+    required: true
+    severity: blocking
+    source: automated
+    adapter: spec
+  - id: REQ-002
+    title: 范围和非范围明确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: REQ-003
+    title: 验收条件可执行且可观察
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: REQ-004
+    title: REQ/BR 编号与测试资产映射
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: spec
+  - id: RISK-001
+    title: 风险等级已判定
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: RISK-002
+    title: 数据、权限、文件、并发和时区风险已识别
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: manual
+  - id: RISK-003
+    title: 未决问题有负责人和截止时间
+    required: true
+    severity: blocking
+    source: manual
+    adapter: manual
+  - id: ENV-001
+    title: 测试数据、账号和环境需求已识别
+    required: true
+    severity: advisory
+    source: manual
+    adapter: manual

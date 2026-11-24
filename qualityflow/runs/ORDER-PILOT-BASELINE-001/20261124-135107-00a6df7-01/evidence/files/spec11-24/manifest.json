@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "baseline_id": "spec11-24",
+  "captured_at": "2026-11-24T13:51:19+08:00",
+  "source_root": "E:\\proptest\\spec\\spec11-24",
+  "authority": "业务需求当前事实源",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "files": [
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-10-order/spec.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-10-order-spec.md",
+      "size": 44658,
+      "last_write_time": "2026-11-19T23:19:57+08:00",
+      "sha256": "7e01eb3401aacf6d269cba226ec2cd49d294996a30a44886c496819b01b0e9d9"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-10-order/validation.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-10-order-validation.md",
+      "size": 37684,
+      "last_write_time": "2026-11-19T23:19:57+08:00",
+      "sha256": "1094b4ac8e22587ca641d42b515c1ce1f677fc7462c03e428e59515393be8930"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-11-shipment/spec.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-11-shipment-spec.md",
+      "size": 70241,
+      "last_write_time": "2026-11-21T00:09:55+08:00",
+      "sha256": "f2c52ebeff0f07c0da0d6c92c4724ab2a40b18a7a0159457edfe906aed8c7bdc"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-11-shipment/validation.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-11-shipment-validation.md",
+      "size": 48300,
+      "last_write_time": "2026-11-21T00:09:55+08:00",
+      "sha256": "e765d24f1623c1dce87b59e6b882a2d6efa58a969ad1151176ec3712677f9022"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-19-order-batch-print/spec.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-19-order-batch-print-spec.md",
+      "size": 17141,
+      "last_write_time": "2026-11-19T23:19:57+08:00",
+      "sha256": "487cdc54bf4e8cc23962ff598956a5ad7aeb11a99c723ad5cdf72aeedaf457ef"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/features/FEAT-19-order-batch-print/validation.md",
+      "snapshot_path": "evidence/files/spec11-24/FEAT-19-order-batch-print-validation.md",
+      "size": 13845,
+      "last_write_time": "2026-11-19T23:19:57+08:00",
+      "sha256": "8447413ec8177fccb2f138a54ba4de65da74b6f346bd34e215bd2eb84f949e29"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/authorization-rules.md",
+      "snapshot_path": "evidence/files/spec11-24/authorization-rules.md",
+      "size": 2596,
+      "last_write_time": "2026-09-30T01:21:34+08:00",
+      "sha256": "35b902e08bddfc36affff8b4840270816e0feac3ccc22dc6afd287c48893d485"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/business-time/spec.md",
+      "snapshot_path": "evidence/files/spec11-24/business-time-spec.md",
+      "size": 5231,
+      "last_write_time": "2026-10-30T12:07:29+08:00",
+      "sha256": "aee4c99b460da0f5a5d3f374e9fcd8a90ede1ee3107fa1c534460357de0d7079"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/business-time/validation.md",
+      "snapshot_path": "evidence/files/spec11-24/business-time-validation.md",
+      "size": 6544,
+      "last_write_time": "2026-10-30T12:07:29+08:00",
+      "sha256": "bc1edc2502a7a79aaca60aaa8eb370b88f1b667938c77607527eb211f056804f"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/input-width-rules.md",
+      "snapshot_path": "evidence/files/spec11-24/input-width-rules.md",
+      "size": 5114,
+      "last_write_time": "2026-11-20T18:20:53+08:00",
+      "sha256": "a8d8b583be4790cf88d97913ea0723d0eb70897d6e23cc33fc0ec8e5ec587b8c"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/carrier-waybill-rules.md",
+      "snapshot_path": "evidence/files/spec11-24/carrier-waybill-rules.md",
+      "size": 14693,
+      "last_write_time": "2026-11-12T13:35:58+08:00",
+      "sha256": "0138eeae40576bf606e6fe66b6001375c1ad563b0acf2b991e82f3f2f99c2265"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/identity-history-rules.md",
+      "snapshot_path": "evidence/files/spec11-24/identity-history-rules.md",
+      "size": 9612,
+      "last_write_time": "2026-10-30T10:22:14+08:00",
+      "sha256": "f034f16e984f29316c3f1d703934d781a7b381332d7657b1920e3d4e7c1a89e0"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/shipping-notification-mail.md",
+      "snapshot_path": "evidence/files/spec11-24/shipping-notification-mail.md",
+      "size": 5536,
+      "last_write_time": "2026-11-04T09:58:36+08:00",
+      "sha256": "976178796e8fd81e5cd51a71665f3c2de26c16831c0d2af8944e332b67aa1cf3"
+    },
+    {
+      "source_path": "E:/proptest/spec/spec11-24/docs/baseline/top-navigation.md",
+      "snapshot_path": "evidence/files/spec11-24/top-navigation.md",
+      "size": 1862,
+      "last_write_time": "2026-11-23T23:04:26+08:00",
+      "sha256": "ccb5e23b464a46df4354811a1d9baae16fb8bf35b78fc1db89048906f38b5252"
+    }
+  ],
+  "authority_note": "spec11-24 is the current business requirements source for ORDER-PILOT-BASELINE-001",
+  "snapshot_policy": "Files are copied into the run evidence directory and hashed; external source changes do not alter this snapshot."
+}

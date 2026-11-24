@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "run_id": "YYYYMMDD-HHmmss-COMMIT7-01",
+  "change_id": "CHANGE-000",
+  "flow_id": "F0",
+  "gate_id": "G0",
+  "module": "order-management",
+  "commit": "0000000",
+  "working_tree": {
+    "status": "unknown",
+    "diff_hash": null
+  },
+  "environment_fingerprint": "ENVIRONMENT-FINGERPRINT",
+  "started_at": "2026-11-24T00:00:00+08:00",
+  "finished_at": "2026-11-24T00:00:00+08:00",
+  "outcome": "pending",
+  "checks": [
+    {
+      "id": "REQ-001",
+      "title": "需求和 Spec 版本可追溯",
+      "status": "not_run",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T00:00:00+08:00",
+      "message": "填写执行事实或未执行原因",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": null,
+          "redacted": false,
+          "description": "需求基线"
+        }
+      ],
+      "selected_attempt": null
+    }
+  ],
+  "evidence": [],
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 0,
+    "error": 0,
+    "unconfirmed": 0,
+    "not_run": 1,
+    "skipped": 0
+  },
+  "decision": {
+    "outcome": "pending",
+    "reason": "待执行和人工确认",
+    "decided_by": "待指定",
+    "decided_at": "2026-11-24T00:00:00+08:00",
+    "expires_at": null,
+    "exception_id": null
+  },
+  "source_refs": []
+}

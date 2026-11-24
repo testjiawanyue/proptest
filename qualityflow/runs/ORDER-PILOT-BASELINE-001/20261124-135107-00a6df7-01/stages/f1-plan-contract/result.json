@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "flow_id": "F1",
+  "gate_id": "G1",
+  "module": "order-management",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "working_tree": {
+    "status": "dirty",
+    "diff_hash": "4d7b4e69d564273fab88eba56e2160c1d603eb16"
+  },
+  "environment_fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+  "started_at": "2026-11-24T14:20:00+08:00",
+  "finished_at": "2026-11-24T15:25:18.4877763+08:00",
+  "outcome": "pass",
+  "checks": [
+    {
+      "id": "PLAN-001",
+      "title": "变更影响覆盖前后端、SQL、模板、权限和测试",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已完成 49 个关键源码、SQL、测试和模板文件的只读盘点，并形成前后端、数据库、模板、权限、测试和跨模块影响映射。",
+      "evidence": [
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/impact.json",
+          "sha256": "fc3ca8c5990bf500528b073b5ac8d004ccabf6a8cad8596a443a9542c3c338aa",
+          "redacted": false,
+          "description": "F1 结构化影响分析"
+        },
+        {
+          "type": "json",
+          "path": "evidence/f1/source-inventory.json",
+          "sha256": "45bc8b3bf76f37f0bb8db27cb83d29ca9f9e911273a20bb76280b12d521758cb",
+          "redacted": false,
+          "description": "关键源文件清单和 SHA256"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-002",
+      "title": "接口契约、错误码和权限要求明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已登记 33 个路由操作、请求字段、幂等/版本规则、文件边界和错误码；权限键和现状拒绝语义已结构化。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/contracts/api-contracts.md",
+          "sha256": "6667f696aa911082d375e5fc91479a3e1392a1a69b53fab875d76147a8eabec2",
+          "redacted": false,
+          "description": "接口契约基线"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/contracts/error-codes.md",
+          "sha256": "25cbb04389ca7c3a2a56f30c0a0114e4939559f9e20074be823f4ca0882bbf01",
+          "redacted": false,
+          "description": "错误码与失败契约"
+        },
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/contracts/permission-matrix.json",
+          "sha256": "87a116413787d36005920bd786e9a5eb80bd000de5845e2af00eeb228aa0ecae",
+          "redacted": false,
+          "description": "权限映射和待裁定语义"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-003",
+      "title": "数据库迁移、前后检查和回滚明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "明确本轮无数据库迁移；未来迁移的 preflight、备份、统计基线、后置校验、DDL 隐式提交和中断恢复规则已登记。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/data-plan.md",
+          "sha256": "7eb329b5fe68c4985652bbfc1b61d258e7f7866bc6cb860a5ce5152ede43084b",
+          "redacted": false,
+          "description": "数据库与数据计划"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/rollback.md",
+          "sha256": "c9b4a2f5e5372ff5a82d9466987604b354b6dbc0b4199d8deb400eaa111bc1b8",
+          "redacted": false,
+          "description": "回滚和恢复计划"
+        },
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/impact.json",
+          "sha256": "fc3ca8c5990bf500528b073b5ac8d004ccabf6a8cad8596a443a9542c3c338aa",
+          "redacted": false,
+          "description": "数据库对象与迁移风险影响"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-004",
+      "title": "菜单、路由、按钮和接口权限影响明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已映射订单和批量打印菜单、路由、组件、两个权限键、六维权限验证和副作用检查；批量打印权限的寄送写能力已登记待裁定。",
+      "evidence": [
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/contracts/permission-matrix.json",
+          "sha256": "87a116413787d36005920bd786e9a5eb80bd000de5845e2af00eeb228aa0ecae",
+          "redacted": false,
+          "description": "权限矩阵"
+        },
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/impact.json",
+          "sha256": "fc3ca8c5990bf500528b073b5ac8d004ccabf6a8cad8596a443a9542c3c338aa",
+          "redacted": false,
+          "description": "菜单和权限影响"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/plan.md",
+          "sha256": "234c6259a60f9b50b561fec0c9ab68895ec7c8d087f2dcce71d95457c59895ba",
+          "redacted": false,
+          "description": "解耦架构与权限方案"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-005",
+      "title": "测试计划覆盖 L0-L5 和风险等级",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "测试计划覆盖 23 项风险、L0～L5、9 个 Oracle、并发、幂等、失败注入、文件金样和实体打印；所有执行状态保持 not_run。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/test-plan.md",
+          "sha256": "dbecafe213be9c9d40e8d2bf4f2ae9602a1c4c1818e0b21cceff5708256304c4",
+          "redacted": false,
+          "description": "F1 测试计划"
+        },
+        {
+          "type": "json",
+          "path": "evidence/f1/oracle-mapping.json",
+          "sha256": "077176283462afa7ed8716afe34d16831a21985329c70c35a3c3052444a5fd86",
+          "redacted": false,
+          "description": "风险与 Oracle 映射"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-006",
+      "title": "测试数据、账号、环境和清理方式明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已定义 7 类身份、只读数据库账号、数据命名空间、种子、模板基线、环境重采和精确清理规则；6 个前置阻塞继续开放。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/data-plan.md",
+          "sha256": "7eb329b5fe68c4985652bbfc1b61d258e7f7866bc6cb860a5ce5152ede43084b",
+          "redacted": false,
+          "description": "数据、账号和环境计划"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f0-requirements-risk/risk-register.md",
+          "sha256": "c3ee4591d80c9185c1a8887193bba1af770f0f1425dcd6c72d24997aa43e4921",
+          "redacted": false,
+          "description": "F0 开放前置事项"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-007",
+      "title": "回滚、降级、监控和恢复方案明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已定义 R0～R5 回滚层级、数据库中断处理、模板/文件回退、质量引擎降级边界、监控指标和恢复演练要求。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/rollback.md",
+          "sha256": "c9b4a2f5e5372ff5a82d9466987604b354b6dbc0b4199d8deb400eaa111bc1b8",
+          "redacted": false,
+          "description": "回滚、降级、监控与恢复方案"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/plan.md",
+          "sha256": "234c6259a60f9b50b561fec0c9ab68895ec7c8d087f2dcce71d95457c59895ba",
+          "redacted": false,
+          "description": "方案中的回滚与观测摘要"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-008",
+      "title": "跨模块依赖和兼容性风险已识别",
+      "status": "passed",
+      "severity": "advisory",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T14:34:46.050956+08:00",
+      "message": "已识别登录权限、菜单配置、数据库约束、模板引擎、邮件、下载、打印设备、时区和质量引擎依赖及其验证方式。",
+      "evidence": [
+        {
+          "type": "json",
+          "path": "stages/f1-plan-contract/impact.json",
+          "sha256": "fc3ca8c5990bf500528b073b5ac8d004ccabf6a8cad8596a443a9542c3c338aa",
+          "redacted": false,
+          "description": "跨模块依赖与配置缺口"
+        },
+        {
+          "type": "markdown",
+          "path": "stages/f1-plan-contract/plan.md",
+          "sha256": "234c6259a60f9b50b561fec0c9ab68895ec7c8d087f2dcce71d95457c59895ba",
+          "redacted": false,
+          "description": "跨模块兼容性方案"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "PLAN-009",
+      "title": "方案评审意见已关闭或登记",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "manual",
+      "executed_at": "2026-11-24T15:25:18.4877763+08:00",
+      "message": "用户已明确同意 G1 评审通过，并对批量打印权限、Controller 路径补充、500/409 差异、无数据库迁移及权限拆分等事项作出裁定。",
+      "evidence": [
+        {
+          "type": "markdown",
+          "path": "evidence/manual/g1-review-checklist.md",
+          "sha256": "2122d95b457a436d2a52e168acb53ce950729c8aa5b6c1d2bd5e91faf6822259",
+          "redacted": false,
+          "description": "G1 评审清单与用户裁定记录"
+        },
+        {
+          "type": "markdown",
+          "path": "evidence/manual/g1-approval.md",
+          "sha256": "93df0a32fee2cfd50d5ade8760f7c588753082a827360059b559c78c616f28b7",
+          "redacted": false,
+          "description": "G1 用户裁定和审批记录"
+        }
+      ],
+      "selected_attempt": null
+    }
+  ],
+  "evidence": [
+    {
+      "type": "json",
+      "path": "stages/f1-plan-contract/impact.json",
+      "sha256": "fc3ca8c5990bf500528b073b5ac8d004ccabf6a8cad8596a443a9542c3c338aa",
+      "redacted": false,
+      "description": "F1 影响分析"
+    },
+    {
+      "type": "json",
+      "path": "evidence/f1/source-inventory.json",
+      "sha256": "45bc8b3bf76f37f0bb8db27cb83d29ca9f9e911273a20bb76280b12d521758cb",
+      "redacted": false,
+      "description": "源码与资产盘点"
+    },
+    {
+      "type": "json",
+      "path": "evidence/f1/oracle-mapping.json",
+      "sha256": "077176283462afa7ed8716afe34d16831a21985329c70c35a3c3052444a5fd86",
+      "redacted": false,
+      "description": "Oracle 映射"
+    },
+    {
+      "type": "markdown",
+      "path": "evidence/manual/g1-review-checklist.md",
+      "sha256": "2122d95b457a436d2a52e168acb53ce950729c8aa5b6c1d2bd5e91faf6822259",
+      "redacted": false,
+      "description": "G1 评审清单与用户裁定记录"
+    },
+    {
+      "type": "markdown",
+      "path": "evidence/manual/g1-approval.md",
+      "sha256": "93df0a32fee2cfd50d5ade8760f7c588753082a827360059b559c78c616f28b7",
+      "redacted": false,
+      "description": "G1 审批记录"
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "error": 0,
+    "unconfirmed": 0,
+    "not_run": 0,
+    "skipped": 0
+  },
+  "decision": {
+    "outcome": "pass",
+    "reason": "用户已明确同意 G1 评审通过；9 项必需检查全部通过。",
+    "decided_by": "张树旸（业务负责人/安全接口人）",
+    "decided_at": "2026-11-24T15:25:18.4877763+08:00",
+    "expires_at": null,
+    "exception_id": null
+  },
+  "source_refs": [
+    {
+      "system": "spec",
+      "path": "E:\\proptest\\spec\\spec11-24",
+      "kind": "business-requirements",
+      "usable_as_current_evidence": true
+    },
+    {
+      "system": "qualityflow",
+      "path": "stages/f0-requirements-risk",
+      "kind": "f0-baseline",
+      "usable_as_current_evidence": true
+    },
+    {
+      "system": "source-control",
+      "path": "E:\\proptest\\prop_new",
+      "kind": "working-tree",
+      "usable_as_current_evidence": true,
+      "note": "commit 00a6df7；工作树 dirty；仅只读盘点"
+    }
+  ]
+}

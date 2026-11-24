@@ -1,0 +1,533 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "generated_at": "2026-11-24T14:31:39.9201363+08:00",
+  "module": "order-management",
+  "risk_level": "P0",
+  "scope": "F1 订单管理静态方案与影响分析；本轮无业务代码、SQL 或模板变更",
+  "baseline": {
+    "spec": "E:\\proptest\\spec\\spec11-24",
+    "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+    "working_tree": "dirty",
+    "diff_hash": "4d7b4e69d564273fab88eba56e2160c1d603eb16",
+    "source_root": "E:\\proptest\\prop_new",
+    "environment_fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+    "environment_note": "仅 F0/F1 参考，F4 前必须重采"
+  },
+  "impact_summary": {
+    "backend_controllers": 4,
+    "backend_services": 4,
+    "backend_mappers": 3,
+    "frontend_pages": 6,
+    "frontend_api_files": 3,
+    "sql_assets": 8,
+    "core_tables": 20,
+    "template_families": 5,
+    "api_operations": 33,
+    "permission_keys": 2
+  },
+  "backend": {
+    "controllers": [
+      "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropOrderController.java",
+      "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropOrderRelationController.java",
+      "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropShipmentController.java",
+      "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropShipmentDocumentController.java"
+    ],
+    "services": [
+      "ruoyi-prop/src/main/java/com/ruoyi/prop/order/service/IPropOrderService.java",
+      "ruoyi-prop/src/main/java/com/ruoyi/prop/order/service/PropOrderRelationService.java",
+      "ruoyi-prop/src/main/java/com/ruoyi/prop/shipment/service/PropShipmentService.java",
+      "ruoyi-prop/src/main/java/com/ruoyi/prop/shipment/document/PropShipmentDocumentService.java"
+    ],
+    "mappers": [
+      "ruoyi-prop/src/main/resources/mapper/prop/order/PropOrderMapper.xml",
+      "ruoyi-prop/src/main/resources/mapper/prop/order/PropOrderRelationMapper.xml",
+      "ruoyi-prop/src/main/resources/mapper/prop/shipment/PropShipmentMapper.xml"
+    ],
+    "impact": "Controller 负责路由和鉴权；Service 负责状态、幂等和事务；Mapper 负责锁、版本和关系查询",
+    "required_layers": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  },
+  "frontend": {
+    "pages": [
+      "ruoyi-ui/src/views/prop/order/index.vue",
+      "ruoyi-ui/src/views/prop/order/detail.vue",
+      "ruoyi-ui/src/views/prop/order/form.vue",
+      "ruoyi-ui/src/views/prop/order/batchPrint.vue",
+      "ruoyi-ui/src/views/prop/shipment/ShipmentDrawer.vue",
+      "ruoyi-ui/src/views/prop/shipment/ShipmentDocumentModal.vue"
+    ],
+    "api_files": [
+      "ruoyi-ui/src/api/prop/order.js",
+      "ruoyi-ui/src/api/prop/shipment.js",
+      "ruoyi-ui/src/api/prop/shipmentDocuments.js"
+    ],
+    "state_and_rules": [
+      "ruoyi-ui/src/views/prop/order/orderCommandState.mjs",
+      "ruoyi-ui/src/views/prop/order/orderFormRules.mjs",
+      "ruoyi-ui/src/views/prop/shipment/shipmentDocumentState.mjs",
+      "ruoyi-ui/src/views/prop/shipment/shipmentDraft.mjs"
+    ],
+    "impact": "页面、路由、按钮、下载、表单版本和错误提示必须与 API/DB/文件契约一致",
+    "required_layers": [
+      "L0",
+      "L1",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  },
+  "database": {
+    "current_migration": false,
+    "migration_execution": "本轮禁止执行任何 SQL",
+    "core_tables": [
+      "prop_order",
+      "prop_order_line",
+      "prop_order_operation",
+      "prop_order_create_request",
+      "prop_order_customer_create_request",
+      "prop_fulfillment_sequence",
+      "prop_customer_address",
+      "prop_customer_contact",
+      "prop_product_order_relation",
+      "prop_product_first_shipment_fact",
+      "prop_product_binding",
+      "prop_product",
+      "prop_shipment",
+      "prop_shipment_product",
+      "prop_shipment_reservation",
+      "prop_shipment_file",
+      "prop_base_data",
+      "sys_config",
+      "sys_dict_type",
+      "sys_dict_data"
+    ],
+    "sql_assets": [
+      "sql/c03_order_wp1.sql",
+      "sql/c03_shipment_wp2.sql",
+      "sql/c03_order_relation_wp3.sql",
+      "sql/c03_shipment_documents_wp4.sql",
+      "sql/c03_order_guarantee_receipt_status.sql",
+      "sql/c03_order_party_contact_details.sql",
+      "sql/c03_order_three_carrier_templates.sql",
+      "sql/c03_order_mail_notification.sql"
+    ],
+    "migration_risk": "历史脚本包含一次性 DDL、前置守卫和菜单/配置写入；MySQL DDL 隐式提交，不能承诺整体事务回滚",
+    "required_layers": [
+      "L0",
+      "L2",
+      "L4",
+      "L5"
+    ]
+  },
+  "templates": [
+    {
+      "family": "delivery-note",
+      "versions": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "latest": "v3",
+      "source": "ruoyi-prop/src/main/resources/prop/order-documents/delivery-note",
+      "required_checks": [
+        "manifest",
+        "template-version",
+        "fields",
+        "page-count",
+        "sha256",
+        "visual"
+      ]
+    },
+    {
+      "family": "guarantee",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "latest": "v2",
+      "source": "ruoyi-prop/src/main/resources/prop/order-documents/guarantee",
+      "required_checks": [
+        "manifest",
+        "template-version",
+        "fields",
+        "page-count",
+        "sha256",
+        "visual"
+      ]
+    },
+    {
+      "family": "waybill-yamato",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "latest": "v2",
+      "source": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/yamato",
+      "binary_template": "ruoyi-prop/src/main/resources/prop/waybill-templates/yamato/v2/template.xlsx",
+      "required_checks": [
+        "fields",
+        "page-count",
+        "content-disposition",
+        "sha256",
+        "visual",
+        "physical-print"
+      ]
+    },
+    {
+      "family": "waybill-sagawa",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "latest": "v2",
+      "source": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/sagawa",
+      "binary_template": "ruoyi-prop/src/main/resources/prop/waybill-templates/sagawa/v2/template.xlsx",
+      "required_checks": [
+        "fields",
+        "page-count",
+        "content-disposition",
+        "sha256",
+        "visual",
+        "physical-print"
+      ]
+    },
+    {
+      "family": "waybill-fukuyama",
+      "versions": [
+        "v1"
+      ],
+      "latest": "v1",
+      "source": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/fukuyama",
+      "binary_template": "ruoyi-prop/src/main/resources/prop/waybill-templates/fukuyama/v1/template.xlsx",
+      "required_checks": [
+        "fields",
+        "page-count",
+        "content-disposition",
+        "sha256",
+        "visual",
+        "physical-print"
+      ]
+    }
+  ],
+  "permissions": {
+    "keys": [
+      "prop:order:page",
+      "prop:orderBatchPrint:page"
+    ],
+    "menu_objects": [
+      {
+        "name": "订单管理",
+        "path": "orders",
+        "component": "prop/order/index",
+        "route_name": "PropOrders",
+        "permission": "prop:order:page"
+      },
+      {
+        "name": "送り状一括生成",
+        "path": "batch-print",
+        "component": "prop/order/batchPrint",
+        "route_name": "PropOrderBatchPrint",
+        "permission": "prop:orderBatchPrint:page"
+      }
+    ],
+    "endpoint_policy": [
+      {
+        "group": "order",
+        "keys": [
+          "prop:order:page"
+        ]
+      },
+      {
+        "group": "relation",
+        "keys": [
+          "prop:order:page"
+        ]
+      },
+      {
+        "group": "shipment-create",
+        "keys": [
+          "prop:order:page"
+        ]
+      },
+      {
+        "group": "shipment-other",
+        "keys": [
+          "prop:order:page",
+          "prop:orderBatchPrint:page"
+        ],
+        "mode": "any"
+      },
+      {
+        "group": "single-document",
+        "keys": [
+          "prop:order:page",
+          "prop:orderBatchPrint:page"
+        ],
+        "mode": "any"
+      },
+      {
+        "group": "batch-print",
+        "keys": [
+          "prop:orderBatchPrint:page"
+        ]
+      }
+    ],
+    "required_checks": [
+      "menu",
+      "route",
+      "button",
+      "api",
+      "direct-url",
+      "side-effect"
+    ],
+    "open_semantic_decision": "batch-print 权限是否应允许寄送写接口，须由业务负责人和安全接口人裁定"
+  },
+  "tests": {
+    "backend_tests": [
+      "ruoyi-prop/src/test/java/com/ruoyi/prop/order/mapper/PropOrderMapperContractTest.java",
+      "ruoyi-prop/src/test/java/com/ruoyi/prop/shipment/service/PropShipmentServiceTest.java",
+      "ruoyi-prop/src/test/java/com/ruoyi/prop/shipment/mapper/PropShipmentQualificationMapperTest.java",
+      "ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropShipmentSpringAssemblyTest.java",
+      "ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropShipmentDocumentControllerTest.java"
+    ],
+    "frontend_focus_tests": [
+      "ruoyi-ui/tests/prop-order-command-state.test.mjs",
+      "ruoyi-ui/tests/prop-order-framework.test.mjs",
+      "ruoyi-ui/tests/prop-shipment.test.mjs",
+      "ruoyi-ui/tests/prop-shipment-documents.test.mjs",
+      "ruoyi-ui/tests/batch-identity-http.test.mjs"
+    ],
+    "additional_regression": [
+      "ruoyi-ui/tests/prop-postal-code.test.mjs",
+      "ruoyi-ui/tests/navigation-routes.test.mjs",
+      "ruoyi-ui/tests/business-time.test.mjs",
+      "ruoyi-ui/tests/input-width.test.mjs"
+    ],
+    "required_layers": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  },
+  "cross_module_dependencies": [
+    {
+      "name": "登录、角色与菜单",
+      "risk": "P0",
+      "evidence": [
+        "sys_menu 只读查询",
+        "登录态请求",
+        "直访与副作用检查"
+      ]
+    },
+    {
+      "name": "sys_config 与模板路径",
+      "risk": "P0",
+      "evidence": [
+        "配置键值",
+        "模板 manifest",
+        "文件 SHA256"
+      ]
+    },
+    {
+      "name": "MySQL 约束与锁",
+      "risk": "P0",
+      "evidence": [
+        "唯一索引",
+        "外键",
+        "并发请求与只读快照"
+      ]
+    },
+    {
+      "name": "Redis 或应用缓存",
+      "risk": "P1",
+      "evidence": [
+        "环境指纹",
+        "服务可达性",
+        "关键请求一致性"
+      ]
+    },
+    {
+      "name": "模板引擎与 PDF/XLSX 文件",
+      "risk": "P0",
+      "evidence": [
+        "文件可打开",
+        "页数",
+        "关键字段",
+        "金样"
+      ]
+    },
+    {
+      "name": "邮件正文和版本",
+      "risk": "P1",
+      "evidence": [
+        "草稿版本",
+        "正文快照",
+        "文件记录"
+      ]
+    },
+    {
+      "name": "浏览器下载与路由",
+      "risk": "P1",
+      "evidence": [
+        "Playwright Trace",
+        "截图",
+        "下载文件"
+      ]
+    },
+    {
+      "name": "实体打印设备",
+      "risk": "P0",
+      "evidence": [
+        "验收人签字",
+        "打印照片",
+        "页数清单"
+      ]
+    },
+    {
+      "name": "Asia/Tokyo 业务时区",
+      "risk": "P0",
+      "evidence": [
+        "UI/API/DB/日志边界日期"
+      ]
+    },
+    {
+      "name": "质量引擎与本项目工作树",
+      "risk": "P1",
+      "evidence": [
+        "提交",
+        "diff hash",
+        "配置快照"
+      ]
+    }
+  ],
+  "configuration_gaps": [
+    {
+      "id": "CFG-ORD-001",
+      "severity": "follow-up",
+      "finding": "order-management.yaml backend 路径未覆盖 ruoyi-admin 的四个 Controller",
+      "impact": "影响静态清单和影响分析完整性",
+      "proposed_action": "在 qualityflow 配置变更中增加精确路径规则",
+      "not_done_in_this_run": true,
+      "g1_decision": "同意补充；作为 qualityflow 配置完善项跟踪"
+    },
+    {
+      "id": "CFG-ORD-002",
+      "severity": "advisory",
+      "finding": "模板规则目前主要依赖 path_rules 与人工清单，未形成模块级 template_rules",
+      "impact": "模板版本和哈希扫描可能漏项",
+      "proposed_action": "新增模板家族、版本、manifest 和 binary 模板规则",
+      "not_done_in_this_run": true
+    }
+  ],
+  "open_items": [
+    {
+      "id": "D-ORD-003",
+      "severity": "blocking",
+      "item": "测试账号矩阵和角色准备",
+      "owner": "张树旸",
+      "due": "2026-11-27",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-004",
+      "severity": "blocking",
+      "item": "只读数据库账号",
+      "owner": "张树旸",
+      "due": "2026-11-27",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-005",
+      "severity": "blocking",
+      "item": "测试数据种子、隔离和清理",
+      "owner": "张树旸、贾婉月",
+      "due": "2026-11-28",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-006",
+      "severity": "blocking",
+      "item": "模板 CRLF、manifest 哈希和基线",
+      "owner": "张树旸",
+      "due": "2026-11-27",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-007",
+      "severity": "blocking",
+      "item": "实体打印验收人和签字格式",
+      "owner": "张树旸、贾婉月",
+      "due": "2026-12-01",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-008",
+      "severity": "blocking",
+      "item": "当前环境指纹重采",
+      "owner": "张树旸",
+      "due": "2026-11-27",
+      "status": "open"
+    },
+    {
+      "id": "D-ORD-009",
+      "severity": "blocking",
+      "item": "批量打印权限是否允许寄送写操作",
+      "owner": "张树旸",
+      "due": "G1 评审前",
+      "status": "closed",
+      "decision": "允许批量打印权限调用寄送后续写操作和单个文件接口"
+    },
+    {
+      "id": "D-ORD-010",
+      "severity": "blocking",
+      "item": "Controller 路径规则配置缺口",
+      "owner": "贾婉月",
+      "due": "G1 评审前",
+      "status": "approved-for-follow-up",
+      "decision": "同意补充 Controller 路径规则；不修改订单业务代码"
+    },
+    {
+      "id": "G1-Q-006",
+      "severity": "advisory",
+      "item": "稳定业务错误子码补充",
+      "owner": "开发、质量",
+      "due": "后续错误契约改进",
+      "status": "recorded"
+    }
+  ],
+  "evidence_refs": [
+    "evidence/f1/source-inventory.json",
+    "stages/f0-requirements-risk/risk-register.md",
+    "stages/f0-requirements-risk/traceability.md",
+    "stages/f1-plan-contract/contracts/api-contracts.md",
+    "stages/f1-plan-contract/contracts/error-codes.md",
+    "stages/f1-plan-contract/contracts/permission-matrix.json",
+    "stages/f1-plan-contract/test-plan.md",
+    "stages/f1-plan-contract/data-plan.md",
+    "stages/f1-plan-contract/rollback.md"
+  ],
+  "disclaimer": "本影响分析已完成 G1 评审，但仍是设计与跟踪基线，不代表任何代码、数据库、模板或权限已验证通过",
+  "g1_decisions": {
+    "approved": true,
+    "decided_by": "张树旸（业务负责人/安全接口人）",
+    "decided_at": "2026-11-24",
+    "batch_print_shipment_write": "allowed",
+    "controller_path_supplement": "approved",
+    "default_500_to_409": "not_unified_record_current_behavior",
+    "database_migration": "none_this_run",
+    "split_page_write_permissions": "approved_for_follow_up",
+    "stable_business_error_codes": "recorded_for_follow_up",
+    "f4_prerequisites": "D-ORD-003 至 D-ORD-008 保持开放，但属于 F4 前置，不阻断 G1"
+  }
+}

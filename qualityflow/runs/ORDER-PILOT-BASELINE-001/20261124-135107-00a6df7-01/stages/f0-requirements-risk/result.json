@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "flow_id": "F0",
+  "gate_id": "G0",
+  "module": "order-management",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "working_tree": {
+    "status": "dirty",
+    "diff_hash": "4d7b4e69d564273fab88eba56e2160c1d603eb16"
+  },
+  "environment_fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+  "started_at": "2026-11-24T13:51:08+08:00",
+  "finished_at": "2026-11-24T14:17:53+08:00",
+  "outcome": "pass",
+  "checks": [
+    {
+      "id": "REQ-001",
+      "title": "需求和 Spec 版本可追溯",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "automated",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "已绑定 spec11-24 事实源、14 个文件快照、当前提交和工作树状态。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "evidence/files/spec11-24/manifest.json",
+          "sha256": "3c7f2c6103c423b1358dd0f2b0eff257cddb40bade4b8f4c6f14eda50e319cf8",
+          "redacted": false,
+          "description": "spec11-24 需求文件快照清单及 SHA256"
+        },
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        },
+        {
+          "type": "file",
+          "path": "evidence/git/worktree-status.txt",
+          "sha256": "543d4341f9e5cec67679877bd9608028dce0e34607344e5bd378042569607cf3",
+          "redacted": false,
+          "description": "当前提交和工作树状态"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "REQ-002",
+      "title": "范围和非范围明确",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "范围、非范围、禁止事项和本轮阶段边界已明确。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        },
+        {
+          "type": "file",
+          "path": "evidence/manual/g0-scope-confirmation.md",
+          "sha256": "2251a75ec0fb7f7978044d87c315fb2321a0d73b76d1b822c3db4383bfe3e683",
+          "redacted": false,
+          "description": "用户确认的范围、事实源和执行边界"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "REQ-003",
+      "title": "验收条件可执行且可观察",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "F0 层级验收条件、验证层和证据要求已逐项登记；具体 Oracle 与可执行断言在 F1 继续细化。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        },
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/traceability.md",
+          "sha256": "5ae15c0c2ca9106ed48c93b5f3cca9d45207073e0ca7b0d1a7e1523d549745f4",
+          "redacted": false,
+          "description": "需求、验收和验证层追溯矩阵"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "REQ-004",
+      "title": "REQ/BR 编号与测试资产映射",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "40 条需求或规则已映射 75 个 VAL 标题和 45 个补充章节，共 120 个标题级追溯条目；覆盖缺口已登记。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/traceability.md",
+          "sha256": "5ae15c0c2ca9106ed48c93b5f3cca9d45207073e0ca7b0d1a7e1523d549745f4",
+          "redacted": false,
+          "description": "需求、验收和验证层追溯矩阵"
+        },
+        {
+          "type": "file",
+          "path": "evidence/files/spec11-24/manifest.json",
+          "sha256": "3c7f2c6103c423b1358dd0f2b0eff257cddb40bade4b8f4c6f14eda50e319cf8",
+          "redacted": false,
+          "description": "spec11-24 需求文件快照清单及 SHA256"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "RISK-001",
+      "title": "风险等级已判定",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "模块整体风险判定为 P0；登记 23 项风险，其中 P0 17 项、P1 5 项、P2 1 项。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/risk-register.md",
+          "sha256": "c3ee4591d80c9185c1a8887193bba1af770f0f1425dcd6c72d24997aa43e4921",
+          "redacted": false,
+          "description": "F0 风险登记册"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "RISK-002",
+      "title": "数据、权限、文件、并发和时区风险已识别",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "hybrid",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "已覆盖数据一致性、权限直访、文件版本、并发事务、时区日期和实体打印等高风险面。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/risk-register.md",
+          "sha256": "c3ee4591d80c9185c1a8887193bba1af770f0f1425dcd6c72d24997aa43e4921",
+          "redacted": false,
+          "description": "F0 风险登记册"
+        },
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "RISK-003",
+      "title": "未决问题有负责人和截止时间",
+      "status": "passed",
+      "severity": "blocking",
+      "required": true,
+      "source": "manual",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "8 个决策项均登记责任人与截止时间；其中 2 项关闭、6 项开放，均未伪装为已验证。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/risk-register.md",
+          "sha256": "c3ee4591d80c9185c1a8887193bba1af770f0f1425dcd6c72d24997aa43e4921",
+          "redacted": false,
+          "description": "F0 风险登记册"
+        },
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        }
+      ],
+      "selected_attempt": null
+    },
+    {
+      "id": "ENV-001",
+      "title": "测试数据、账号和环境需求已识别",
+      "status": "passed",
+      "severity": "advisory",
+      "required": true,
+      "source": "manual",
+      "executed_at": "2026-11-24T13:57:12+08:00",
+      "message": "已识别 6 类账号、只读数据库、数据种子与清理、模板基线、实体打印和环境重采需求；当前均为待准备。",
+      "evidence": [
+        {
+          "type": "file",
+          "path": "stages/f0-requirements-risk/requirements-baseline.md",
+          "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+          "redacted": false,
+          "description": "F0 需求与范围基线"
+        },
+        {
+          "type": "file",
+          "path": "evidence/environment/environment-reference-2026-11-23.json",
+          "sha256": "b9803a5e9e6a80bf0230d306f4da153f19faab8102fb811467614c132c283489",
+          "redacted": false,
+          "description": "F0 参考环境指纹；F4 前必须重采"
+        }
+      ],
+      "selected_attempt": null
+    }
+  ],
+  "evidence": [
+    {
+      "type": "file",
+      "path": "evidence/files/spec11-24/manifest.json",
+      "sha256": "3c7f2c6103c423b1358dd0f2b0eff257cddb40bade4b8f4c6f14eda50e319cf8",
+      "redacted": false,
+      "description": "spec11-24 需求文件快照清单及 SHA256"
+    },
+    {
+      "type": "file",
+      "path": "stages/f0-requirements-risk/requirements-baseline.md",
+      "sha256": "3522ffc9bdede7816dd45a7afb289a755e9d94f3074b22eba730a2cf36c6bb3e",
+      "redacted": false,
+      "description": "F0 需求与范围基线"
+    },
+    {
+      "type": "file",
+      "path": "stages/f0-requirements-risk/risk-register.md",
+      "sha256": "c3ee4591d80c9185c1a8887193bba1af770f0f1425dcd6c72d24997aa43e4921",
+      "redacted": false,
+      "description": "F0 风险登记册"
+    },
+    {
+      "type": "file",
+      "path": "stages/f0-requirements-risk/traceability.md",
+      "sha256": "5ae15c0c2ca9106ed48c93b5f3cca9d45207073e0ca7b0d1a7e1523d549745f4",
+      "redacted": false,
+      "description": "需求、验收和验证层追溯矩阵"
+    },
+    {
+      "type": "file",
+      "path": "evidence/git/worktree-status.txt",
+      "sha256": "543d4341f9e5cec67679877bd9608028dce0e34607344e5bd378042569607cf3",
+      "redacted": false,
+      "description": "当前提交和工作树状态"
+    },
+    {
+      "type": "file",
+      "path": "evidence/manual/g0-scope-confirmation.md",
+      "sha256": "2251a75ec0fb7f7978044d87c315fb2321a0d73b76d1b822c3db4383bfe3e683",
+      "redacted": false,
+      "description": "用户确认的范围、事实源和执行边界"
+    },
+    {
+      "type": "file",
+      "path": "evidence/environment/environment-reference-2026-11-23.json",
+      "sha256": "b9803a5e9e6a80bf0230d306f4da153f19faab8102fb811467614c132c283489",
+      "redacted": false,
+      "description": "F0 参考环境指纹；F4 前必须重采"
+    },
+    {
+      "type": "file",
+      "path": "evidence/manual/g0-approval.md",
+      "sha256": "8f261f98acd88f059fd2fcb2c994e1cfa634e868aa2a08c9954bea71c41931d9",
+      "redacted": false,
+      "description": "用户明确批准 G0 的人工审批记录"
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "error": 0,
+    "unconfirmed": 0,
+    "not_run": 0,
+    "skipped": 0
+  },
+  "decision": {
+    "outcome": "pass",
+    "reason": "F0 的 8 项必需检查均为 passed，用户已明确批准 G0。批准仅表示需求与风险准入成立；6 个开放前置事项仍须在对应 F1/F4 活动前关闭或登记正式例外。",
+    "decided_by": "张树旸（业务负责人）",
+    "decided_at": "2026-11-24T14:17:53+08:00",
+    "expires_at": null,
+    "exception_id": null
+  },
+  "source_refs": [
+    {
+      "system": "spec",
+      "kind": "business-spec-baseline",
+      "path": "E:\\proptest\\spec\\spec11-24",
+      "usable_as_current_evidence": true,
+      "note": "F0 当前业务需求事实源，14 个文件已快照并记录 SHA256"
+    },
+    {
+      "system": "source-control",
+      "kind": "working-tree",
+      "path": "E:\\proptest\\prop_new",
+      "usable_as_current_evidence": true,
+      "note": "当前提交 00a6df7e9084fddbcfdc7b7362e7fdcfd625c093，工作树 dirty"
+    },
+    {
+      "system": "environment",
+      "kind": "reference-snapshot",
+      "path": "evidence/environment/environment-reference-2026-11-23.json",
+      "usable_as_current_evidence": true,
+      "note": "仅用于 F0 环境需求识别，F4 前必须按当前提交重采"
+    }
+  ]
+}
+

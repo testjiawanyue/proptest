@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "run_id": "YYYYMMDD-HHmmss-COMMIT7-01",
+  "change_id": "CHANGE-000",
+  "title": "变更标题",
+  "module": "order-management",
+  "risk_level": "P1",
+  "commit": "0000000",
+  "base_commit": null,
+  "working_tree": {
+    "status": "unknown",
+    "diff_hash": null,
+    "status_summary": "填写 git status 摘要"
+  },
+  "environment": {
+    "name": "local",
+    "fingerprint": "ENVIRONMENT-FINGERPRINT",
+    "captured_at": "2026-11-24T00:00:00+08:00",
+    "services": {}
+  },
+  "config_snapshot": {
+    "path": "config-snapshot",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "owners": {
+    "author": "实现作者",
+    "executor": "执行人",
+    "reviewer": "独立评审人",
+    "approver": "最终审批人"
+  },
+  "stages": [
+    {"flow_id": "F0", "gate_id": "G0", "config_path": "config-snapshot/gates/f0-requirements-risk.yaml", "result_path": "stages/f0-requirements-risk/result.json"},
+    {"flow_id": "F1", "gate_id": "G1", "config_path": "config-snapshot/gates/f1-plan-contract.yaml", "result_path": "stages/f1-plan-contract/result.json"},
+    {"flow_id": "F2", "gate_id": "G2", "config_path": "config-snapshot/gates/f2-implementation-selfcheck.yaml", "result_path": "stages/f2-implementation-selfcheck/result.json"},
+    {"flow_id": "F3", "gate_id": "G3", "config_path": "config-snapshot/gates/f3-independent-review.yaml", "result_path": "stages/f3-independent-review/result.json"},
+    {"flow_id": "F4", "gate_id": "G4", "config_path": "config-snapshot/gates/f4-layered-verification.yaml", "result_path": "stages/f4-layered-verification/result.json"}
+  ],
+  "source_refs": [
+    {
+      "system": "systemquality",
+      "kind": "reference",
+      "path": "E:\\proptest\\systemquality",
+      "run_id": null,
+      "usable_as_current_evidence": false,
+      "note": "历史资产仅作参考"
+    }
+  ],
+  "created_at": "2026-11-24T00:00:00+08:00",
+  "created_by": "创建人"
+}

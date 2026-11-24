@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "generated_at": "2026-11-24T14:33:21.2088875+08:00",
+  "status": "planned-not-executed",
+  "source_refs": [
+    "E:\\proptest\\systemquality\\oracles\\order-shipment-oracles.json",
+    "stages/f0-requirements-risk/traceability.md",
+    "stages/f1-plan-contract/contracts/api-contracts.md"
+  ],
+  "oracles": [
+    {
+      "id": "ORD-STATE-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-ORD-010",
+        "RISK-SHP-011"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "operation-history"
+      ],
+      "acceptance": "首次确认后寄送已寄出、确认人和时间存在、订单状态和关系/履约事实一致；重复确认不产生重复关系",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-DATA-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-ORD-010",
+        "RISK-SHP-010"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "acceptance": "订单数量、有效关系、寄送产品和剩余可发数量一致；超限无部分写入",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-FILE-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-SHP-013",
+        "RISK-SHP-014",
+        "RISK-SHP-015"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "file-content",
+        "sha256"
+      ],
+      "acceptance": "文件绑定正确寄送、类型、版本、模板和请求；可打开且字段/页数/名称正确",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-AUTH-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-ORD-016"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db-optional",
+        "file-side-effect"
+      ],
+      "acceptance": "未登录/无权限/越权直调均被拒绝且无副作用；前端隐藏不能替代后端校验",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-CARRIER-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-SHP-013",
+        "RISK-BAT-011"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "file-content"
+      ],
+      "acceptance": "承运商切换前后 prepare/create 状态一致，不生成错误模板或混合承运商文件",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-LIMIT-01",
+      "priority": "P1",
+      "risk_ids": [
+        "RISK-BAT-010"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "acceptance": "产品范围 99/100/101 边界有明确提示或拒绝，不静默截断",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-DIRECT-ACCESS-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-ORD-016"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "route"
+      ],
+      "acceptance": "无权限页面、路由、接口和文件下载拒绝行为一致",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-FILE-FAIL-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-SHP-014"
+      ],
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "file-side-effect",
+        "log"
+      ],
+      "acceptance": "渲染或流式输出失败时无假成功、无部分文件版本、可重试且可追踪",
+      "status": "not_run"
+    },
+    {
+      "id": "ORD-IDEMPOTENCY-01",
+      "priority": "P0",
+      "risk_ids": [
+        "RISK-SHP-012",
+        "RISK-SHP-016"
+      ],
+      "required_evidence": [
+        "api",
+        "db",
+        "file-content"
+      ],
+      "acceptance": "并发保存/删除/确认/文件生成只产生一次业务事实或一个版本；不同正文返回 4601",
+      "status": "not_run"
+    }
+  ],
+  "missing_oracle_rules": [
+    "P0 Oracle 不得以历史 systemquality 结果替代当前运行证据",
+    "Oracle 无执行证据时状态只能为 not_run/blocked/unconfirmed",
+    "实体打印需人工签字，不能由文件生成替代"
+  ]
+}

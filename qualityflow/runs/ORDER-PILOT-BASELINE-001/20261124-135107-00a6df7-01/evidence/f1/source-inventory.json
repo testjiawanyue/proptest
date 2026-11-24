@@ -1,0 +1,407 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-24T14:30:44.3526714+08:00",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "scope": "订单管理 F1 静态盘点；只读，不修改 prop_new",
+  "source_root": "E:\\proptest\\prop_new",
+  "summary": {
+    "total": 49,
+    "existing": 49,
+    "missing": 0
+  },
+  "files": [
+    {
+      "role": "backend-controller",
+      "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropOrderController.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\main\\java\\com\\ruoyi\\web\\controller\\prop\\PropOrderController.java",
+      "exists": true,
+      "bytes": 6680,
+      "sha256": "3fe1d02f5b839892c50331eaf95b4519d98464dff8c7b46807e8b9fe75650d15"
+    },
+    {
+      "role": "backend-controller",
+      "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropOrderRelationController.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\main\\java\\com\\ruoyi\\web\\controller\\prop\\PropOrderRelationController.java",
+      "exists": true,
+      "bytes": 1664,
+      "sha256": "ac9cfebc33296c559d8577eeb509fde556d9073fc4637546443d17d7cd4737b0"
+    },
+    {
+      "role": "backend-controller",
+      "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropShipmentController.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\main\\java\\com\\ruoyi\\web\\controller\\prop\\PropShipmentController.java",
+      "exists": true,
+      "bytes": 5194,
+      "sha256": "e4ed90226fe073760eba8a2bae23057761dc822814645e2e08eb53bfbdedb11f"
+    },
+    {
+      "role": "backend-controller",
+      "path": "ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropShipmentDocumentController.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\main\\java\\com\\ruoyi\\web\\controller\\prop\\PropShipmentDocumentController.java",
+      "exists": true,
+      "bytes": 3874,
+      "sha256": "a22993e30e8f5c81c2499c649f9cdf231e29d6f3de5f4cccf34afca776d296d4"
+    },
+    {
+      "role": "backend-service",
+      "path": "ruoyi-prop/src/main/java/com/ruoyi/prop/order/service/IPropOrderService.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\java\\com\\ruoyi\\prop\\order\\service\\IPropOrderService.java",
+      "exists": true,
+      "bytes": 1872,
+      "sha256": "7f3b9406dd1a62546a65a34feeb72c57bd6e5de90a83d6aae678b95d2bee3b9a"
+    },
+    {
+      "role": "backend-service",
+      "path": "ruoyi-prop/src/main/java/com/ruoyi/prop/order/service/PropOrderRelationService.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\java\\com\\ruoyi\\prop\\order\\service\\PropOrderRelationService.java",
+      "exists": true,
+      "bytes": 9791,
+      "sha256": "315de31779288cd3bea62beb644b06d64056ce6b98237c3bf67564aa487b725f"
+    },
+    {
+      "role": "backend-service",
+      "path": "ruoyi-prop/src/main/java/com/ruoyi/prop/shipment/service/PropShipmentService.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\java\\com\\ruoyi\\prop\\shipment\\service\\PropShipmentService.java",
+      "exists": true,
+      "bytes": 37872,
+      "sha256": "7a3e7e36ed7dffe45de5ada079063e63a7f9ccbd8d015423885bfad38dcbd256"
+    },
+    {
+      "role": "backend-service",
+      "path": "ruoyi-prop/src/main/java/com/ruoyi/prop/shipment/document/PropShipmentDocumentService.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\java\\com\\ruoyi\\prop\\shipment\\document\\PropShipmentDocumentService.java",
+      "exists": true,
+      "bytes": 30421,
+      "sha256": "c95de905fb7c95cade16950a29fb8ccca9da5e16c0122e63a54281c9e0c26a79"
+    },
+    {
+      "role": "backend-mapper",
+      "path": "ruoyi-prop/src/main/resources/mapper/prop/order/PropOrderMapper.xml",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\mapper\\prop\\order\\PropOrderMapper.xml",
+      "exists": true,
+      "bytes": 19773,
+      "sha256": "48d5ad79d3676235cc9f1227e48f7b6e8513e74ffa3b20eff5c65567ef355fce"
+    },
+    {
+      "role": "backend-mapper",
+      "path": "ruoyi-prop/src/main/resources/mapper/prop/order/PropOrderRelationMapper.xml",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\mapper\\prop\\order\\PropOrderRelationMapper.xml",
+      "exists": true,
+      "bytes": 3717,
+      "sha256": "4785efee4d0cb2c30bb39ea2d2593ae22825e17d24b6c92f7853b314771bb665"
+    },
+    {
+      "role": "backend-mapper",
+      "path": "ruoyi-prop/src/main/resources/mapper/prop/shipment/PropShipmentMapper.xml",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\mapper\\prop\\shipment\\PropShipmentMapper.xml",
+      "exists": true,
+      "bytes": 16314,
+      "sha256": "40c7550df852cf2ce0b20c4b7e2e747f4eeaec2a0784e58788cad2a9fdae2507"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/order/index.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\order\\index.vue",
+      "exists": true,
+      "bytes": 12567,
+      "sha256": "8ba5f3f33916c38c303f0c23ac06720ebee5a3f49ee91758a53f81c8e44295bf"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/order/detail.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\order\\detail.vue",
+      "exists": true,
+      "bytes": 45750,
+      "sha256": "08def012fd12650dee44d30d4e1ae3e55ffe26ba7489ad4c3115a015de6fa88e"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/order/form.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\order\\form.vue",
+      "exists": true,
+      "bytes": 50034,
+      "sha256": "2c84fd5a6385a6827370fd3b1e5e408fc44f23c182e054b5ce45afdc5df34678"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/order/batchPrint.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\order\\batchPrint.vue",
+      "exists": true,
+      "bytes": 12065,
+      "sha256": "77f6d7f9de84bb029adc797fb5693cb5ed1cc6d519eee86a5b39c4c2d2cf65c9"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/shipment/ShipmentDrawer.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\shipment\\ShipmentDrawer.vue",
+      "exists": true,
+      "bytes": 41691,
+      "sha256": "35d9959a7a1f34844d74c88592e5455529125f2856f7c6307732c82131f8aafc"
+    },
+    {
+      "role": "frontend-page",
+      "path": "ruoyi-ui/src/views/prop/shipment/ShipmentDocumentModal.vue",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\views\\prop\\shipment\\ShipmentDocumentModal.vue",
+      "exists": true,
+      "bytes": 23763,
+      "sha256": "43c51d6309532b6ffd52786d7e2a9350baf77bcfa26d757c6954d4b6469884ac"
+    },
+    {
+      "role": "frontend-api",
+      "path": "ruoyi-ui/src/api/prop/order.js",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\api\\prop\\order.js",
+      "exists": true,
+      "bytes": 2010,
+      "sha256": "7be21dc7917ac70997c167ba314a72b562a4f4ecbf7543c9c282fb904fd92b8b"
+    },
+    {
+      "role": "frontend-api",
+      "path": "ruoyi-ui/src/api/prop/shipment.js",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\api\\prop\\shipment.js",
+      "exists": true,
+      "bytes": 1425,
+      "sha256": "cd62c0806e5fd91b5dbc62d7a6b35d2660b83e679e862741c83ca5a6a49bbea9"
+    },
+    {
+      "role": "frontend-api",
+      "path": "ruoyi-ui/src/api/prop/shipmentDocuments.js",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\src\\api\\prop\\shipmentDocuments.js",
+      "exists": true,
+      "bytes": 1339,
+      "sha256": "e7a5cd55547518f04f2f09bf1430d127d4c42ace02631de8ab593d3a55e3b980"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_wp1.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_wp1.sql",
+      "exists": true,
+      "bytes": 10417,
+      "sha256": "f773fd1a498bcc91827b0faca43d0f27022f61dae0140ea75deef2728411cbf9"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_shipment_wp2.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_shipment_wp2.sql",
+      "exists": true,
+      "bytes": 9307,
+      "sha256": "8feaa77e1a6b1d03096b817a1927a05c045421b2bee0897519be31dfccbf2e89"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_relation_wp3.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_relation_wp3.sql",
+      "exists": true,
+      "bytes": 2907,
+      "sha256": "a015a11ad20514e6a25d7e8396e3061e2f89a4b5cb3f24c79a97f80def0c42bf"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_shipment_documents_wp4.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_shipment_documents_wp4.sql",
+      "exists": true,
+      "bytes": 10576,
+      "sha256": "5693f45befa1c68aeb55917600de7cbf41a122f0bc2c0e87c3f533fb0394e799"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_guarantee_receipt_status.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_guarantee_receipt_status.sql",
+      "exists": true,
+      "bytes": 850,
+      "sha256": "088fe7f9cb8640b1d39d261f92d2efd02c0d395c75842d50a6c82ba27c2ef464"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_party_contact_details.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_party_contact_details.sql",
+      "exists": true,
+      "bytes": 2176,
+      "sha256": "74bbf69277a39a3520ae903cc1c7ce7bc9c052fd292e23427b6b306d5e94f73f"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_three_carrier_templates.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_three_carrier_templates.sql",
+      "exists": true,
+      "bytes": 1813,
+      "sha256": "560737b8200cab190ca730b9c9adfa2c0e1ecb468804bc5bccdc72a880b410b3"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_order_mail_notification.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_order_mail_notification.sql",
+      "exists": true,
+      "bytes": 3828,
+      "sha256": "196d6ad7789b70c41b9c00731c77ffd6ef242bfbefab6db94dff707d1ede15f2"
+    },
+    {
+      "role": "sql",
+      "path": "sql/c03_readonly_preflight.sql",
+      "absolute_path": "E:\\proptest\\prop_new\\sql\\c03_readonly_preflight.sql",
+      "exists": true,
+      "bytes": 2259,
+      "sha256": "06f08b9238322f8c00f45ff6d5d66f114c997e2ac4f15ea18eebb25859fa0bd3"
+    },
+    {
+      "role": "test",
+      "path": "ruoyi-prop/src/test/java/com/ruoyi/prop/order/mapper/PropOrderMapperContractTest.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\test\\java\\com\\ruoyi\\prop\\order\\mapper\\PropOrderMapperContractTest.java",
+      "exists": true,
+      "bytes": 18095,
+      "sha256": "410090ff8e3b95810b184ec797f0b234a5659d5110e02da3d3f988f003d5d1f2"
+    },
+    {
+      "role": "test",
+      "path": "ruoyi-prop/src/test/java/com/ruoyi/prop/shipment/service/PropShipmentServiceTest.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\test\\java\\com\\ruoyi\\prop\\shipment\\service\\PropShipmentServiceTest.java",
+      "exists": true,
+      "bytes": 47741,
+      "sha256": "4cafdb35363f2f05193e4a09f11c95c577fda4829e080f3b390bff19a9211179"
+    },
+    {
+      "role": "test",
+      "path": "ruoyi-prop/src/test/java/com/ruoyi/prop/shipment/mapper/PropShipmentQualificationMapperTest.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\test\\java\\com\\ruoyi\\prop\\shipment\\mapper\\PropShipmentQualificationMapperTest.java",
+      "exists": true,
+      "bytes": 3997,
+      "sha256": "9d28a888277f573c3b7aed19b93f16eec240fa5ea144d5b4e280f498bcc783e5"
+    },
+    {
+      "role": "test",
+      "path": "ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropShipmentSpringAssemblyTest.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\test\\java\\com\\ruoyi\\web\\controller\\prop\\PropShipmentSpringAssemblyTest.java",
+      "exists": true,
+      "bytes": 4039,
+      "sha256": "5659f4be997c96c534a8d8eb5b5fe6634c17693e6d1b2e1deee0a74628e14965"
+    },
+    {
+      "role": "test",
+      "path": "ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropShipmentDocumentControllerTest.java",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-admin\\src\\test\\java\\com\\ruoyi\\web\\controller\\prop\\PropShipmentDocumentControllerTest.java",
+      "exists": true,
+      "bytes": 6527,
+      "sha256": "95fb6dd29e6acb5ab351446c464452101c3e7609d707d36c7073c7c81ab2a091"
+    },
+    {
+      "role": "frontend-test",
+      "path": "ruoyi-ui/tests/prop-order-command-state.test.mjs",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\tests\\prop-order-command-state.test.mjs",
+      "exists": true,
+      "bytes": 71601,
+      "sha256": "24fbe54666b51546ef375a52230beaef73195669dc74bbc53f000325c7fe9736"
+    },
+    {
+      "role": "frontend-test",
+      "path": "ruoyi-ui/tests/prop-order-framework.test.mjs",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\tests\\prop-order-framework.test.mjs",
+      "exists": true,
+      "bytes": 47943,
+      "sha256": "7720ccc6522ab32d6075c0ed049453521509135e2d2ffd2d0156f8d2b69a7507"
+    },
+    {
+      "role": "frontend-test",
+      "path": "ruoyi-ui/tests/prop-shipment.test.mjs",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\tests\\prop-shipment.test.mjs",
+      "exists": true,
+      "bytes": 28403,
+      "sha256": "b6b2159969e9f5b4a0b73213077d9ef5964994717e113929dfe52dc91d73d19d"
+    },
+    {
+      "role": "frontend-test",
+      "path": "ruoyi-ui/tests/prop-shipment-documents.test.mjs",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\tests\\prop-shipment-documents.test.mjs",
+      "exists": true,
+      "bytes": 49984,
+      "sha256": "40f77e0b3052913aecb98dea3dd64e55c5f83dbfd8a82b894455e3336af2f760"
+    },
+    {
+      "role": "frontend-test",
+      "path": "ruoyi-ui/tests/batch-identity-http.test.mjs",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-ui\\tests\\batch-identity-http.test.mjs",
+      "exists": true,
+      "bytes": 2747,
+      "sha256": "f5d4d2a06cc74a394d27b7fd35535139d39c84efe0faf67d8f136c402cdcfd34"
+    },
+    {
+      "role": "template-manifest",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/delivery-note/v3/manifest.json",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\delivery-note\\v3\\manifest.json",
+      "exists": true,
+      "bytes": 232,
+      "sha256": "4158cae5562bc4c0fa584f919cf1d198ca198f05f08d38b15776ab3969ae9719"
+    },
+    {
+      "role": "template",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/delivery-note/v3/template.xhtml",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\delivery-note\\v3\\template.xhtml",
+      "exists": true,
+      "bytes": 195,
+      "sha256": "93375fba71a5ff8560aae29ced47812122608699d220c83e12aa657921437437"
+    },
+    {
+      "role": "template-manifest",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/guarantee/v2/manifest.json",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\guarantee\\v2\\manifest.json",
+      "exists": true,
+      "bytes": 233,
+      "sha256": "67c2e70b0201450c0f3e5ca730e667469f5bf56d491d9d8f66b477928b889253"
+    },
+    {
+      "role": "template",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/guarantee/v2/template.xhtml",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\guarantee\\v2\\template.xhtml",
+      "exists": true,
+      "bytes": 4453,
+      "sha256": "e3000c0665e742e1778082d8996779a445b3c6fbdfb0cec095bec7e3c2cdf49b"
+    },
+    {
+      "role": "template-manifest",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/yamato/v2/manifest.json",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\waybill\\yamato\\v2\\manifest.json",
+      "exists": true,
+      "bytes": 1666,
+      "sha256": "93e78db8df4e78e13843086dc4a1bbda3d34ba1040d9d8a0a867a887085f3bce"
+    },
+    {
+      "role": "template-manifest",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/sagawa/v2/manifest.json",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\waybill\\sagawa\\v2\\manifest.json",
+      "exists": true,
+      "bytes": 1691,
+      "sha256": "db854157afa983a37badbb85dad66ef16f3b05e75fce0698bd2f009e5351ef0b"
+    },
+    {
+      "role": "template-manifest",
+      "path": "ruoyi-prop/src/main/resources/prop/order-documents/waybill/fukuyama/v1/manifest.json",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\order-documents\\waybill\\fukuyama\\v1\\manifest.json",
+      "exists": true,
+      "bytes": 1691,
+      "sha256": "f04b69e437b46da1cc8d8aabf67c6aca7342f1d2177197a0fe33adbc9f232d3a"
+    },
+    {
+      "role": "template",
+      "path": "ruoyi-prop/src/main/resources/prop/waybill-templates/yamato/v2/template.xlsx",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\yamato\\v2\\template.xlsx",
+      "exists": true,
+      "bytes": 11799,
+      "sha256": "7552cbd064365f220ef0ee5a339807470a390f3dc9f64fab30fc5626ea8766bf"
+    },
+    {
+      "role": "template",
+      "path": "ruoyi-prop/src/main/resources/prop/waybill-templates/sagawa/v2/template.xlsx",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\sagawa\\v2\\template.xlsx",
+      "exists": true,
+      "bytes": 12062,
+      "sha256": "e1dc4c333c6ed301add3922eb4d517403073509af441a7e44e11e41138dd054c"
+    },
+    {
+      "role": "template",
+      "path": "ruoyi-prop/src/main/resources/prop/waybill-templates/fukuyama/v1/template.xlsx",
+      "absolute_path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\fukuyama\\v1\\template.xlsx",
+      "exists": true,
+      "bytes": 12270,
+      "sha256": "7cf2ad06e5cbe636b0dc3ba68ad361b9b60c7df7888d70e54b025de983489789"
+    }
+  ]
+}

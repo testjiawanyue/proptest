@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-24T15:25:49+08:00",
+  "runs": [
+    {
+      "run_id": "20261124-135107-00a6df7-01",
+      "change_id": "ORDER-PILOT-BASELINE-001",
+      "title": "订单管理模块质量验证试点-需求与风险基线",
+      "module": "order-management",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+      "working_tree": "dirty",
+      "latest_stage": "F1",
+      "latest_progress": "9/9 passed",
+      "gate_status": "pass",
+      "started_at": "2026-11-24T13:51:08+08:00",
+      "updated_at": "2026-11-24T15:25:18.4877763+08:00",
+      "result_path": "ORDER-PILOT-BASELINE-001/20261124-135107-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-11-24T14:17:53+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-11-24T15:25:18.4877763+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pending",
+          "progress": "0/9 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-11-24T13:51:08+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pending",
+          "progress": "0/8 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-11-24T13:51:08+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "pending",
+          "progress": "0/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-11-24T13:51:08+08:00"
+        }
+      ]
+    }
+  ]
+}

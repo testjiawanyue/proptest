@@ -1,0 +1,339 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "generated_at": "2026-11-24T14:32:38.4055311+08:00",
+  "source": "当前提交 00a6df7 的 Controller @PreAuthorize、sys_menu SQL 和前端路由/页面",
+  "status": "G1 已评审通过；权限契约已确认，权限执行测试仍未运行",
+  "permission_keys": [
+    {
+      "key": "prop:order:page",
+      "meaning": "订单页面级访问权限；当前同时用于订单、关系、创建寄送、寄送后续操作和单个文件接口"
+    },
+    {
+      "key": "prop:orderBatchPrint:page",
+      "meaning": "批量打印页面权限；当前同时被代码用于寄送后续写操作和单个文件接口"
+    }
+  ],
+  "roles": [
+    {
+      "id": "order-admin",
+      "keys": [
+        "prop:order:page"
+      ],
+      "intended": "订单管理和寄送业务操作"
+    },
+    {
+      "id": "order-page-only",
+      "keys": [
+        "prop:order:page"
+      ],
+      "intended": "仅订单页面权限的受控账号；因当前无写权限子键，能力与 order-admin 相同"
+    },
+    {
+      "id": "shipment-operator",
+      "keys": [
+        "prop:order:page"
+      ],
+      "intended": "寄送操作账号；现状必须复用订单页面权限"
+    },
+    {
+      "id": "batch-print-only",
+      "keys": [
+        "prop:orderBatchPrint:page"
+      ],
+      "intended": "仅批量打印页面权限"
+    },
+    {
+      "id": "order-and-batch",
+      "keys": [
+        "prop:order:page",
+        "prop:orderBatchPrint:page"
+      ],
+      "intended": "同时具备订单和批量打印页面权限"
+    },
+    {
+      "id": "no-permission",
+      "keys": [],
+      "intended": "已登录但无订单相关权限"
+    },
+    {
+      "id": "unauthenticated",
+      "keys": [],
+      "intended": "无登录态"
+    }
+  ],
+  "menu_objects": [
+    {
+      "object": "订单管理",
+      "type": "directory",
+      "path": "orders",
+      "component": null,
+      "route_name": "PropOrders",
+      "permission": "prop:order:page",
+      "visible_expected_for": [
+        "order-admin",
+        "order-page-only",
+        "shipment-operator",
+        "order-and-batch"
+      ]
+    },
+    {
+      "object": "订单列表",
+      "type": "menu",
+      "path": "index",
+      "component": "prop/order/index",
+      "route_name": "PropOrderIndex",
+      "permission": "prop:order:page",
+      "visible_expected_for": [
+        "order-admin",
+        "order-page-only",
+        "shipment-operator",
+        "order-and-batch"
+      ]
+    },
+    {
+      "object": "送り状一括生成",
+      "type": "menu",
+      "path": "batch-print",
+      "component": "prop/order/batchPrint",
+      "route_name": "PropOrderBatchPrint",
+      "permission": "prop:orderBatchPrint:page",
+      "visible_expected_for": [
+        "batch-print-only",
+        "order-and-batch"
+      ]
+    }
+  ],
+  "endpoint_requirements": [
+    {
+      "group": "order",
+      "endpoint_ids": [
+        "API-ORD-001",
+        "API-ORD-002",
+        "API-ORD-003",
+        "API-ORD-004",
+        "API-ORD-005",
+        "API-ORD-006",
+        "API-ORD-007",
+        "API-ORD-008",
+        "API-ORD-009",
+        "API-ORD-010",
+        "API-ORD-011",
+        "API-ORD-012"
+      ],
+      "mode": "all",
+      "keys": [
+        "prop:order:page"
+      ]
+    },
+    {
+      "group": "relation",
+      "endpoint_ids": [
+        "API-REL-001",
+        "API-REL-002"
+      ],
+      "mode": "all",
+      "keys": [
+        "prop:order:page"
+      ]
+    },
+    {
+      "group": "shipment-create",
+      "endpoint_ids": [
+        "API-SHP-001"
+      ],
+      "mode": "all",
+      "keys": [
+        "prop:order:page"
+      ]
+    },
+    {
+      "group": "shipment-other",
+      "endpoint_ids": [
+        "API-SHP-002",
+        "API-SHP-003",
+        "API-SHP-004",
+        "API-SHP-005",
+        "API-SHP-006",
+        "API-SHP-007",
+        "API-SHP-008",
+        "API-SHP-009",
+        "API-SHP-010"
+      ],
+      "mode": "any",
+      "keys": [
+        "prop:order:page",
+        "prop:orderBatchPrint:page"
+      ]
+    },
+    {
+      "group": "single-document",
+      "endpoint_ids": [
+        "API-DOC-001",
+        "API-DOC-002",
+        "API-DOC-003",
+        "API-DOC-004"
+      ],
+      "mode": "any",
+      "keys": [
+        "prop:order:page",
+        "prop:orderBatchPrint:page"
+      ]
+    },
+    {
+      "group": "batch-print",
+      "endpoint_ids": [
+        "API-BAT-001",
+        "API-BAT-002",
+        "API-BAT-003",
+        "API-BAT-004",
+        "API-BAT-005"
+      ],
+      "mode": "all",
+      "keys": [
+        "prop:orderBatchPrint:page"
+      ]
+    }
+  ],
+  "expected_matrix": [
+    {
+      "role": "order-admin",
+      "authenticated": true,
+      "order_menu": true,
+      "order_route": true,
+      "order_api": true,
+      "relation_api": true,
+      "shipment_create": true,
+      "shipment_other": true,
+      "single_document": true,
+      "batch_menu": false,
+      "batch_api": false
+    },
+    {
+      "role": "order-page-only",
+      "authenticated": true,
+      "order_menu": true,
+      "order_route": true,
+      "order_api": true,
+      "relation_api": true,
+      "shipment_create": true,
+      "shipment_other": true,
+      "single_document": true,
+      "batch_menu": false,
+      "batch_api": false
+    },
+    {
+      "role": "shipment-operator",
+      "authenticated": true,
+      "order_menu": true,
+      "order_route": true,
+      "order_api": true,
+      "relation_api": true,
+      "shipment_create": true,
+      "shipment_other": true,
+      "single_document": true,
+      "batch_menu": false,
+      "batch_api": false
+    },
+    {
+      "role": "batch-print-only",
+      "authenticated": true,
+      "order_menu": false,
+      "order_route": false,
+      "order_api": false,
+      "relation_api": false,
+      "shipment_create": false,
+      "shipment_other": true,
+      "single_document": true,
+      "batch_menu": true,
+      "batch_api": true
+    },
+    {
+      "role": "order-and-batch",
+      "authenticated": true,
+      "order_menu": true,
+      "order_route": true,
+      "order_api": true,
+      "relation_api": true,
+      "shipment_create": true,
+      "shipment_other": true,
+      "single_document": true,
+      "batch_menu": true,
+      "batch_api": true
+    },
+    {
+      "role": "no-permission",
+      "authenticated": true,
+      "order_menu": false,
+      "order_route": false,
+      "order_api": false,
+      "relation_api": false,
+      "shipment_create": false,
+      "shipment_other": false,
+      "single_document": false,
+      "batch_menu": false,
+      "batch_api": false
+    },
+    {
+      "role": "unauthenticated",
+      "authenticated": false,
+      "order_menu": false,
+      "order_route": false,
+      "order_api": false,
+      "relation_api": false,
+      "shipment_create": false,
+      "shipment_other": false,
+      "single_document": false,
+      "batch_menu": false,
+      "batch_api": false
+    }
+  ],
+  "verification_dimensions": [
+    "menu",
+    "route",
+    "button",
+    "api",
+    "direct-url",
+    "db-side-effect",
+    "file-side-effect"
+  ],
+  "side_effect_checks": [
+    "被拒绝的订单写请求不得新增或修改 prop_order、prop_order_line、prop_order_operation",
+    "被拒绝的寄送写请求不得新增或删除 prop_shipment、prop_shipment_product、prop_shipment_reservation",
+    "被拒绝的确认请求不得产生 prop_product_order_relation 或履约事实",
+    "被拒绝的文件请求不得新增 prop_shipment_file 或磁盘/对象存储文件",
+    "被拒绝的批量打印请求不得生成 Excel/PDF 文件或回写状态"
+  ],
+  "disclaimer": "expected_matrix 描述已由 G1 确认的当前代码声明行为，不是执行结果；所有权限仍为 not_run",
+  "review_decisions": [
+    {
+      "id": "D-ORD-009",
+      "decision": "允许 prop:orderBatchPrint:page 调用寄送后续写操作和单个文件接口",
+      "status": "closed",
+      "decided_by": "张树旸（业务负责人/安全接口人）",
+      "decided_at": "2026-11-24"
+    },
+    {
+      "id": "G1-Q-005",
+      "decision": "需要拆分订单写、寄送写等页面级/按钮权限；本轮保留现实现作为 F4 验证基线",
+      "status": "recorded",
+      "decided_by": "张树旸（业务负责人/安全接口人）",
+      "decided_at": "2026-11-24"
+    }
+  ],
+  "historical_questions": [
+    {
+      "id": "D-ORD-009",
+      "question": "仅持有 prop:orderBatchPrint:page 是否应允许寄送保存、产品增删、确认寄出和邮件文件生成？",
+      "resolution": "允许",
+      "status": "closed"
+    },
+    {
+      "id": "PERM-002",
+      "question": "仅有 prop:order:page 时，订单读、写、寄送写是否继续复用同一个页面权限，不拆分按钮/写权限？",
+      "resolution": "不再视为最终目标；后续拆分订单写、寄送写等权限",
+      "status": "closed"
+    }
+  ]
+}

@@ -1,3 +1,21 @@
+# ========== 仓库范围：仅保留指定目录 ==========
+# 入库目录：ai-test/ auto-explore/ case/ prop_new/ qualityflow/ tools/ webauto/
+# 其余顶层内容暂不入库
+/.screenshots/
+/.workbuddy/
+/backups/
+/config-backup/
+/db-exec-*/
+/logs/
+/spec/
+/systemquality/
+/_v4_build/
+/_归档/
+/测试流程/
+/agent-browser-readme.md
+/Agent.md
+/update-prop.ps1
+
 # ========== 依赖 ==========
 node_modules/
 __pycache__/

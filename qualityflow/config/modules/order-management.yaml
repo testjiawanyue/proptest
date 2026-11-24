@@ -1,0 +1,143 @@
+version: 1
+id: order-management
+name: 订单管理
+status: pilot
+owner_roles:
+  business: 业务负责人
+  development: 开发负责人
+  quality: 质量负责人
+  security: 安全接口人
+  release: 发布负责人
+
+features:
+  - id: FEAT-10-order
+    name: 订单管理
+    spec: ../../../spec/spec11-24/docs/features/FEAT-10-order/spec.md
+    validation: ../../../spec/spec11-24/docs/features/FEAT-10-order/validation.md
+  - id: FEAT-11-shipment
+    name: 寄送
+    spec: ../../../spec/spec11-24/docs/features/FEAT-11-shipment/spec.md
+    validation: ../../../spec/spec11-24/docs/features/FEAT-11-shipment/validation.md
+  - id: FEAT-19-order-batch-print
+    name: 订单批量打印
+    spec: ../../../spec/spec11-24/docs/features/FEAT-19-order-batch-print/spec.md
+    validation: ../../../spec/spec11-24/docs/features/FEAT-19-order-batch-print/validation.md
+
+path_rules:
+  backend:
+    - ../../../prop_new/ruoyi-prop/src/main/java/com/ruoyi/prop/order/**
+    - ../../../prop_new/ruoyi-prop/src/main/java/com/ruoyi/prop/shipment/**
+  frontend:
+    - ../../../prop_new/ruoyi-ui/src/views/prop/order/**
+    - ../../../prop_new/ruoyi-ui/src/views/prop/shipment/**
+    - ../../../prop_new/ruoyi-ui/src/api/prop/order/**
+    - ../../../prop_new/ruoyi-ui/src/api/prop/shipment/**
+  sql:
+    - ../../../prop_new/sql/**
+  tests:
+    - ../../../prop_new/ruoyi-prop/src/test/**
+    - ../../../prop_new/ruoyi-ui/tests/**
+  docs:
+    - ../../../spec/spec11-24/docs/features/FEAT-10-order/**
+    - ../../../spec/spec11-24/docs/features/FEAT-11-shipment/**
+    - ../../../spec/spec11-24/docs/features/FEAT-19-order-batch-print/**
+
+default_risk:
+  order_state: P0
+  shipment_write: P0
+  permission: P0
+  file_output: P0
+  batch_print: P1
+  list_and_display: P2
+  documentation: P3
+
+risk_keywords:
+  P0:
+    - permission
+    - shipment
+    - 寄送
+    - 纳品书
+    - 保障确认书
+    - 面单
+    - checksum
+    - transaction
+  P1:
+    - batch
+    - 批量打印
+    - 100
+    - export
+    - 导出
+  P2:
+    - list
+    - view
+    - 展示
+  P3:
+    - docs
+    - 文档
+
+layers:
+  P0: [L0, L1, L2, L3, L4, L5]
+  P1: [L0, L1, L2, L3, L4]
+  P2: [L0, L1, L4-lite]
+  P3: [L0-lite]
+
+oracles:
+  source: ../../../systemquality/oracles/order-shipment-oracles.json
+  required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
+  additional_candidates:
+    - id: ORD-CARRIER-01
+      title: 寄送承运商切换前后 prepare/create 状态一致
+      risk: P0
+    - id: ORD-LIMIT-01
+      title: 超过 100 台时有明确提示或拒绝
+      risk: P1
+    - id: ORD-DIRECT-ACCESS-01
+      title: 无权限直接访问页面和接口的拒绝行为一致
+      risk: P0
+    - id: ORD-FILE-FAIL-01
+      title: 文件生成失败时 UI、API、数据库和文件版本一致
+      risk: P0
+    - id: ORD-IDEMPOTENCY-01
+      title: 并发保存、删除和确认寄出不产生重复或部分写入
+      risk: P0
+
+account_matrix:
+  - role: order-admin
+    expected: allow-order-and-shipment
+  - role: order-page-only
+    expected: allow-order-page-only
+  - role: batch-print-only
+    expected: allow-batch-print-only
+  - role: shipment-operator
+    expected: allow-shipment-actions
+  - role: no-permission
+    expected: deny-all
+  - role: direct-access-only
+    expected: deny-or-explicit-safe-behavior
+
+manual_acceptance:
+  physical_print: true
+  visual_check: true
+  business_signoff: true
+  required_fields:
+    - printer_or_device
+    - operator
+    - checked_at
+    - document_version
+    - result
+    - evidence_path
+
+evidence_requirements:
+  ui: screenshot-and-trace
+  api: request-response-and-status
+  db: readonly-query-result-before-after
+  files: path-sha256-and-structured-fields
+  permissions: matrix-result-and-side-effect-check
+  manual: signed-record-with-role-and-time
+
+source_assets:
+  legacy_gate_config: ../../../systemquality/quality-gates.json
+  legacy_oracles: ../../../systemquality/oracles/order-shipment-oracles.json
+  legacy_g2_report: ../../../systemquality/12-W1-08-G2影子编排与失败分类.md
+  environment_fingerprint: ../../../systemquality/environments/2026-11-23-environment-fingerprint.json
+  responsibility: ../../../systemquality/00-责任人与审批台账.md

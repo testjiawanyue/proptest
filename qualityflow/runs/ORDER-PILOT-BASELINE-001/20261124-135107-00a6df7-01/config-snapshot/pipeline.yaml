@@ -1,0 +1,90 @@
+version: 1
+project: PROP
+description: PROP 前五流程质量编排配置
+status: architecture-baseline
+current_scope:
+  flows: [F0, F1, F2, F3, F4]
+  gates: [G0, G1, G2, G3, G4]
+  pilot_module: order-management
+  release_flows_enabled: false
+
+sources:
+  merged_baseline: ../06-统一体系合并基线.md
+  flow_architecture: ../07-前五流程架构.md
+  result_specification: ../08-验证结果落地规范.md
+  pilot_checklist: ../09-订单试点前五流程实施清单.md
+  legacy_gate_config: ../../systemquality/quality-gates.json
+  legacy_evidence_root: ../../systemquality
+  responsibility_source: ../../systemquality/00-责任人与审批台账.md
+
+flows:
+  - id: F0
+    name: 需求与风险
+    gate: G0
+    config: gates/f0-requirements-risk.yaml
+    result_dir: f0-requirements-risk
+    entry: 需求或缺陷来源已登记
+    exit: 需求、风险、验收条件和责任已确认
+  - id: F1
+    name: 方案与计划
+    gate: G1
+    config: gates/f1-plan-contract.yaml
+    result_dir: f1-plan-contract
+    entry: G0 允许进入方案阶段
+    exit: 方案、契约、测试、数据、回滚和影响已确认
+  - id: F2
+    name: 实现与自检
+    gate: G2
+    config: gates/f2-implementation-selfcheck.yaml
+    result_dir: f2-implementation-selfcheck
+    entry: G1 允许进入实现阶段
+    exit: 构建、静态检查、定向测试和 Secret 自检完成
+  - id: F3
+    name: 独立评审
+    gate: G3
+    config: gates/f3-independent-review.yaml
+    result_dir: f3-independent-review
+    entry: G2 结果可供独立评审
+    exit: 需求、架构、安全、测试和证据通过独立评审
+  - id: F4
+    name: 分层验证
+    gate: G4
+    config: gates/f4-layered-verification.yaml
+    result_dir: f4-layered-verification
+    entry: G3 允许进入候选验证
+    exit: 分层验证和业务 Oracle 完成并有人工准出
+
+status_model:
+  check_statuses: [passed, failed, error, unconfirmed, not_run, skipped]
+  gate_outcomes: [pass, conditional_pass, block, waive, pending, not_run, error]
+  pass_requires:
+    - 所有 required=true 的检查均为 passed
+    - 所有必需证据路径存在
+    - 运行身份、提交、环境指纹和配置快照一致
+    - 适用时存在人工审批
+  forbidden_pass_conditions:
+    - 任一 required=true 的检查为 failed
+    - 任一 required=true 的检查为 error
+    - 任一 required=true 的检查为 not_run
+    - 任一 required=true 的检查为 pending
+    - 工作树状态缺失
+    - 历史证据未标记 usable_as_current_evidence=false 而被当作当前证据
+
+run_layout:
+  root: ../runs/<change-id>/<run-id>
+  manifest: run-manifest.json
+  stage_root: stages
+  result_json: result.json
+  result_markdown: result.md
+  evidence_root: evidence
+  config_snapshot: config-snapshot
+  global_index_json: ../runs/index.json
+  global_index_markdown: ../runs/index.md
+
+security:
+  database_access: read-only-by-default
+  application_writes: through-test-api-or-ui-only
+  secret_scan_required: true
+  redact_sensitive_data: true
+  forbid_production_credentials: true
+  forbid_business_code_imports: true

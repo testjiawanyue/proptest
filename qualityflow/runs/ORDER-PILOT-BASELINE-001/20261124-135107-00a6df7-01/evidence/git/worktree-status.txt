@@ -1,0 +1,16 @@
+# git baseline
+
+branch: main
+commit: 00a6df7e9084fddbcfdc7b7362e7fdcfd625c093
+tracked_diff_hash_sha1: 4d7b4e69d564273fab88eba56e2160c1d603eb16
+working_tree: dirty
+
+## status
+
+ M ruoyi-ui/config/eslint/.eslintrc-auto-import.json
+ M ruoyi-ui/package.json
+ M ruoyi-ui/src/types/auto-imports.d.ts
+ M ruoyi-ui/src/types/components.d.ts
+ M ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs
+?? sql/cleanup_auto_test_data.sql
+?? sql/clear_all_prop_data.sql

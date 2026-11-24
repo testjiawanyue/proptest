@@ -1,0 +1,104 @@
+version: 1
+id: G4
+flow: F4
+name: 分层验证与系统准出
+owner_role: 质量负责人
+initial_mode: manual-blocking-with-automatic-shadow
+target_mode: automatic-evidence-check-plus-manual-adjudication
+human_approval_required: true
+required_artifacts:
+  - verification-report.md
+  - layers.json
+  - oracle-results.json
+  - defects.json
+  - raw
+  - result.json
+  - result.md
+checks:
+  - id: VER-001
+    title: 环境、提交、数据和账号可追溯
+    required: true
+    severity: blocking
+    source: automated
+    adapter: environment
+  - id: VER-002
+    title: 按风险等级执行 L0-L5
+    required: true
+    severity: blocking
+    source: automated
+    adapter: evidence
+  - id: VER-003
+    title: UI 页面、菜单、路由和提示符合预期
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: browser
+  - id: VER-004
+    title: API 状态、响应、错误码和幂等符合契约
+    required: true
+    severity: blocking
+    source: automated
+    adapter: http
+  - id: VER-005
+    title: 数据库状态、数量、关系和版本一致
+    required: true
+    severity: blocking
+    source: automated
+    adapter: mysql-readonly
+  - id: VER-006
+    title: 文件存在、命名、字段、页数、Checksum 和版本正确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: files
+  - id: VER-007
+    title: 页面、接口、数据库和文件权限一致
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: security
+  - id: VER-008
+    title: 并发、重复提交和失败路径无部分写入
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: http
+  - id: VER-009
+    title: 失败已转为缺陷、环境问题、需求偏差或待定
+    required: true
+    severity: blocking
+    source: manual
+    adapter: manual
+  - id: VER-010
+    title: 残余风险和人工准出已签字
+    required: true
+    severity: blocking
+    source: manual
+    adapter: manual
+  - id: ORACLE-STATE-01
+    title: 订单状态、寄送记录和操作时间一致
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: mysql-readonly
+  - id: ORACLE-DATA-01
+    title: 面单数量、订单明细和数据库记录一致
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: mysql-readonly
+  - id: ORACLE-FILE-01
+    title: PDF 或 Excel 文件字段、页数、文件名和版本正确
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: files
+  - id: ORACLE-AUTH-01
+    title: 无权限账号不能访问或操作订单寄送功能
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: security
+oracles:
+  source: ../../../systemquality/oracles/order-shipment-oracles.json
+  required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]

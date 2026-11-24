@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261124-135107-00a6df7-01",
+  "change_id": "ORDER-PILOT-BASELINE-001",
+  "title": "订单管理模块质量验证试点-需求与风险基线",
+  "module": "order-management",
+  "risk_level": "P0",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "base_commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "working_tree": {
+    "status": "dirty",
+    "diff_hash": "4d7b4e69d564273fab88eba56e2160c1d603eb16",
+    "status_summary": "M ruoyi-ui/config/eslint/.eslintrc-auto-import.json; M ruoyi-ui/package.json; M ruoyi-ui/src/types/auto-imports.d.ts; M ruoyi-ui/src/types/components.d.ts; M ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs; ?? sql/cleanup_auto_test_data.sql; ?? sql/clear_all_prop_data.sql"
+  },
+  "environment": {
+    "name": "local-reference-2026-11-23",
+    "fingerprint": "22b04e2e67dbabd47ef7e121f033d15f3ba16315ddb9d185fa86cd49b18115ce",
+    "captured_at": "2026-11-23T15:43:59+08:00",
+    "services": {
+      "source_file": "E:\\proptest\\systemquality\\environments\\2026-11-23-environment-fingerprint.json",
+      "snapshot_file": "evidence/environment/environment-reference-2026-11-23.json",
+      "valid_for": "F0 requirements reference only",
+      "recapture_required_at": "F4"
+    }
+  },
+  "config_snapshot": {
+    "path": "config-snapshot",
+    "sha256": "df4dfa24a231fedafb368b026b3f6d87714857363e4bd1bb6f397ddbb95d8236"
+  },
+  "owners": {
+    "author": "张树旸（开发负责人）",
+    "executor": "贾婉月（质量负责人）",
+    "reviewer": "贾婉月（质量负责人）",
+    "approver": "张树旸（业务负责人）"
+  },
+  "stages": [
+    {
+      "flow_id": "F0",
+      "gate_id": "G0",
+      "config_path": "config-snapshot/gates/f0-requirements-risk.yaml",
+      "result_path": "stages/f0-requirements-risk/result.json"
+    },
+    {
+      "flow_id": "F1",
+      "gate_id": "G1",
+      "config_path": "config-snapshot/gates/f1-plan-contract.yaml",
+      "result_path": "stages/f1-plan-contract/result.json"
+    },
+    {
+      "flow_id": "F2",
+      "gate_id": "G2",
+      "config_path": "config-snapshot/gates/f2-implementation-selfcheck.yaml",
+      "result_path": "stages/f2-implementation-selfcheck/result.json"
+    },
+    {
+      "flow_id": "F3",
+      "gate_id": "G3",
+      "config_path": "config-snapshot/gates/f3-independent-review.yaml",
+      "result_path": "stages/f3-independent-review/result.json"
+    },
+    {
+      "flow_id": "F4",
+      "gate_id": "G4",
+      "config_path": "config-snapshot/gates/f4-layered-verification.yaml",
+      "result_path": "stages/f4-layered-verification/result.json"
+    }
+  ],
+  "source_refs": [
+    {
+      "system": "systemquality",
+      "kind": "legacy-assets",
+      "path": "E:\\proptest\\systemquality",
+      "run_id": null,
+      "usable_as_current_evidence": false,
+      "note": "历史门禁、Oracle、环境和证据仅作参考，不自动作为当前运行证据"
+    },
+    {
+      "system": "spec",
+      "kind": "business-spec-baseline",
+      "path": "E:\\proptest\\spec\\spec11-24",
+      "run_id": null,
+      "usable_as_current_evidence": true,
+      "note": "F0 current business requirements source; 14-file snapshot and SHA256 manifest under evidence/files/spec11-24"
+    },
+    {
+      "system": "source-control",
+      "kind": "working-tree",
+      "path": "E:\\proptest\\prop_new",
+      "run_id": null,
+      "usable_as_current_evidence": true,
+      "note": "commit and dirty state bound in run-manifest; full status under evidence/git/worktree-status.txt"
+    }
+  ],
+  "created_at": "2026-11-24T13:51:08+08:00",
+  "created_by": "贾婉月（质量负责人）"
+}

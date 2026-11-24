@@ -1,0 +1,1055 @@
+#!/usr/bin/env python3
+r"""qualityflow 前五流程配置、运行目录和索引工具。
+
+只操作 E:\proptest\qualityflow，不导入或修改 prop_new 业务代码。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_DIR = ROOT / "config"
+SCHEMA_DIR = ROOT / "schemas"
+TEMPLATE_DIR = ROOT / "templates"
+RUNS_DIR = ROOT / "runs"
+
+FLOW_IDS = ["F0", "F1", "F2", "F3", "F4"]
+GATE_IDS = ["G0", "G1", "G2", "G3", "G4"]
+CHECK_STATUSES = {"passed", "failed", "error", "unconfirmed", "not_run", "skipped"}
+OUTCOMES = {"pass", "conditional_pass", "block", "waive", "pending", "not_run", "error"}
+RISK_LEVELS = {"P0", "P1", "P2", "P3"}
+SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
+CHECK_ID = re.compile(r"^[A-Z][A-Z0-9-]*$")
+
+
+def now_iso() -> str:
+    """返回带本地时区偏移的 ISO 时间，优先使用 Asia/Shanghai。"""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
+    except Exception:
+        return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def read_json(path: Path) -> Any:
+    """读取 UTF-8 JSON，失败时抛出带路径的异常。"""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"无法读取 JSON：{path}：{exc}") from exc
+
+
+def write_json(path: Path, value: Any) -> None:
+    """使用 UTF-8、无 BOM、两空格缩进写入 JSON。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def read_yaml(path: Path) -> Any:
+    """读取 UTF-8 YAML。"""
+    try:
+        value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise ValueError(f"无法读取 YAML：{path}：{exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"YAML 顶层必须是对象：{path}")
+    return value
+
+
+def write_text(path: Path, value: str) -> None:
+    """使用 UTF-8、无 BOM 写入文本。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value, encoding="utf-8", newline="\n")
+
+
+def sha256_file(path: Path) -> str:
+    """计算文件 SHA-256。"""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def snapshot_hash(snapshot_dir: Path) -> str:
+    """按相对路径和文件摘要计算配置快照哈希。"""
+    digest = hashlib.sha256()
+    for path in sorted(item for item in snapshot_dir.rglob("*") if item.is_file()):
+        rel = path.relative_to(snapshot_dir).as_posix().encode("utf-8")
+        digest.update(rel)
+        digest.update(b"\0")
+        digest.update(bytes.fromhex(sha256_file(path)))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def check_safe_id(value: str, label: str) -> None:
+    """拒绝可能造成目录穿越的标识符。"""
+    if not value or not SAFE_ID.fullmatch(value):
+        raise ValueError(f"{label} 只能包含字母、数字、点、下划线和短横线：{value!r}")
+
+
+def resolve_config_ref(base: Path, value: str) -> Path:
+    """按配置文件所在目录解析相对路径。"""
+    path = Path(value)
+    if path.is_absolute():
+        return path
+    return (base / path).resolve()
+
+
+def gate_files_from_pipeline(pipeline: dict[str, Any]) -> list[tuple[dict[str, Any], Path]]:
+    """读取 pipeline 中声明的五个门禁配置。"""
+    result: list[tuple[dict[str, Any], Path]] = []
+    for flow in pipeline.get("flows", []):
+        path = resolve_config_ref(CONFIG_DIR, str(flow.get("config", "")))
+        result.append((flow, path))
+    return result
+
+
+def validate_config(args: argparse.Namespace) -> int:
+    """校验配置、Schema、模板和关键本地引用。"""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    pipeline_path = CONFIG_DIR / "pipeline.yaml"
+    try:
+        pipeline = read_yaml(pipeline_path)
+    except Exception as exc:
+        print(f"[错误] {exc}")
+        return 1
+
+    if pipeline.get("version") != 1:
+        errors.append("pipeline.yaml 的 version 必须为 1")
+    scope = pipeline.get("current_scope", {})
+    if scope.get("flows") != FLOW_IDS:
+        errors.append(f"current_scope.flows 必须为 {FLOW_IDS}")
+    if scope.get("gates") != GATE_IDS:
+        errors.append(f"current_scope.gates 必须为 {GATE_IDS}")
+
+    flows = pipeline.get("flows", [])
+    if [item.get("id") for item in flows] != FLOW_IDS:
+        errors.append(f"pipeline.flows 必须按顺序覆盖 {FLOW_IDS}")
+
+    all_check_ids: dict[str, str] = {}
+    gate_docs: dict[str, dict[str, Any]] = {}
+    for flow, gate_path in gate_files_from_pipeline(pipeline):
+        flow_id = flow.get("id")
+        gate_id = flow.get("gate")
+        if gate_id not in GATE_IDS:
+            errors.append(f"{flow_id} 的 gate 非法：{gate_id}")
+        if not gate_path.exists():
+            errors.append(f"门禁配置不存在：{gate_path}")
+            continue
+        try:
+            gate = read_yaml(gate_path)
+        except Exception as exc:
+            errors.append(str(exc))
+            continue
+        gate_docs[str(gate.get("id"))] = gate
+        if gate.get("flow") != flow_id:
+            errors.append(f"{gate_path.name} 的 flow 与 pipeline 不一致")
+        if gate.get("id") != gate_id:
+            errors.append(f"{gate_path.name} 的 id 与 pipeline 不一致")
+        if gate.get("initial_mode") not in {
+            "shadow",
+            "shadow-deterministic",
+            "manual-blocking-with-automatic-shadow",
+        }:
+            errors.append(f"{gate_id} 的 initial_mode 未知")
+        checks = gate.get("checks", [])
+        if not isinstance(checks, list) or not checks:
+            errors.append(f"{gate_id} 没有检查项")
+            continue
+        for check in checks:
+            check_id = str(check.get("id", ""))
+            if not CHECK_ID.fullmatch(check_id):
+                errors.append(f"{gate_id} 的检查 ID 非法：{check_id!r}")
+            if check_id in all_check_ids:
+                errors.append(f"检查 ID 重复：{check_id}，同时出现在 {all_check_ids[check_id]} 和 {gate_id}")
+            all_check_ids[check_id] = gate_id
+            for key in ("title", "required", "severity", "source", "adapter"):
+                if key not in check:
+                    errors.append(f"{gate_id}/{check_id} 缺少字段 {key}")
+            if check.get("severity") not in {"blocking", "advisory", "info"}:
+                errors.append(f"{gate_id}/{check_id} 的 severity 非法")
+            if check.get("source") not in {"automated", "manual", "ai", "hybrid"}:
+                errors.append(f"{gate_id}/{check_id} 的 source 非法")
+
+    if set(gate_docs) != set(GATE_IDS):
+        errors.append(f"门禁集合不完整：实际 {sorted(gate_docs)}")
+
+    module_config = CONFIG_DIR / "modules" / "order-management.yaml"
+    if not module_config.exists():
+        errors.append(f"订单模块配置不存在：{module_config}")
+    else:
+        try:
+            module = read_yaml(module_config)
+            features = [item.get("id") for item in module.get("features", [])]
+            required_features = {"FEAT-10-order", "FEAT-11-shipment", "FEAT-19-order-batch-print"}
+            missing = required_features - set(features)
+            if missing:
+                errors.append(f"订单模块缺少 Feature：{sorted(missing)}")
+            for feature in module.get("features", []):
+                for key in ("spec", "validation"):
+                    ref = feature.get(key)
+                    if ref:
+                        path = resolve_config_ref(module_config.parent, ref)
+                        if not path.exists():
+                            warnings.append(f"模块引用不存在：{path}")
+        except Exception as exc:
+            errors.append(str(exc))
+
+    profile = CONFIG_DIR / "profiles" / "shadow-first.yaml"
+    if not profile.exists():
+        errors.append(f"首轮配置档不存在：{profile}")
+    else:
+        try:
+            profile_doc = read_yaml(profile)
+            if set(profile_doc.get("gate_overrides", {})) != set(GATE_IDS):
+                errors.append("shadow-first.yaml 必须覆盖 G0-G4")
+        except Exception as exc:
+            errors.append(str(exc))
+
+    for schema in sorted(SCHEMA_DIR.glob("*.json")):
+        try:
+            doc = read_json(schema)
+            if "$schema" not in doc:
+                errors.append(f"Schema 缺少 $schema：{schema.name}")
+        except Exception as exc:
+            errors.append(str(exc))
+
+    for template in sorted(TEMPLATE_DIR.rglob("*.json")):
+        try:
+            read_json(template)
+        except Exception as exc:
+            errors.append(str(exc))
+
+    for path in sorted(TEMPLATE_DIR.rglob("*.md")):
+        if not path.read_text(encoding="utf-8").strip():
+            errors.append(f"模板为空：{path}")
+
+    if errors:
+        print("[配置校验失败]")
+        for item in errors:
+            print(f"  - {item}")
+        for item in warnings:
+            print(f"[警告] {item}")
+        return 1
+
+    print("[配置校验通过]")
+    print(f"  流程：{', '.join(FLOW_IDS)}")
+    print(f"  门禁：{', '.join(GATE_IDS)}")
+    print(f"  检查项：{len(all_check_ids)}")
+    print(f"  模块配置：{module_config}")
+    for item in warnings:
+        print(f"[警告] {item}")
+    return 0
+
+def next_run_id(change_dir: Path, commit: str) -> str:
+    """生成同目录下不重复的运行号。"""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    prefix = f"{stamp}-{commit[:7]}"
+    seq = 1
+    while (change_dir / f"{prefix}-{seq:02d}").exists():
+        seq += 1
+    return f"{prefix}-{seq:02d}"
+
+
+def template_replace(text: str, values: dict[str, str]) -> str:
+    """替换模板占位符。"""
+    for key, value in values.items():
+        text = text.replace(f"<{key}>", value)
+    return text
+
+
+def stage_template_name(flow_id: str) -> str:
+    """返回流程对应的 Markdown 模板名。"""
+    return {
+        "F0": "f0-requirements-risk.md",
+        "F1": "f1-plan-contract.md",
+        "F2": "f2-implementation-selfcheck.md",
+        "F3": "f3-independent-review.md",
+        "F4": "f4-layered-verification.md",
+    }[flow_id]
+
+
+def make_stage_result(
+    *,
+    flow_id: str,
+    gate_id: str,
+    gate: dict[str, Any],
+    run_id: str,
+    change_id: str,
+    module: str,
+    commit: str,
+    working_tree: dict[str, Any],
+    environment_fingerprint: str,
+    timestamp: str,
+) -> dict[str, Any]:
+    """从门禁配置生成待执行的阶段结果。"""
+    checks = []
+    for item in gate.get("checks", []):
+        checks.append(
+            {
+                "id": item["id"],
+                "title": item["title"],
+                "status": "not_run",
+                "severity": item["severity"],
+                "required": bool(item["required"]),
+                "source": item["source"],
+                "executed_at": timestamp,
+                "message": "待执行；不得将未执行视为通过",
+                "evidence": [],
+                "selected_attempt": None,
+            }
+        )
+    summary = {
+        "total": len(checks),
+        "passed": 0,
+        "failed": 0,
+        "error": 0,
+        "unconfirmed": 0,
+        "not_run": len(checks),
+        "skipped": 0,
+    }
+    return {
+        "schema_version": "1.0",
+        "run_id": run_id,
+        "change_id": change_id,
+        "flow_id": flow_id,
+        "gate_id": gate_id,
+        "module": module,
+        "commit": commit,
+        "working_tree": {
+            "status": working_tree["status"],
+            "diff_hash": working_tree.get("diff_hash"),
+        },
+        "environment_fingerprint": environment_fingerprint,
+        "started_at": timestamp,
+        "finished_at": timestamp,
+        "outcome": "pending",
+        "checks": checks,
+        "evidence": [],
+        "summary": summary,
+        "decision": {
+            "outcome": "pending",
+            "reason": "待执行和人工确认",
+            "decided_by": "待指定",
+            "decided_at": timestamp,
+            "expires_at": None,
+            "exception_id": None,
+        },
+        "source_refs": [],
+    }
+
+
+def init_run(args: argparse.Namespace) -> int:
+    """创建一次 F0-F4 运行目录、清单、阶段结果和索引。"""
+    try:
+        check_safe_id(args.change_id, "change_id")
+        check_safe_id(args.module, "module")
+        if args.risk_level not in RISK_LEVELS:
+            raise ValueError(f"风险等级非法：{args.risk_level}")
+        if args.working_tree not in {"clean", "dirty", "unknown"}:
+            raise ValueError(f"工作树状态非法：{args.working_tree}")
+    except ValueError as exc:
+        print(f"[错误] {exc}")
+        return 1
+
+    module_path = CONFIG_DIR / "modules" / f"{args.module}.yaml"
+    if not module_path.exists():
+        print(f"[错误] 模块配置不存在：{module_path}")
+        return 1
+
+    pipeline = read_yaml(CONFIG_DIR / "pipeline.yaml")
+    change_dir = RUNS_DIR / args.change_id
+    run_id = args.run_id or next_run_id(change_dir, args.commit)
+    check_safe_id(run_id, "run_id")
+    run_dir = change_dir / run_id
+    if run_dir.exists():
+        print(f"[错误] 运行目录已存在，不会覆盖：{run_dir}")
+        return 1
+
+    timestamp = now_iso()
+    stage_dirs: dict[str, Path] = {}
+    for flow in pipeline["flows"]:
+        stage_dir = run_dir / "stages" / flow["result_dir"]
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        stage_dirs[flow["id"]] = stage_dir
+
+    for name in ("git", "environment", "security", "ui", "api", "db", "files", "manual"):
+        (run_dir / "evidence" / name).mkdir(parents=True, exist_ok=True)
+
+    snapshot_dir = run_dir / "config-snapshot"
+    (snapshot_dir / "gates").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(CONFIG_DIR / "pipeline.yaml", snapshot_dir / "pipeline.yaml")
+    shutil.copy2(module_path, snapshot_dir / "module.yaml")
+    shutil.copy2(CONFIG_DIR / "profiles" / "shadow-first.yaml", snapshot_dir / "shadow-first.yaml")
+    for flow in pipeline["flows"]:
+        source = resolve_config_ref(CONFIG_DIR, flow["config"])
+        shutil.copy2(source, snapshot_dir / "gates" / source.name)
+
+    config_digest = snapshot_hash(snapshot_dir)
+    working_tree = {
+        "status": args.working_tree,
+        "diff_hash": args.diff_hash,
+        "status_summary": args.working_tree_summary,
+    }
+    manifest = {
+        "schema_version": "1.0",
+        "run_id": run_id,
+        "change_id": args.change_id,
+        "title": args.title,
+        "module": args.module,
+        "risk_level": args.risk_level,
+        "commit": args.commit,
+        "base_commit": args.base_commit,
+        "working_tree": working_tree,
+        "environment": {
+            "name": args.environment_name,
+            "fingerprint": args.environment_fingerprint,
+            "captured_at": timestamp,
+            "services": {},
+        },
+        "config_snapshot": {
+            "path": "config-snapshot",
+            "sha256": config_digest,
+        },
+        "owners": {
+            "author": args.author,
+            "executor": args.executor,
+            "reviewer": args.reviewer,
+            "approver": args.approver,
+        },
+        "stages": [],
+        "source_refs": [
+            {
+                "system": "systemquality",
+                "kind": "legacy-assets",
+                "path": "E:\\proptest\\systemquality",
+                "run_id": None,
+                "usable_as_current_evidence": False,
+                "note": "历史门禁、Oracle、环境和证据仅作参考，不自动作为当前运行证据",
+            }
+        ],
+        "created_at": timestamp,
+        "created_by": args.created_by,
+    }
+
+    values = {
+        "change-id": args.change_id,
+        "run-id": run_id,
+        "title": args.title,
+        "module": args.module,
+        "risk-level": args.risk_level,
+        "commit": args.commit,
+        "fingerprint": args.environment_fingerprint,
+        "timestamp": timestamp,
+        "clean-or-dirty": args.working_tree,
+        "flow-id": "F0",
+        "gate-id": "G0",
+        "outcome": "pending",
+        "requirements-baseline": "stages/f0-requirements-risk/requirements-baseline.md",
+    }
+
+    for flow in pipeline["flows"]:
+        flow_id = flow["id"]
+        gate_id = flow["gate"]
+        gate_path = snapshot_dir / "gates" / Path(flow["config"]).name
+        gate = read_yaml(gate_path)
+        stage_dir = stage_dirs[flow_id]
+        if "raw" in gate.get("required_artifacts", []):
+            (stage_dir / "raw").mkdir(parents=True, exist_ok=True)
+        result = make_stage_result(
+            flow_id=flow_id,
+            gate_id=gate_id,
+            gate=gate,
+            run_id=run_id,
+            change_id=args.change_id,
+            module=args.module,
+            commit=args.commit,
+            working_tree=working_tree,
+            environment_fingerprint=args.environment_fingerprint,
+            timestamp=timestamp,
+        )
+        write_json(stage_dir / "result.json", result)
+        stage_values = dict(values)
+        stage_values.update({"flow-id": flow_id, "gate-id": gate_id})
+        tmpl = TEMPLATE_DIR / "stages" / stage_template_name(flow_id)
+        write_text(stage_dir / "result.md", template_replace(tmpl.read_text(encoding="utf-8"), stage_values))
+        manifest["stages"].append(
+            {
+                "flow_id": flow_id,
+                "gate_id": gate_id,
+                "config_path": f"config-snapshot/gates/{gate_path.name}",
+                "result_path": f"stages/{flow['result_dir']}/result.json",
+            }
+        )
+
+    write_json(run_dir / "run-manifest.json", manifest)
+    index_tmpl = (TEMPLATE_DIR / "change" / "index.md").read_text(encoding="utf-8")
+    write_text(run_dir / "index.md", template_replace(index_tmpl, values))
+
+    generate_indexes(ROOT)
+    print(f"[已创建运行] {run_dir}")
+    print(f"  run_id：{run_id}")
+    print(f"  change_id：{args.change_id}")
+    print(f"  模块：{args.module}")
+    print(f"  配置快照哈希：{config_digest}")
+    print("  下一步：完成 F0 文档，更新各阶段 result.json，再运行 validate-run")
+    return 0
+
+def enforce_condition(condition: bool, message: str, errors: list[str]) -> None:
+    """在条件不满足时记录错误。"""
+    if not condition:
+        errors.append(message)
+
+
+def validate_evidence_path(run_dir: Path, evidence: dict[str, Any], label: str, errors: list[str]) -> None:
+    """校验证据路径存在。"""
+    path_value = evidence.get("path")
+    if not path_value:
+        errors.append(f"{label} 的证据缺少 path")
+        return
+    path = Path(str(path_value))
+    if not path.is_absolute():
+        path = run_dir / path
+    if not path.exists():
+        errors.append(f"{label} 的证据不存在：{path}")
+
+
+def validate_result_semantics(
+    *,
+    run_dir: Path,
+    manifest: dict[str, Any],
+    stage: dict[str, Any],
+    result: dict[str, Any],
+    gate: dict[str, Any],
+) -> tuple[list[str], list[str]]:
+    """校验单个阶段结果的必要语义。"""
+    errors: list[str] = []
+    warnings: list[str] = []
+    label = f"{stage['flow_id']}/{stage['gate_id']}"
+
+    for key in (
+        "schema_version",
+        "run_id",
+        "change_id",
+        "flow_id",
+        "gate_id",
+        "module",
+        "commit",
+        "working_tree",
+        "environment_fingerprint",
+        "started_at",
+        "finished_at",
+        "outcome",
+        "checks",
+        "evidence",
+        "summary",
+        "decision",
+    ):
+        enforce_condition(key in result, f"{label} 缺少字段 {key}", errors)
+    if errors:
+        return errors, warnings
+
+    enforce_condition(result["schema_version"] == "1.0", f"{label} schema_version 必须为 1.0", errors)
+    enforce_condition(result["run_id"] == manifest.get("run_id"), f"{label} run_id 与 manifest 不一致", errors)
+    enforce_condition(result["change_id"] == manifest.get("change_id"), f"{label} change_id 与 manifest 不一致", errors)
+    enforce_condition(result["flow_id"] == stage.get("flow_id"), f"{label} flow_id 与 manifest 不一致", errors)
+    enforce_condition(result["gate_id"] == stage.get("gate_id"), f"{label} gate_id 与 manifest 不一致", errors)
+    enforce_condition(result["module"] == manifest.get("module"), f"{label} module 与 manifest 不一致", errors)
+    enforce_condition(result["commit"] == manifest.get("commit"), f"{label} commit 与 manifest 不一致", errors)
+    enforce_condition(
+        result["environment_fingerprint"] == manifest.get("environment", {}).get("fingerprint"),
+        f"{label} 环境指纹与 manifest 不一致",
+        errors,
+    )
+    enforce_condition(
+        result.get("working_tree", {}).get("status") == manifest.get("working_tree", {}).get("status"),
+        f"{label} 工作树状态与 manifest 不一致",
+        errors,
+    )
+    enforce_condition(
+        result.get("working_tree", {}).get("diff_hash") == manifest.get("working_tree", {}).get("diff_hash"),
+        f"{label} 工作树差异哈希与 manifest 不一致",
+        errors,
+    )
+    enforce_condition(result.get("outcome") in OUTCOMES, f"{label} outcome 非法：{result.get('outcome')}", errors)
+    enforce_condition(
+        result.get("decision", {}).get("outcome") == result.get("outcome"),
+        f"{label} decision.outcome 与 outcome 不一致",
+        errors,
+    )
+
+    checks = result.get("checks", [])
+    if not isinstance(checks, list) or not checks:
+        errors.append(f"{label} 没有检查项")
+        checks = []
+
+    expected_checks = {item.get("id"): item for item in gate.get("checks", [])}
+    actual_checks: dict[str, dict[str, Any]] = {}
+    summary_counts = {key: 0 for key in ("passed", "failed", "error", "unconfirmed", "not_run", "skipped")}
+    for check in checks:
+        check_id = check.get("id")
+        if not CHECK_ID.fullmatch(str(check_id or "")):
+            errors.append(f"{label} 检查 ID 非法：{check_id!r}")
+        if check_id in actual_checks:
+            errors.append(f"{label} 检查 ID 重复：{check_id}")
+        actual_checks[check_id] = check
+        status = check.get("status")
+        if status not in CHECK_STATUSES:
+            errors.append(f"{label}/{check_id} 状态非法：{status}")
+        else:
+            summary_counts[status] += 1
+        if check.get("severity") not in {"blocking", "advisory", "info"}:
+            errors.append(f"{label}/{check_id} severity 非法")
+        if check.get("source") not in {"automated", "manual", "ai", "hybrid"}:
+            errors.append(f"{label}/{check_id} source 非法")
+        if status in {"passed", "failed", "unconfirmed"} and not check.get("evidence"):
+            errors.append(f"{label}/{check_id} 状态为 {status} 但没有证据")
+        for evidence in check.get("evidence", []):
+            validate_evidence_path(run_dir, evidence, f"{label}/{check_id}", errors)
+        if check_id not in expected_checks:
+            warnings.append(f"{label} 存在门禁配置之外的检查：{check_id}")
+
+    for expected_id in expected_checks:
+        if expected_id not in actual_checks:
+            errors.append(f"{label} 缺少门禁检查：{expected_id}")
+
+    for evidence in result.get("evidence", []):
+        validate_evidence_path(run_dir, evidence, f"{label}/stage", errors)
+
+    summary = result.get("summary", {})
+    enforce_condition(summary.get("total") == len(checks), f"{label} summary.total 与检查数不一致", errors)
+    for status, count in summary_counts.items():
+        enforce_condition(summary.get(status) == count, f"{label} summary.{status} 与检查结果不一致", errors)
+
+    required_not_passed = []
+    for check_id, expected in expected_checks.items():
+        actual = actual_checks.get(check_id)
+        if actual and expected.get("required") and actual.get("status") != "passed":
+            required_not_passed.append(f"{check_id}:{actual.get('status')}")
+
+    outcome = result.get("outcome")
+    decision = result.get("decision", {})
+    if outcome == "pass" and required_not_passed:
+        errors.append(f"{label} 结论为 pass，但必需检查未通过：{', '.join(required_not_passed)}")
+    if outcome in {"conditional_pass", "waive"}:
+        enforce_condition(bool(decision.get("exception_id")), f"{label} {outcome} 必须引用 exception_id", errors)
+        enforce_condition(bool(decision.get("expires_at")), f"{label} {outcome} 必须设置 expires_at", errors)
+    if outcome in {"pass", "conditional_pass", "waive"}:
+        stage_dir = (run_dir / str(stage.get("result_path", ""))).parent
+        for artifact in gate.get("required_artifacts", []):
+            artifact_path = stage_dir / str(artifact).rstrip("/")
+            if str(artifact).rstrip("/") == "raw":
+                enforce_condition(
+                    artifact_path.is_dir() and any(item.is_file() for item in artifact_path.rglob("*")),
+                    f"{label} 结论为 {outcome}，但 raw 原始证据为空",
+                    errors,
+                )
+            else:
+                enforce_condition(
+                    artifact_path.exists(),
+                    f"{label} 结论为 {outcome}，但缺少必需产物：{artifact}",
+                    errors,
+                )
+        enforce_condition(
+            str(decision.get("decided_by", "")).strip() not in {"", "待指定"},
+            f"{label} 结论为 {outcome}，但审批人未填写",
+            errors,
+        )
+
+    if stage["flow_id"] == "F3" and outcome == "pass":
+        author = manifest.get("owners", {}).get("author")
+        reviewer = manifest.get("owners", {}).get("reviewer")
+        enforce_condition(author and reviewer and author != reviewer, f"{label} 评审人必须独立于实现作者", errors)
+    if stage["flow_id"] == "F4" and outcome == "pass":
+        enforce_condition(bool(decision.get("decided_by")), f"{label} G4 pass 必须有审批人", errors)
+
+    return errors, warnings
+
+
+def validate_run(args: argparse.Namespace) -> int:
+    """校验运行清单、阶段结果、证据路径和门禁语义。"""
+    run_dir = Path(args.run_dir).resolve()
+    manifest_path = run_dir / "run-manifest.json"
+    if not manifest_path.exists():
+        print(f"[错误] 运行清单不存在：{manifest_path}")
+        return 1
+    try:
+        manifest = read_json(manifest_path)
+    except Exception as exc:
+        print(f"[错误] {exc}")
+        return 1
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    for key in (
+        "schema_version",
+        "run_id",
+        "change_id",
+        "title",
+        "module",
+        "risk_level",
+        "commit",
+        "working_tree",
+        "environment",
+        "config_snapshot",
+        "owners",
+        "stages",
+        "created_at",
+        "created_by",
+    ):
+        enforce_condition(key in manifest, f"manifest 缺少字段 {key}", errors)
+    if errors:
+        for item in errors:
+            print(f"[错误] {item}")
+        return 1
+
+    enforce_condition(manifest.get("schema_version") == "1.0", "manifest schema_version 必须为 1.0", errors)
+    enforce_condition(manifest.get("risk_level") in RISK_LEVELS, "manifest 风险等级非法", errors)
+    enforce_condition(
+        manifest.get("working_tree", {}).get("status") in {"clean", "dirty", "unknown"},
+        "manifest 工作树状态非法",
+        errors,
+    )
+    enforce_condition(bool(manifest.get("commit")), "manifest 缺少提交号", errors)
+    enforce_condition(len(manifest.get("stages", [])) == 5, "manifest 必须包含 5 个阶段", errors)
+
+    stage_flow_ids = [item.get("flow_id") for item in manifest.get("stages", [])]
+    enforce_condition(stage_flow_ids == FLOW_IDS, f"manifest 阶段顺序必须为 {FLOW_IDS}", errors)
+
+    snapshot = run_dir / str(manifest.get("config_snapshot", {}).get("path", "config-snapshot"))
+    if not snapshot.exists():
+        errors.append(f"配置快照不存在：{snapshot}")
+    else:
+        actual_hash = snapshot_hash(snapshot)
+        expected_hash = manifest.get("config_snapshot", {}).get("sha256")
+        enforce_condition(actual_hash == expected_hash, "配置快照哈希与 manifest 不一致", errors)
+
+    for stage in manifest.get("stages", []):
+        result_path = run_dir / str(stage.get("result_path", ""))
+        gate_path = run_dir / str(stage.get("config_path", ""))
+        if not result_path.exists():
+            errors.append(f"{stage.get('flow_id')} 结果不存在：{result_path}")
+            continue
+        if not gate_path.exists():
+            errors.append(f"{stage.get('flow_id')} 门禁配置不存在：{gate_path}")
+            continue
+        try:
+            result = read_json(result_path)
+            gate = read_yaml(gate_path)
+        except Exception as exc:
+            errors.append(str(exc))
+            continue
+        stage_errors, stage_warnings = validate_result_semantics(
+            run_dir=run_dir,
+            manifest=manifest,
+            stage=stage,
+            result=result,
+            gate=gate,
+        )
+        errors.extend(stage_errors)
+        warnings.extend(stage_warnings)
+
+    for source_ref in manifest.get("source_refs", []):
+        if source_ref.get("system") == "systemquality" and source_ref.get("usable_as_current_evidence") is True:
+            warnings.append("存在标记为当前证据的 systemquality 历史结果，请确认提交和环境指纹一致")
+
+    if errors:
+        print("[运行校验失败]")
+        for item in errors:
+            print(f"  - {item}")
+        for item in warnings:
+            print(f"[警告] {item}")
+        return 1
+
+    print("[运行校验通过]")
+    print(f"  运行目录：{run_dir}")
+    print(f"  run_id：{manifest.get('run_id')}")
+    for stage in manifest.get("stages", []):
+        result = read_json(run_dir / stage["result_path"])
+        print(
+            f"  {stage['flow_id']}/{stage['gate_id']}：{result.get('outcome')} "
+            f"({result.get('summary', {}).get('passed', 0)} passed / "
+            f"{result.get('summary', {}).get('not_run', 0)} not_run)"
+        )
+    for item in warnings:
+        print(f"[警告] {item}")
+    return 0
+
+def load_run_summary(run_dir: Path) -> dict[str, Any] | None:
+    """读取一次运行并生成索引摘要。"""
+    manifest_path = run_dir / "run-manifest.json"
+    if not manifest_path.exists():
+        return None
+    try:
+        manifest = read_json(manifest_path)
+    except Exception:
+        return None
+    stages: list[dict[str, Any]] = []
+    latest_stage = None
+    latest_progress = None
+    latest_outcome = "pending"
+    updated_at = manifest.get("created_at")
+    activity_keys = ("passed", "failed", "error", "unconfirmed", "skipped")
+    for stage in manifest.get("stages", []):
+        result_path = run_dir / str(stage.get("result_path", ""))
+        outcome = "pending"
+        finished_at = None
+        progress = None
+        activity = False
+        if result_path.exists():
+            try:
+                result = read_json(result_path)
+                outcome = result.get("outcome", "pending")
+                finished_at = result.get("finished_at")
+                summary = result.get("summary", {}) or {}
+                total = int(summary.get("total", 0) or 0)
+                passed = int(summary.get("passed", 0) or 0)
+                executed = sum(int(summary.get(key, 0) or 0) for key in activity_keys)
+                progress = f"{passed}/{total} passed" if total else None
+                activity = outcome != "pending" or executed > 0
+                if activity:
+                    updated_at = finished_at or updated_at
+            except Exception:
+                outcome = "error"
+                activity = True
+        if activity:
+            latest_stage = stage.get("flow_id")
+            latest_progress = progress
+            latest_outcome = outcome
+        stages.append(
+            {
+                "flow_id": stage.get("flow_id"),
+                "gate_id": stage.get("gate_id"),
+                "outcome": outcome,
+                "progress": progress,
+                "result_path": str(Path(stage.get("result_path", "")).as_posix()),
+                "finished_at": finished_at,
+            }
+        )
+    return {
+        "run_id": manifest.get("run_id"),
+        "change_id": manifest.get("change_id"),
+        "title": manifest.get("title"),
+        "module": manifest.get("module"),
+        "risk_level": manifest.get("risk_level"),
+        "commit": manifest.get("commit"),
+        "environment_fingerprint": manifest.get("environment", {}).get("fingerprint"),
+        "working_tree": manifest.get("working_tree", {}).get("status"),
+        "latest_stage": latest_stage,
+        "latest_progress": latest_progress,
+        "gate_status": latest_outcome,
+        "started_at": manifest.get("created_at"),
+        "updated_at": updated_at,
+        "result_path": f"{manifest.get('change_id')}/{manifest.get('run_id')}/index.md",
+        "stages": stages,
+    }
+
+
+def generate_indexes(root: Path) -> None:
+    """扫描运行目录并生成运行级、变更级和全局索引。"""
+    runs_dir = root / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    summaries: list[dict[str, Any]] = []
+    for manifest_path in sorted(runs_dir.glob("*/*/run-manifest.json")):
+        summary = load_run_summary(manifest_path.parent)
+        if summary:
+            summaries.append(summary)
+    summaries.sort(key=lambda item: (item.get("updated_at") or "", item.get("run_id") or ""), reverse=True)
+
+    write_json(
+        runs_dir / "index.json",
+        {
+            "schema_version": "1.0",
+            "generated_at": now_iso(),
+            "runs": summaries,
+        },
+    )
+
+    lines = [
+        "# 质量运行总索引",
+        "",
+        f"> 生成时间：{now_iso()}",
+        "> 本文件由 `tools/qualityflow.py index` 生成，不手工维护。",
+        "",
+        "| 运行号 | 变更号 | 模块 | 风险 | 提交 | 工作树 | 当前阶段 | 门禁结论 | 更新时间 | 入口 |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for item in summaries:
+        entry = f"{item['change_id']}/{item['run_id']}/index.md"
+        latest_stage_display = item.get("latest_stage") or "未开始"
+        if item.get("latest_progress"):
+            latest_stage_display = f"{latest_stage_display} ({item['latest_progress']})"
+        lines.append(
+            "| {run_id} | {change_id} | {module} | {risk_level} | {commit} | {working_tree} | "
+            "{latest_stage_display} | {gate_status} | {updated_at} | [{entry}]({entry}) |".format(
+                **item, entry=entry, latest_stage_display=latest_stage_display
+            )
+        )
+    if not summaries:
+        lines.append("| 暂无运行 |  |  |  |  |  |  |  |  |  |")
+    write_text(runs_dir / "index.md", "\n".join(lines) + "\n")
+
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for item in summaries:
+        grouped.setdefault(str(item.get("change_id")), []).append(item)
+    for change_id, items in grouped.items():
+        change_dir = runs_dir / change_id
+        change_dir.mkdir(parents=True, exist_ok=True)
+        write_json(
+            change_dir / "index.json",
+            {
+                "schema_version": "1.0",
+                "generated_at": now_iso(),
+                "change_id": change_id,
+                "runs": items,
+            },
+        )
+        change_lines = [
+            f"# 变更运行索引：`{change_id}`",
+            "",
+            f"> 生成时间：{now_iso()}",
+            "> 本文件由 `tools/qualityflow.py index` 生成，不手工维护。",
+            "",
+            "| 运行号 | 提交 | 环境 | 风险 | F0 | F1 | F2 | F3 | F4 | 当前结论 | 更新时间 |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for item in items:
+            stage_map = {
+                stage["flow_id"]: (
+                    f"{stage['outcome']} ({stage['progress']})"
+                    if stage.get("progress")
+                    else stage["outcome"]
+                )
+                for stage in item["stages"]
+            }
+            change_lines.append(
+                "| {run_id} | {commit} | {environment_fingerprint} | {risk_level} | "
+                "{F0} | {F1} | {F2} | {F3} | {F4} | {gate_status} | {updated_at} |".format(
+                    **item,
+                    F0=stage_map.get("F0", "pending"),
+                    F1=stage_map.get("F1", "pending"),
+                    F2=stage_map.get("F2", "pending"),
+                    F3=stage_map.get("F3", "pending"),
+                    F4=stage_map.get("F4", "pending"),
+                )
+            )
+        write_text(change_dir / "index.md", "\n".join(change_lines) + "\n")
+
+        for item in items:
+            run_dir = change_dir / item["run_id"]
+            run_lines = [
+                f"# 运行索引：`{item['run_id']}`",
+                "",
+                f"> 变更号：`{item['change_id']}`",
+                f"> 模块：`{item['module']}`",
+                f"> 提交号：`{item['commit']}`",
+                f"> 环境指纹：`{item.get('environment_fingerprint')}`",
+                f"> 风险等级：`{item['risk_level']}`",
+                f"> 工作树：`{item.get('working_tree')}`",
+                f"> 当前阶段：`{(item.get('latest_stage') or '未开始') + (f' ({item.get("latest_progress")})' if item.get('latest_progress') else '')}`",
+                f"> 当前结论：`{item['gate_status']}`",
+                "",
+                "| 流程 | 门禁 | 结论 | 检查进度 | 机器结果 |",
+                "|---|---|---|---|---|",
+            ]
+            for stage in item["stages"]:
+                run_lines.append(
+                    f"| {stage['flow_id']} | {stage['gate_id']} | {stage['outcome']} | "
+                    f"{stage.get('progress') or '—'} | `{stage['result_path']}` |"
+                )
+            run_lines.extend(
+                [
+                    "",
+                    "## 查询入口",
+                    "",
+                    "- 运行清单：`run-manifest.json`",
+                    "- 原始证据：`evidence/`",
+                    "- 配置快照：`config-snapshot/`",
+                    "- 变更级索引：`../index.md`",
+                    "- 全局索引：`../../index.md`",
+                ]
+            )
+            write_text(run_dir / "index.md", "\n".join(run_lines) + "\n")
+            write_json(
+                run_dir / "index.json",
+                {
+                    "schema_version": "1.0",
+                    "generated_at": now_iso(),
+                    **item,
+                },
+            )
+
+
+def index_command(args: argparse.Namespace) -> int:
+    """生成运行索引。"""
+    generate_indexes(ROOT)
+    print(f"[索引已生成] {RUNS_DIR / 'index.md'}")
+    print(f"[机器索引] {RUNS_DIR / 'index.json'}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """构建命令行参数。"""
+    parser = argparse.ArgumentParser(description="qualityflow 前五流程工具")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    validate_config_parser = subparsers.add_parser("validate-config", help="校验配置、Schema 和模板")
+    validate_config_parser.set_defaults(func=validate_config)
+
+    init_parser = subparsers.add_parser("init-run", help="创建一次 F0-F4 运行目录")
+    init_parser.add_argument("--change-id", required=True)
+    init_parser.add_argument("--title", required=True)
+    init_parser.add_argument("--module", default="order-management")
+    init_parser.add_argument("--risk-level", required=True, choices=sorted(RISK_LEVELS))
+    init_parser.add_argument("--commit", required=True)
+    init_parser.add_argument("--base-commit", default=None)
+    init_parser.add_argument("--working-tree", required=True, choices=["clean", "dirty", "unknown"])
+    init_parser.add_argument("--diff-hash", default=None)
+    init_parser.add_argument("--working-tree-summary", default=None)
+    init_parser.add_argument("--environment-name", default="local")
+    init_parser.add_argument("--environment-fingerprint", required=True)
+    init_parser.add_argument("--author", required=True)
+    init_parser.add_argument("--executor", required=True)
+    init_parser.add_argument("--reviewer", required=True)
+    init_parser.add_argument("--approver", required=True)
+    init_parser.add_argument("--created-by", required=True)
+    init_parser.add_argument("--run-id", default=None)
+    init_parser.set_defaults(func=init_run)
+
+    validate_run_parser = subparsers.add_parser("validate-run", help="校验运行清单、阶段结果和证据")
+    validate_run_parser.add_argument("run_dir")
+    validate_run_parser.set_defaults(func=validate_run)
+
+    index_parser = subparsers.add_parser("index", help="重新生成运行索引")
+    index_parser.set_defaults(func=index_command)
+    return parser
+
+
+def main() -> int:
+    """命令入口。"""
+    parser = build_parser()
+    args = parser.parse_args()
+    try:
+        return int(args.func(args))
+    except Exception as exc:
+        print(f"[未处理错误] {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
