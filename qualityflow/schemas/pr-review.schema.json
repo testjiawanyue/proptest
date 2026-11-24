@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pr-review.schema.json",
+  "title": "PR审核与Copilot Review导入结果",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "provider", "mode", "status", "fetched_at", "comments", "summary"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "provider": {"type": "string"},
+    "mode": {"type": "string", "enum": ["local-diff", "pull-request", "file", "github-api", "disabled", "not_run"]},
+    "status": {"type": "string", "enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
+    "url": {"type": ["string", "null"]},
+    "number": {"type": ["integer", "null"]},
+    "title": {"type": ["string", "null"]},
+    "body": {"type": ["string", "null"]},
+    "base_sha": {"type": ["string", "null"]},
+    "head_sha": {"type": ["string", "null"]},
+    "requirement_ids": {"type": "array", "items": {"type": "string"}},
+    "fetched_at": {"type": "string", "format": "date-time"},
+    "source_file": {"type": ["string", "null"]},
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "source", "severity", "message", "status", "disposition"],
+        "properties": {
+          "id": {"type": "string"},
+          "source": {"type": "string"},
+          "severity": {"type": "string"},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"]},
+          "message": {"type": "string"},
+          "status": {"type": "string", "enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
+          "disposition": {"type": "string"}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total", "pending", "highPending"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "pending": {"type": "integer", "minimum": 0},
+        "highPending": {"type": "integer", "minimum": 0}
+      }
+    },
+    "reason": {"type": ["string", "null"]}
+  }
+}

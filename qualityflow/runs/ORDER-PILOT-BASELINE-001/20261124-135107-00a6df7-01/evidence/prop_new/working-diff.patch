@@ -1,0 +1,110 @@
+diff --git a/ruoyi-ui/package.json b/ruoyi-ui/package.json
+index 8683a85..606effd 100644
+--- a/ruoyi-ui/package.json
++++ b/ruoyi-ui/package.json
+@@ -15,7 +15,8 @@
+     "lint:fix": "eslint src --fix --cache --cache-location node_modules/.cache/eslint/.eslintcache",
+     "format": "prettier --write \"src/**/*.{js,jsx,vue,json,css,less,scss,md}\"",
+     "format:check": "prettier --check \"src/**/*.{js,jsx,vue,json,css,less,scss,md}\"",
+-    "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json"
++    "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json",
++    "test": "node --test \"tests/*.test.mjs\""
+   },
+   "dependencies": {
+     "@ant-design/icons-vue": "^7.0.1",
+diff --git a/ruoyi-ui/src/types/components.d.ts b/ruoyi-ui/src/types/components.d.ts
+index 676706f..7649b6f 100644
+--- a/ruoyi-ui/src/types/components.d.ts
++++ b/ruoyi-ui/src/types/components.d.ts
+@@ -9,30 +9,19 @@ declare module 'vue' {
+   export interface GlobalComponents {
+     AAlert: typeof import('ant-design-vue/es')['Alert']
+     AAvatar: typeof import('ant-design-vue/es')['Avatar']
+-    ABadge: typeof import('ant-design-vue/es')['Badge']
+-    ABreadcrumb: typeof import('ant-design-vue/es')['Breadcrumb']
+-    ABreadcrumbItem: typeof import('ant-design-vue/es')['BreadcrumbItem']
+     AButton: typeof import('ant-design-vue/es')['Button']
+-    AButtonGroup: typeof import('ant-design-vue/es')['ButtonGroup']
+     ACard: typeof import('ant-design-vue/es')['Card']
+-    ACascader: typeof import('ant-design-vue/es')['Cascader']
+-    ACheckbox: typeof import('ant-design-vue/es')['Checkbox']
+-    ACheckboxGroup: typeof import('ant-design-vue/es')['CheckboxGroup']
+     ACol: typeof import('ant-design-vue/es')['Col']
+-    ACollapse: typeof import('ant-design-vue/es')['Collapse']
+-    ACollapsePanel: typeof import('ant-design-vue/es')['CollapsePanel']
+     AConfigProvider: typeof import('ant-design-vue/es')['ConfigProvider']
+     ADatePicker: typeof import('ant-design-vue/es')['DatePicker']
+     ADescriptions: typeof import('ant-design-vue/es')['Descriptions']
+     ADescriptionsItem: typeof import('ant-design-vue/es')['DescriptionsItem']
+-    ADirectoryTree: typeof import('ant-design-vue/es')['DirectoryTree']
+     ADivider: typeof import('ant-design-vue/es')['Divider']
+     ADrawer: typeof import('ant-design-vue/es')['Drawer']
+     ADropdown: typeof import('ant-design-vue/es')['Dropdown']
+     AEmpty: typeof import('ant-design-vue/es')['Empty']
+     AForm: typeof import('ant-design-vue/es')['Form']
+     AFormItem: typeof import('ant-design-vue/es')['FormItem']
+-    AImage: typeof import('ant-design-vue/es')['Image']
+     AInput: typeof import('ant-design-vue/es')['Input']
+     AInputNumber: typeof import('ant-design-vue/es')['InputNumber']
+     AInputPassword: typeof import('ant-design-vue/es')['InputPassword']
+@@ -43,15 +32,10 @@ declare module 'vue' {
+     ALayoutSider: typeof import('ant-design-vue/es')['LayoutSider']
+     AList: typeof import('ant-design-vue/es')['List']
+     AListItem: typeof import('ant-design-vue/es')['ListItem']
+-    AListItemMeta: typeof import('ant-design-vue/es')['ListItemMeta']
+     AMenu: typeof import('ant-design-vue/es')['Menu']
+-    AMenuDivider: typeof import('ant-design-vue/es')['MenuDivider']
+     AMenuItem: typeof import('ant-design-vue/es')['MenuItem']
+     AModal: typeof import('ant-design-vue/es')['Modal']
+-    APageHeader: typeof import('ant-design-vue/es')['PageHeader']
+-    APagination: typeof import('ant-design-vue/es')['Pagination']
+     APopconfirm: typeof import('ant-design-vue/es')['Popconfirm']
+-    AProgress: typeof import('ant-design-vue/es')['Progress']
+     ARadio: typeof import('ant-design-vue/es')['Radio']
+     ARadioButton: typeof import('ant-design-vue/es')['RadioButton']
+     ARadioGroup: typeof import('ant-design-vue/es')['RadioGroup']
+@@ -64,10 +48,7 @@ declare module 'vue' {
+     ASkeleton: typeof import('ant-design-vue/es')['Skeleton']
+     ASkeletonInput: typeof import('ant-design-vue/es')['SkeletonInput']
+     ASpace: typeof import('ant-design-vue/es')['Space']
+-    ASpaceCompact: typeof import('ant-design-vue/es')['Compact']
+     ASpin: typeof import('ant-design-vue/es')['Spin']
+-    AStatistic: typeof import('ant-design-vue/es')['Statistic']
+-    AStep: typeof import('ant-design-vue/es')['Step']
+     ASteps: typeof import('ant-design-vue/es')['Steps']
+     ASubMenu: typeof import('ant-design-vue/es')['SubMenu']
+     ASwitch: typeof import('ant-design-vue/es')['Switch']
+@@ -80,11 +61,8 @@ declare module 'vue' {
+     ATimelineItem: typeof import('ant-design-vue/es')['TimelineItem']
+     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
+     ATree: typeof import('ant-design-vue/es')['Tree']
+-    ATreeSelect: typeof import('ant-design-vue/es')['TreeSelect']
+     ATypographyText: typeof import('ant-design-vue/es')['TypographyText']
+-    ATypographyTitle: typeof import('ant-design-vue/es')['TypographyTitle']
+     AUpload: typeof import('ant-design-vue/es')['Upload']
+-    AUploadDragger: typeof import('ant-design-vue/es')['UploadDragger']
+     BearJiaProTable: typeof import('./../components/BearJiaProTable/index.vue')['default']
+     ChatPanel: typeof import('./../components/common/ChatPanel.vue')['default']
+     ColumnSettings: typeof import('./../components/BearJiaProTable/ColumnSettings.vue')['default']
+diff --git a/ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs b/ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs
+index 3f8ebe9..ec5e980 100644
+--- a/ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs
++++ b/ruoyi-ui/tests/c01-c02-recovery-followup.test.mjs
+@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
+ import { parse } from '@vue/compiler-sfc';
+ import { computed, defineComponent, h, nextTick, reactive, ref, watch } from 'vue';
+ import * as production from '../src/utils/propProduction.mjs';
++import { useI18n } from './helpers/public-i18n.mjs';
+ 
+ function deferred() {
+   let resolve;
+@@ -41,7 +42,9 @@ function page(relative, exposed, overrides = {}) {
+     parseTime: (value) => value,
+     isFormValidationError: (error) =>
+       Boolean(error && Array.isArray(error.errorFields) && typeof error.outOfDate === 'boolean'),
++    useI18n,
+     useRouter: () => ({ back() {}, push() {} }),
++    useRoute: () => ({ query: {}, params: {}, fullPath: '' }),
+     ...overrides,
+   };
+   return new Function(...Object.keys(dependencies), `${script}\nreturn { ${exposed} };`)(

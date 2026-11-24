@@ -1,8 +1,8 @@
 # PROP 质量流程统一架构
 
-> 状态：前五流程架构基线，已搭建配置、模板、Schema 和结果索引工具  
-> 整理日期：2026-11-24  
-> 当前试点：订单管理  
+> 状态：前五流程架构基线；F2/G2阶段3 PR自审能力已搭建并通过质量工具夹具测试
+> 整理日期：2026-11-24
+> 当前试点：订单管理
 > 业务边界：本目录是项目外质量编排层，不修改 `E:\proptest\prop_new` 的业务源码、事务、接口、页面或构建配置。
 
 ## 一、当前统一口径
@@ -37,6 +37,7 @@ F4 分层验证 -> G4 系统准出
 | `08-验证结果落地规范.md` | 结果目录、manifest、result.json、索引、证据和查询规则 |
 | `09-订单试点前五流程实施清单.md` | 订单模块的前置条件、执行步骤、风险和验收 |
 | `10-架构搭建自检记录.md` | 配置、运行初始化、正负向校验和索引工具的骨架自检记录 |
+| `11-阶段3PR自审实施说明.md` | F2/G2的PR范围、构建、Lint、Semgrep、Secret、Copilot和人工自审实施说明 |
 
 ### 2.2 机读配置
 
@@ -45,10 +46,11 @@ F4 分层验证 -> G4 系统准出
 | `config/pipeline.yaml` | 五流程总编排、状态模型、运行目录和来源 |
 | `config/gates/f0-requirements-risk.yaml` | G0 检查项 |
 | `config/gates/f1-plan-contract.yaml` | G1 检查项 |
-| `config/gates/f2-implementation-selfcheck.yaml` | G2 检查项和现有 G2 工具引用 |
+| `config/gates/f2-implementation-pr-selfcheck.yaml` | G2 v2 阶段3 PR自审检查项 |
 | `config/gates/f3-independent-review.yaml` | G3 检查项和独立评审要求 |
 | `config/gates/f4-layered-verification.yaml` | G4 分层验证、业务 Oracle 和人工准出 |
-| `config/modules/order-management.yaml` | 订单 Feature、路径、风险、Oracle、账号和证据要求 |
+| `config/modules/order-management.yaml` | 订单 Feature、路径、风险、Oracle、账号、证据和阶段3配置入口 |
+| `config/profiles/order-stage3-pr-review.yaml` | 订单阶段3路径、工具链、Semgrep、Secret、Copilot和自审清单 |
 | `config/profiles/shadow-first.yaml` | 首轮影子模式、人工控制和失败关闭规则 |
 
 订单专用知识全部在模块配置和 Oracle 中，引擎配置中没有订单业务分支。
@@ -84,6 +86,9 @@ stages/<flow>/result.md
 - `schemas/run-manifest.schema.json`
 - `schemas/stage-result.schema.json`
 - `schemas/run-index.schema.json`
+- `schemas/stage3-profile.schema.json`
+- `schemas/pr-review.schema.json`
+- `schemas/self-review.schema.json`
 - `templates/machine/run-manifest.json`
 - `templates/machine/stage-result.json`
 - `templates/stages/f0-requirements-risk.md`
@@ -91,6 +96,9 @@ stages/<flow>/result.md
 - `templates/stages/f2-implementation-selfcheck.md`
 - `templates/stages/f3-independent-review.md`
 - `templates/stages/f4-layered-verification.md`
+- `templates/stage3/pr-metadata.json`
+- `templates/stage3/copilot-review.json`
+- `templates/stage3/self-review.json`
 - `templates/change/index.md`
 
 ### 2.5 工具
@@ -120,6 +128,22 @@ python E:\proptest\qualityflow\tools\qualityflow.py init-run `
 python E:\proptest\qualityflow\tools\qualityflow.py validate-run `
   E:\proptest\qualityflow\runs\ORDER-001\<run-id>
 
+# 校验阶段3配置快照（不执行检查）
+python E:\proptest\qualityflow\tools\qualityflow.py run-stage3 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --validate-only
+
+# 执行阶段3 PR提交前自审
+python E:\proptest\qualityflow\tools\qualityflow.py run-stage3 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --mode pull-request `
+  --repo-root E:\proptest\prop_new `
+  --base-commit <base-sha> `
+  --head-commit <head-sha> `
+  --pr-metadata-file <pr-metadata.json> `
+  --copilot-review-file <copilot-review.json> `
+  --self-review-file <self-review.json>
+
 # 重新生成全局、变更级和运行级索引
 python E:\proptest\qualityflow\tools\qualityflow.py index
 ```
@@ -142,6 +166,7 @@ qualityflow/
 ├─ 08-验证结果落地规范.md
 ├─ 09-订单试点前五流程实施清单.md
 ├─ 10-架构搭建自检记录.md
+├─ 11-阶段3PR自审实施说明.md
 ├─ config/
 ├─ schemas/
 ├─ templates/
@@ -158,7 +183,7 @@ qualityflow/
 
 ## 四、人工与自动边界
 
-- 自动：配置校验、构建、静态检查、Secret、单元和组件测试、路径分析、证据存在性和结果一致性。
+- 自动：配置校验、阶段3构建和静态检查、Secret、Semgrep、路径分析、证据存在性和结果一致性；单元、组件、API、数据库、UI和业务Oracle在F4执行。
 - 人工：需求口径、方案和权限批准、独立评审、真实缺陷裁定、G4 系统准出。
 - AI：可以生成候选风险、影响分析、评审疑点和摘要，不能单独批准或否决发布。
 - 自动探索：只能产生 `unconfirmed` 或候选发现，必须复现或人工裁定后才能进入确定性结果。
@@ -197,14 +222,14 @@ qualityflow/
 1. 用 `validate-config` 固化当前配置基线。
 2. 以第一个真实订单变更运行 `init-run`，生成 F0～F4 空结果。
 3. 完成 F0/F1 文档和 G0/G1 人工确认。
-4. 包装现有 G2 编排器和失败分类器，归一化写入 F2 结果。
+4. 使用真实订单PR输入执行阶段3 PR自审，并处置Semgrep和Copilot发现。
 5. 完成 F3 独立评审和 G3 签字。
 6. 接入订单 Oracle、账号矩阵、环境指纹和文件证据，完成 F4/G4。
 7. 完成三次影子运行后，再评估门禁晋级。
 
 ## 八、文档状态说明
 
-- `06～09`、`config/`、`schemas/`、`templates/`、`tools/` 是当前有效基线。
+- `06～11`、`config/`、`schemas/`、`templates/`、`adapters/`、`tools/` 是当前有效基线。
 - `00～05` 保留为需求来源、项目现状、方案推导和历史路线，不作为当前机读配置。
 - `systemquality` 保留为历史治理和执行资产，新增运行不再直接写入其 `gates/` 和 `evidence/`。
 - 任何与本 README 冲突的旧编号或流程，以 `06-统一体系合并基线.md` 为准。

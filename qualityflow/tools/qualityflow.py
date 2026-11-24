@@ -161,6 +161,12 @@ def validate_config(args: argparse.Namespace) -> int:
             errors.append(f"{gate_path.name} 的 flow 与 pipeline 不一致")
         if gate.get("id") != gate_id:
             errors.append(f"{gate_path.name} 的 id 与 pipeline 不一致")
+        if gate_id == "G2":
+            if gate.get("version") != 2:
+                errors.append("G2必须是阶段3 v2配置")
+            execution = gate.get("execution", {}) or {}
+            if execution.get("unit_tests") != "deferred_to_F4":
+                errors.append("G2必须声明unit_tests: deferred_to_F4")
         if gate.get("initial_mode") not in {
             "shadow",
             "shadow-deterministic",
@@ -207,6 +213,21 @@ def validate_config(args: argparse.Namespace) -> int:
                         path = resolve_config_ref(module_config.parent, ref)
                         if not path.exists():
                             warnings.append(f"模块引用不存在：{path}")
+            stage3 = module.get("stage3", {}) if isinstance(module, dict) else {}
+            stage3_ref = stage3.get("profile") if isinstance(stage3, dict) else None
+            if not stage3_ref:
+                errors.append("订单模块缺少 stage3.profile")
+            else:
+                stage3_profile_path = resolve_config_ref(module_config.parent, str(stage3_ref))
+                if not stage3_profile_path.exists():
+                    errors.append(f"阶段3配置档不存在：{stage3_profile_path}")
+                else:
+                    stage3_profile = read_yaml(stage3_profile_path)
+                    for key in ("version", "id", "module", "mode_default", "repository", "scope", "commands", "semgrep", "architecture", "self_review", "outputs"):
+                        if key not in stage3_profile:
+                            errors.append(f"阶段3配置缺少字段 {key}：{stage3_profile_path}")
+                    if stage3_profile.get("module") != module.get("id"):
+                        errors.append("阶段3配置的module与模块配置不一致")
         except Exception as exc:
             errors.append(str(exc))
 
@@ -399,6 +420,16 @@ def init_run(args: argparse.Namespace) -> int:
     for flow in pipeline["flows"]:
         source = resolve_config_ref(CONFIG_DIR, flow["config"])
         shutil.copy2(source, snapshot_dir / "gates" / source.name)
+
+    module_doc = read_yaml(module_path)
+    stage3_config = module_doc.get("stage3", {}) if isinstance(module_doc, dict) else {}
+    stage3_profile_ref = stage3_config.get("profile") if isinstance(stage3_config, dict) else None
+    if stage3_profile_ref:
+        stage3_profile_source = resolve_config_ref(module_path.parent, str(stage3_profile_ref))
+        if not stage3_profile_source.exists():
+            print(f"[错误] 阶段3配置档不存在：{stage3_profile_source}")
+            return 1
+        shutil.copy2(stage3_profile_source, snapshot_dir / "stage3-profile.yaml")
 
     config_digest = snapshot_hash(snapshot_dir)
     working_tree = {
@@ -1003,6 +1034,18 @@ def index_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_stage3_command(args: argparse.Namespace) -> int:
+    """调用阶段3运行器并在结束后刷新索引。"""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from adapters.f2_pr_selfcheck.runner import run_stage3
+    except Exception as exc:
+        print(f"[错误] 无法加载阶段3运行器：{exc}", file=sys.stderr)
+        return 2
+    code = int(run_stage3(args))
+    generate_indexes(ROOT)
+    return code
+
 def build_parser() -> argparse.ArgumentParser:
     """构建命令行参数。"""
     parser = argparse.ArgumentParser(description="qualityflow 前五流程工具")
@@ -1034,6 +1077,21 @@ def build_parser() -> argparse.ArgumentParser:
     validate_run_parser = subparsers.add_parser("validate-run", help="校验运行清单、阶段结果和证据")
     validate_run_parser.add_argument("run_dir")
     validate_run_parser.set_defaults(func=validate_run)
+
+    stage3_parser = subparsers.add_parser("run-stage3", help="执行阶段3 PR提交前自审")
+    stage3_parser.add_argument("--run-dir", required=True)
+    stage3_parser.add_argument("--mode", choices=["local-diff", "pull-request"], default=None)
+    stage3_parser.add_argument("--repo-root")
+    stage3_parser.add_argument("--base-commit")
+    stage3_parser.add_argument("--head-commit")
+    stage3_parser.add_argument("--profile")
+    stage3_parser.add_argument("--pr-url")
+    stage3_parser.add_argument("--pr-metadata-file")
+    stage3_parser.add_argument("--copilot-review-file")
+    stage3_parser.add_argument("--self-review-file")
+    stage3_parser.add_argument("--scan-full-semgrep", action="store_true")
+    stage3_parser.add_argument("--validate-only", action="store_true")
+    stage3_parser.set_defaults(func=run_stage3_command)
 
     index_parser = subparsers.add_parser("index", help="重新生成运行索引")
     index_parser.set_defaults(func=index_command)

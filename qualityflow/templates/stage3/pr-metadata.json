@@ -1,0 +1,8 @@
+{
+  "url": "https://example.com/prop/pull/000",
+  "number": 0,
+  "title": "FEAT-10 请填写变更标题",
+  "body": "关联需求：FEAT-10",
+  "base_sha": "请填写基准提交SHA",
+  "head_sha": "请填写目标提交SHA"
+}

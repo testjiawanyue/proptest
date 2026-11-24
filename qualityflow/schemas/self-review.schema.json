@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "self-review.schema.json",
+  "title": "阶段3人工PR自审记录",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "reviewer", "reviewed_at", "checklist", "findings"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "reviewer": {"type": "string", "minLength": 1},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "review_scope": {"type": ["string", "null"]},
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "result", "note"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "result": {"type": "string", "enum": ["passed", "failed", "not_applicable"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["id", "severity", "status"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
+          "status": {"type": "string", "enum": ["open", "resolved", "accepted-risk", "false-positive"]},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"]},
+          "message": {"type": ["string", "null"]},
+          "owner": {"type": ["string", "null"]},
+          "due": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

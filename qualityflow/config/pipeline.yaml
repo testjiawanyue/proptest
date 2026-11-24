@@ -35,10 +35,10 @@ flows:
   - id: F2
     name: 实现与自检
     gate: G2
-    config: gates/f2-implementation-selfcheck.yaml
+    config: gates/f2-implementation-pr-selfcheck.yaml
     result_dir: f2-implementation-selfcheck
     entry: G1 允许进入实现阶段
-    exit: 构建、静态检查、定向测试和 Secret 自检完成
+    exit: PR差异、编译、静态检查、Semgrep、Secret和人工自审完成；产品单元测试移交F4
   - id: F3
     name: 独立评审
     gate: G3

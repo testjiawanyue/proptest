@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "请填写实现作者",
+  "reviewed_at": "2026-11-24T00:00:00+08:00",
+  "review_scope": "订单管理阶段3 PR提交前自审",
+  "checklist": [
+    {"id": "REQ", "result": "failed", "note": "请核对需求编号和PR描述"},
+    {"id": "SCOPE", "result": "failed", "note": "请核对变更路径"},
+    {"id": "API", "result": "failed", "note": "请核对F1接口契约"},
+    {"id": "AUTH", "result": "failed", "note": "请核对服务端权限"},
+    {"id": "DATA", "result": "failed", "note": "请核对事务、并发、状态和幂等"},
+    {"id": "SECURITY", "result": "failed", "note": "请核对安全风险"},
+    {"id": "ERROR", "result": "failed", "note": "请核对失败路径"},
+    {"id": "ARCH", "result": "failed", "note": "请核对模块边界"},
+    {"id": "TEST_IMPACT", "result": "failed", "note": "请登记F4验证影响"},
+    {"id": "AI_TRIAGE", "result": "failed", "note": "请处置Semgrep和Copilot发现"}
+  ],
+  "findings": []
+}

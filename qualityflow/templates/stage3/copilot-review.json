@@ -1,0 +1,11 @@
+[
+  {
+    "id": "COPILOT-TEMPLATE-001",
+    "author": "copilot",
+    "severity": "medium",
+    "file": "请填写文件路径",
+    "line": 1,
+    "message": "请填写Copilot Review意见",
+    "disposition": "pending"
+  }
+]

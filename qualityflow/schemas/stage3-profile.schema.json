@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage3-profile.schema.json",
+  "title": "阶段3 PR自审配置档",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["version", "id", "module", "mode_default", "repository", "scope", "toolchain", "commands", "semgrep", "architecture", "self_review", "outputs"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "id": {"type": "string", "minLength": 1},
+    "module": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "mode_default": {"type": "string", "enum": ["local-diff", "pull-request"]},
+    "repository": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "expected_remote_host": {"type": ["string", "null"]},
+        "requirement_id_pattern": {"type": "string", "minLength": 1}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["allowed_paths"],
+      "properties": {
+        "allowed_paths": {"type": "array", "items": {"type": "string"}},
+        "forbidden_paths": {"type": "array", "items": {"type": "string"}},
+        "allow_empty_diff": {"type": "boolean"},
+        "require_requirement_id": {"type": "boolean"},
+        "require_pr_description": {"type": "boolean"}
+      }
+    },
+    "commands": {"type": "object", "minProperties": 1},
+    "semgrep": {
+      "type": "object",
+      "required": ["configs", "require_scan"],
+      "properties": {
+        "executable": {"type": "string"},
+        "configs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "scan_mode": {"type": "string", "enum": ["changed-files", "configured-targets"]},
+        "targets": {"type": "array", "items": {"type": "string"}},
+        "blocking_severities": {"type": "array", "items": {"type": "string"}},
+        "require_scan": {"type": "boolean"}
+      }
+    },
+    "copilot_review": {
+      "type": "object",
+      "properties": {
+        "provider": {"type": "string", "enum": ["auto", "file", "github-api", "disabled"]},
+        "required": {"type": "boolean"},
+        "accepted_dispositions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "required": ["forbidden_import_terms", "required_controller_paths"],
+      "properties": {
+        "forbidden_import_terms": {"type": "array", "items": {"type": "string"}},
+        "required_controller_paths": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "self_review": {
+      "type": "object",
+      "required": ["required_checklist_ids"],
+      "properties": {
+        "required_checklist_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "allow_not_applicable": {"type": "boolean"}
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["stage_dir", "raw_dir", "files"],
+      "properties": {
+        "stage_dir": {"type": "string"},
+        "raw_dir": {"type": "string"},
+        "files": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    }
+  }
+}

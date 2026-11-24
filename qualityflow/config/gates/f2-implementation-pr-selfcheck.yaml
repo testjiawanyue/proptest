@@ -1,0 +1,97 @@
+version: 2
+id: G2
+flow: F2
+name: 实现与PR提交前自检
+owner_role: 质量负责人
+initial_mode: shadow-deterministic
+target_mode: blocking-for-P0-P1
+human_approval_required: false
+introduced_at: 2026-11-24
+supersedes: f2-implementation-selfcheck.yaml
+scope_note: 本阶段只做PR/差异自审、编译、静态检查、Semgrep、Copilot建议导入和人工自审；产品单元测试、组件测试及运行时验证统一在F4执行。
+required_artifacts:
+  - self-check.md
+  - gate-results.json
+  - failure-classification.json
+  - pr-review.json
+  - findings.json
+  - self-review.json
+  - raw
+  - result.json
+  - result.md
+checks:
+  - id: SELF-001
+    title: PR、提交和差异范围与需求追溯
+    required: true
+    severity: blocking
+    source: hybrid
+    adapter: git-pr
+  - id: SELF-002
+    title: 后端编译和打包通过
+    required: true
+    severity: blocking
+    source: automated
+    adapter: maven-compile
+  - id: SELF-003
+    title: 前端类型检查和生产构建通过
+    required: true
+    severity: blocking
+    source: automated
+    adapter: npm-build
+  - id: SELF-004
+    title: Lint通过且无新增未登记问题
+    required: true
+    severity: blocking
+    source: automated
+    adapter: npm-lint
+  - id: SELF-005
+    title: PR人工自审和发现登记完整
+    required: true
+    severity: blocking
+    source: manual
+    adapter: self-review
+  - id: SELF-006
+    title: 失败和评审发现已分类
+    required: true
+    severity: blocking
+    source: automated
+    adapter: stage3-classifier
+  - id: SELF-007
+    title: 执行前后工作树和差异指纹一致
+    required: true
+    severity: blocking
+    source: automated
+    adapter: git-fingerprint
+  - id: SEC-001
+    title: 无新增Secret、Token或生产凭据
+    required: true
+    severity: blocking
+    source: automated
+    adapter: secret
+  - id: SEC-002
+    title: Semgrep静态代码扫描完成
+    required: true
+    severity: blocking
+    source: automated
+    adapter: semgrep
+  - id: AI-001
+    title: Copilot Review评论已导入并处置
+    required: false
+    severity: advisory
+    source: ai
+    adapter: copilot-review
+  - id: ARCH-001
+    title: 模块边界和依赖方向未被破坏
+    required: true
+    severity: blocking
+    source: automated
+    adapter: architecture
+execution:
+  runner: ../../adapters/f2_pr_selfcheck/runner.py
+  profile: ../profiles/order-stage3-pr-review.yaml
+  modes: [local-diff, pull-request]
+  unit_tests: deferred_to_F4
+  fail_closed_on_tool_error: true
+  require_evidence_for_pass: true
+  preserve_raw_logs: true
+  record_tool_versions: true
