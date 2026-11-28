@@ -1,0 +1,22 @@
+命令：["E:\\proptest\\tools\\semgrep-venv\\Scripts\\python.exe", "-c", "from semgrep.console_scripts.entrypoint import main; main()", "scan", "--json", "--quiet", "--metrics=off", "--config", "rules.yml", "E:\\proptest\\qualitygate\\runs\\semgrep-verify-20261127\\repo\\sample.py"]
+退出码：1
+Semgrep 未返回有效 JSON（退出码 1）：Expecting value: line 1 column 1 (char 0)
+[错误输出]
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "E:\proptest\tools\semgrep-venv\Lib\site-packages\semgrep\console_scripts\entrypoint.py", line 30, in <module>
+    import importlib.resources
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\importlib\resources\__init__.py", line 3, in <module>
+    from ._common import (
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\importlib\resources\_common.py", line 2, in <module>
+    import pathlib
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\pathlib.py", line 8, in <module>
+    import fnmatch
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\fnmatch.py", line 14, in <module>
+    import re
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\re\__init__.py", line 125, in <module>
+    from . import _compiler, _parser
+  File "C:\Program Files\LibreOffice\program\python-core-3.12.13\lib\re\_compiler.py", line 18, in <module>
+    assert _sre.MAGIC == MAGIC, "SRE module mismatch"
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: SRE module mismatch

@@ -1,5 +1,5 @@
 # ========== 仓库范围：仅保留指定目录 ==========
-# 入库目录：ai-test/ auto-explore/ case/ qualityflow/ tools/ webauto/
+# 入库目录：ai-test/ auto-explore/ case/ qualityflow/ qualitygate/ tools/ webauto/
 # 其余顶层内容暂不入库（prop_new 以子模块形式入库，见 .gitmodules）
 /.screenshots/
 /.workbuddy/
@@ -15,6 +15,13 @@
 /agent-browser-readme.md
 /Agent.md
 /update-prop.ps1
+
+# ========== qualitygate：运行时拉取的代码快照与缓存 ==========
+qualitygate/runs/*-checkout/
+qualitygate/runs/*-checkout-raw/
+qualitygate/runs/*/repo/
+qualitygate/**/.codeql-work-*/
+qualitygate/**/__pycache__/
 
 # ========== 依赖 ==========
 node_modules/

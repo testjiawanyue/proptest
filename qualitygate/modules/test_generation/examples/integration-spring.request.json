@@ -1,0 +1,10 @@
+{
+  "project": {"id": "replace-with-project"},
+  "module": {"id": "replace-with-service-module"},
+  "requirement_sources": [{"kind": "acceptance", "path": "docs/acceptance.md", "requirement_ids": ["REQ-REPLACE"]}],
+  "implementation_sources": [{"kind": "service", "path": "src/main/java/example/TargetService.java"}],
+  "existing_test_sources": [],
+  "project_conventions": [{"kind": "test-profile", "path": "docs/testing-conventions.md"}],
+  "profile": {"framework": "java-spring-junit5", "output_file": "src/test/java/example/TargetIntegrationTest.java", "package": "example", "test_class": "TargetIntegrationTest", "imports": ["org.junit.jupiter.api.Test", "org.springframework.boot.test.context.SpringBootTest"], "field_declarations": ["// TODO: 仅按项目认可的方式注入 Controller/Service 和测试 fixture"]},
+  "cases": [{"id": "IT-1", "requirement_ids": ["REQ-REPLACE"], "title": "验证服务协作及持久化结果"}]
+}

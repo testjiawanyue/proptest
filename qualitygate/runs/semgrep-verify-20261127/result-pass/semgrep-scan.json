@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "scanned_files": 1,
+  "blocking_severities": [
+    "ERROR"
+  ],
+  "findings": [],
+  "blocking_findings": 0,
+  "errors": []
+}

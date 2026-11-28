@@ -1,0 +1,45 @@
+{
+  "module": "替换为业务或模块标识",
+  "scope": {
+    "allow_empty_diff": false,
+    "allowed_paths": ["src/**", "tests/**"],
+    "forbidden_paths": [".env", "**/*.key", "**/*.pem"]
+  },
+  "commands": [
+    {
+      "id": "BUILD",
+      "title": "按本模块技术栈执行构建",
+      "required": true,
+      "command": ["python", "-m", "compileall", "{repo_root}/src"],
+      "cwd": "{repo_root}",
+      "timeout_sec": 600
+    }
+  ],
+  "semgrep": {
+    "enabled": false,
+    "required": true,
+    "executable": "semgrep",
+    "config": "auto",
+    "blocking_severities": ["ERROR"],
+    "timeout_sec": 600
+  },
+  "secret_scan": {
+    "max_file_bytes": 2097152,
+    "extensions": [".java", ".js", ".mjs", ".ts", ".vue", ".json", ".yaml", ".yml", ".properties", ".xml", ".sql", ".py", ".md", ".txt"],
+    "patterns": [
+      {"id": "private-key", "regex": "-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"},
+      {"id": "aws-access-key", "regex": "\\bAKIA[0-9A-Z]{16}\\b"},
+      {"id": "generic-secret-assignment", "regex": "(?i)\\b(?:api[_-]?key|secret|password|token)\\b\\s*[:=]\\s*[\\\"'][^\\\"'$<{][^\\\"']{7,}[\\\"']"}
+    ]
+  },
+  "architecture": {
+    "enabled": false,
+    "required": true,
+    "forbidden_patterns": []
+  },
+  "self_review": {
+    "required": true,
+    "required_ids": ["SCOPE", "CONTRACT", "SECURITY", "ERROR_PATH", "TEST_IMPACT"],
+    "allow_not_applicable": true
+  }
+}

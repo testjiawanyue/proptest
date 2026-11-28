@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "scanned_files": 1,
+  "blocking_severities": [
+    "ERROR"
+  ],
+  "findings": [
+    {
+      "check_id": "verification.no-eval",
+      "path": "E:\\proptest\\qualitygate\\runs\\semgrep-verify-20261127\\repo\\sample.py",
+      "line": 1,
+      "severity": "ERROR",
+      "message": "Dynamic execution is forbidden"
+    }
+  ],
+  "blocking_findings": 1,
+  "errors": []
+}

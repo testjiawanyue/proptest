@@ -1,0 +1,30 @@
+{
+  "project": {"id": "示例前端项目", "language": "javascript", "build_tool": "node"},
+  "module": {"id": "示例模块", "name": "文本规范化"},
+  "requirement_sources": [
+    {"kind": "acceptance-criteria", "path": "docs/requirements/text-normalization.md", "requirement_ids": ["REQ-NORMALIZE-01"]}
+  ],
+  "implementation_sources": [
+    {"kind": "source", "path": "src/text/normalize.mjs", "requirement_ids": ["REQ-NORMALIZE-01"]}
+  ],
+  "existing_test_sources": [
+    {"kind": "test-convention", "path": "tests/example.test.mjs"}
+  ],
+  "project_conventions": [],
+  "profile": {
+    "framework": "node-test",
+    "target_module": "../../src/text/normalize.mjs",
+    "output_file": "tests/generated/normalize.generated.test.mjs",
+    "description": "文本规范化单元测试示例"
+  },
+  "cases": [
+    {
+      "id": "UT-NORMALIZE-001",
+      "requirement_ids": ["REQ-NORMALIZE-01"],
+      "title": "规范化会去除首尾空白",
+      "arrange": ["const state = { confirmed: true, relationCount: 1 };"],
+      "act": "const result = target.applyConfirm(state);",
+      "assert": ["assert.equal(result.relationCount, 1);", "assert.equal(result.confirmed, true);"]
+    }
+  ]
+}

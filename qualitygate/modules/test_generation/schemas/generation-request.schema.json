@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generation-request.schema.json",
+  "title": "通用测试生成请求",
+  "type": "object",
+  "required": ["project", "requirement_sources", "implementation_sources", "cases"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {"id": {"type": "string", "minLength": 1}},
+      "additionalProperties": true
+    },
+    "module": {"type": "object"},
+    "profile": {"type": "object"},
+    "requirement_sources": {"$ref": "#/$defs/sources"},
+    "implementation_sources": {"$ref": "#/$defs/sources"},
+    "existing_test_sources": {"$ref": "#/$defs/sources"},
+    "project_conventions": {"$ref": "#/$defs/sources"},
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "requirement_ids"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "title": {"type": "string"},
+          "method_name": {"type": "string"},
+          "arrange": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "act": {"type": "string"},
+          "assert": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "kind": {"type": "string"},
+          "path": {"type": "string", "minLength": 1},
+          "requirement_ids": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

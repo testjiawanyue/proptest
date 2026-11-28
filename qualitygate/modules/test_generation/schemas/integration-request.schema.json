@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "integration-request.schema.json",
+  "title": "集成测试生成请求",
+  "type": "object",
+  "required": ["profile", "requirement_sources", "implementation_sources", "cases"],
+  "properties": {
+    "profile": {"type": "object", "required": ["framework", "output_file", "package", "test_class"], "properties": {"framework": {"const": "java-spring-junit5"}, "output_file": {"type": "string"}, "package": {"type": "string"}, "test_class": {"type": "string"}, "imports": {"type": "array", "items": {"type": "string"}}, "field_declarations": {"type": "array", "items": {"type": "string"}}}},
+    "cases": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "requirement_ids"], "properties": {"id": {"type": "string"}, "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "arrange": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}, "act": {"type": "string"}, "assert": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}}, "additionalProperties": true}}
+  },
+  "additionalProperties": true
+}

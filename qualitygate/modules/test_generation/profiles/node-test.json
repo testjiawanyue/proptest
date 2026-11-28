@@ -1,0 +1,6 @@
+{
+  "framework": "node-test",
+  "target_module": "../../src/target.mjs",
+  "output_file": "tests/generated/target.generated.test.mjs",
+  "description": "Node 原生单元测试"
+}

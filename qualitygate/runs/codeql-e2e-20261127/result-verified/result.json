@@ -1,0 +1,348 @@
+{
+  "schema_version": "1.0",
+  "run_id": "20261127-154735",
+  "change_id": "CODEQL-E2E-SQLI-VERIFIED",
+  "scope": "standalone-independent-review-and-admission",
+  "mode": "local-diff",
+  "commit": "c07946ea1deedbe8a17724210cf853f17bc79e6a",
+  "base_ref": "c07946ea1deedbe8a17724210cf853f17bc79e6a",
+  "head_ref": null,
+  "author": "隔离验证作者",
+  "reviewer": "隔离验证评审人",
+  "approver": "隔离验证审批人",
+  "config_sha256": "658bf507f33a59efb3aed5242d5a70baf7e73cb0bccf60c2d248a51eac9ba0bb",
+  "started_at": "2026-11-27T15:47:35+08:00",
+  "finished_at": "2026-11-27T15:48:22+08:00",
+  "outcome": "block",
+  "requested_decision": "allow",
+  "blocking_checks_not_passed": [
+    "CODEQL"
+  ],
+  "blocking_findings": [],
+  "checks": [
+    {
+      "id": "CHANGE_SCOPE",
+      "title": "变更范围",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "范围检查通过，共 1 个文件",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "git-context.json",
+          "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+          "description": "提交、差异和评审身份上下文"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_INDEPENDENCE",
+      "title": "评审独立性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "评审人不同于实现作者",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "git-context.json",
+          "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+          "description": "提交、差异和评审身份上下文"
+        }
+      ]
+    },
+    {
+      "id": "APPROVER_INDEPENDENCE",
+      "title": "审批独立性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "审批人不是实现作者",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "git-context.json",
+          "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+          "description": "提交、差异和评审身份上下文"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_CHECKLIST",
+      "title": "评审检查单完整性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "评审检查项及依据完整",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_REQUIREMENTS",
+      "title": "人工评审：REQUIREMENTS",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "仅用于验证 CodeQL 门禁链路",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_DESIGN",
+      "title": "人工评审：DESIGN",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "仅用于隔离样例验证",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_SECURITY",
+      "title": "人工评审：SECURITY",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "由 CodeQL 数据流样例验证检测能力",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_TEST_EFFECTIVENESS",
+      "title": "人工评审：TEST_EFFECTIVENESS",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "检查预期 SQL 注入 SARIF 告警",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_FINDINGS",
+      "title": "人工评审：FINDINGS",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "验证结果会进入门禁判定",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW_OPERATIONAL_RISK",
+      "title": "人工评审：OPERATIONAL_RISK",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "使用隔离临时仓库和临时 CodeQL 数据库",
+      "checked_at": "2026-11-27T15:47:36+08:00",
+      "evidence": [
+        {
+          "path": "review-checklist.json",
+          "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+          "description": "独立评审检查单"
+        }
+      ]
+    },
+    {
+      "id": "CODEQL",
+      "title": "CodeQL 深度数据流安全扫描",
+      "status": "failed",
+      "required": true,
+      "severity": "blocking",
+      "message": "CodeQL 深度分析发现 1 项阻断问题（总计 1 项）",
+      "checked_at": "2026-11-27T15:48:22+08:00",
+      "evidence": [
+        {
+          "path": "codeql-findings.json",
+          "sha256": "295fd5cf49a63dbbeba72446ea08b0cd6fc4f39db31a28075a83f3a1ad425c6d",
+          "description": "CodeQL SARIF 发现摘要"
+        },
+        {
+          "path": "raw/codeql-log.txt",
+          "sha256": "13b7b6f120d3329eea419257e74ae0fa9636a119da4b838442ef57c86d650d33",
+          "description": "CodeQL 数据库与分析日志"
+        },
+        {
+          "path": "codeql-results.sarif",
+          "sha256": "6c9f9fed09ab002c4a3e5ac6c73cd34944cbabc592e37dc5dfedfbac2e6f5e77",
+          "description": "CodeQL SARIF 原始结果"
+        }
+      ]
+    },
+    {
+      "id": "ADMISSION_DECISION",
+      "title": "合并准入裁定",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "裁定结构有效：allow",
+      "checked_at": "2026-11-27T15:48:22+08:00",
+      "evidence": [
+        {
+          "path": "admission-decision.json",
+          "sha256": "6b7c43e823d83069044dd8a27452be1867b402ff4cb049a92c4a1e6636a7cdc8",
+          "description": "人工合并准入裁定"
+        }
+      ]
+    },
+    {
+      "id": "WORKTREE_INTEGRITY",
+      "title": "评审期间工作树完整性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "评审期间工作树未变化",
+      "checked_at": "2026-11-27T15:48:22+08:00",
+      "evidence": [
+        {
+          "path": "worktree-integrity.json",
+          "sha256": "f7682d967be1515ab5f3c16e689372b2ac9736aceb812213cd57fabf1f6ce34a",
+          "description": "执行前后工作树指纹"
+        }
+      ]
+    }
+  ],
+  "findings_file": {
+    "path": "findings.json",
+    "sha256": "9fd283a54ca0424b837c6cc6c751e61c960426362264fe54693f03552ecf9853",
+    "description": "评审发现清单"
+  },
+  "summary": {
+    "total": 13,
+    "passed": 12,
+    "failed": 1,
+    "error": 0,
+    "not_run": 0,
+    "findings": 0
+  },
+  "commands": [
+    {
+      "id": "CODEQL",
+      "status": "failed",
+      "language": "java",
+      "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+      "findings": 1,
+      "evidence": [
+        {
+          "path": "codeql-findings.json",
+          "sha256": "295fd5cf49a63dbbeba72446ea08b0cd6fc4f39db31a28075a83f3a1ad425c6d",
+          "description": "CodeQL SARIF 发现摘要"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "git-context.json",
+      "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+      "description": "提交、差异和评审身份上下文"
+    },
+    {
+      "path": "git-context.json",
+      "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+      "description": "提交、差异和评审身份上下文"
+    },
+    {
+      "path": "git-context.json",
+      "sha256": "503a4064f48525a97fe2a4bdf6cd89a928c5829c8b89c8188696d6bd44596ba2",
+      "description": "提交、差异和评审身份上下文"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "review-checklist.json",
+      "sha256": "88dbbb4ae7dbcf97edc29d347885c4f58edef7a567f002dd42dc1f3f206e2c40",
+      "description": "独立评审检查单"
+    },
+    {
+      "path": "codeql-findings.json",
+      "sha256": "295fd5cf49a63dbbeba72446ea08b0cd6fc4f39db31a28075a83f3a1ad425c6d",
+      "description": "CodeQL SARIF 发现摘要"
+    },
+    {
+      "path": "raw/codeql-log.txt",
+      "sha256": "13b7b6f120d3329eea419257e74ae0fa9636a119da4b838442ef57c86d650d33",
+      "description": "CodeQL 数据库与分析日志"
+    },
+    {
+      "path": "codeql-results.sarif",
+      "sha256": "6c9f9fed09ab002c4a3e5ac6c73cd34944cbabc592e37dc5dfedfbac2e6f5e77",
+      "description": "CodeQL SARIF 原始结果"
+    },
+    {
+      "path": "admission-decision.json",
+      "sha256": "6b7c43e823d83069044dd8a27452be1867b402ff4cb049a92c4a1e6636a7cdc8",
+      "description": "人工合并准入裁定"
+    },
+    {
+      "path": "worktree-integrity.json",
+      "sha256": "f7682d967be1515ab5f3c16e689372b2ac9736aceb812213cd57fabf1f6ce34a",
+      "description": "执行前后工作树指纹"
+    }
+  ]
+}

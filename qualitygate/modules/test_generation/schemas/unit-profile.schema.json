@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit-profile.schema.json",
+  "title": "Unit 技术栈 Profile",
+  "type": "object",
+  "required": ["framework", "output_file"],
+  "properties": {
+    "framework": {"enum": ["java-junit5", "node-test"]},
+    "output_file": {"type": "string", "minLength": 1},
+    "package": {"type": "string"},
+    "target_class": {"type": "string"},
+    "test_class": {"type": "string"},
+    "target_module": {"type": "string"},
+    "imports": {"type": "array", "items": {"type": "string"}},
+    "description": {"type": "string"}
+  },
+  "additionalProperties": true
+}

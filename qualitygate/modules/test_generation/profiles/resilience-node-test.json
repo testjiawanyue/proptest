@@ -1,0 +1,10 @@
+{
+  "framework": "node-test",
+  "output_file": "tests/resilience/generated.test.mjs",
+  "safety": {
+    "environment": "local-test",
+    "production": false,
+    "data_isolated": true,
+    "cleanup": []
+  }
+}

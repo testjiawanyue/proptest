@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "独立评审人姓名或标识",
+  "author": "实现作者姓名或标识",
+  "reviewed_at": "2026-01-01T12:00:00+08:00",
+  "checklist": [
+    {"id": "REQUIREMENTS", "result": "passed", "note": "记录需求追溯和评审依据"},
+    {"id": "DESIGN", "result": "passed", "note": "记录设计、契约和边界评审依据"},
+    {"id": "SECURITY", "result": "passed", "note": "记录安全与权限评审依据"},
+    {"id": "TEST_EFFECTIVENESS", "result": "passed", "note": "记录测试覆盖及有效性依据"},
+    {"id": "FINDINGS", "result": "passed", "note": "记录发现登记和处置审查依据"},
+    {"id": "OPERATIONAL_RISK", "result": "passed", "note": "记录兼容性、回滚和运行风险评审依据"}
+  ],
+  "findings": []
+}

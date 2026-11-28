@@ -1,0 +1,62 @@
+{
+  "project": {"id": "prop_new"},
+  "module": {"id": "FEAT-10", "name": "订单管理-新建订单 E2E"},
+  "requirement_sources": [
+    {"kind": "specification", "path": "spec/spec11-24/docs/features/FEAT-10-order/spec.md", "requirement_ids": ["FEAT-10-6.4", "FEAT-10-6.5", "FEAT-10-6.6"]},
+    {"kind": "acceptance", "path": "spec/spec11-24/docs/features/FEAT-10-order/validation.md", "requirement_ids": ["FEAT-10-VAL-12", "FEAT-10-VAL-13", "FEAT-10-VAL-16", "FEAT-10-VAL-17"]}
+  ],
+  "implementation_sources": [
+    {"kind": "page", "path": "prop_new/ruoyi-ui/src/views/prop/order/form.vue"},
+    {"kind": "rules", "path": "prop_new/ruoyi-ui/src/views/prop/order/orderFormRules.mjs"},
+    {"kind": "api-client", "path": "prop_new/ruoyi-ui/src/api/prop/order.js"}
+  ],
+  "existing_test_sources": [
+    {"kind": "ui-behavior-test", "path": "prop_new/ruoyi-ui/tests/prop-order-ja.test.mjs"}
+  ],
+  "project_conventions": [],
+  "profile": {"framework": "playwright-test", "output_file": "prop_new/ruoyi-ui/tests/e2e/prop-order-create.generated.spec.ts", "base_url": "http://localhost:8090"},
+  "cases": [
+    {
+      "id": "FEAT-10-E2E-CREATE-001",
+      "requirement_ids": ["FEAT-10-6.4", "FEAT-10-6.6", "FEAT-10-VAL-12", "FEAT-10-VAL-16"],
+      "title": "登录后完整创建订单并核对保存结果",
+      "setup": [
+        "const username = process.env.PROP_E2E_USERNAME;",
+        "const password = process.env.PROP_E2E_PASSWORD;",
+        "if (!username || !password) throw new Error('请通过 PROP_E2E_USERNAME / PROP_E2E_PASSWORD 提供测试账号凭据');",
+        "await page.goto(`${baseUrl}/login2?redirect=/orders/new`);",
+        "await page.getByRole('textbox', { name: 'アカウント' }).fill(username);",
+        "await page.getByRole('textbox', { name: 'パスワード' }).fill(password);",
+        "await page.getByRole('button', { name: 'ログイン' }).click();",
+        "await expect(page).toHaveURL(/\\/home\\/workbench/);",
+        "await page.goto(`${baseUrl}/orders/new`);",
+        "const customerName = process.env.PROP_E2E_CUSTOMER || '公司名称1';",
+        "const contactName = process.env.PROP_E2E_CONTACT || '合本';",
+        "const productName = process.env.PROP_E2E_PRODUCT || '一命多助Ⅱ';",
+        "const customerOrderNo = `AUTO-ORDER-E2E-${new Date().toISOString().replace(/\\D/g, '').slice(0, 14)}`;"
+      ],
+      "steps": [
+        "await page.getByText('非代理', { exact: true }).click();",
+        "await page.locator('#orderForm_ordering').click();",
+        "const customerDialog = page.getByRole('dialog', { name: '注文先を設定' });",
+        "await customerDialog.getByText(customerName, { exact: true }).click();",
+        "await customerDialog.getByText(contactName, { exact: true }).click();",
+        "await customerDialog.getByRole('button', { name: 'この内容を適用' }).click();",
+        "await page.getByRole('textbox', { name: 'お客様注文番号' }).fill(customerOrderNo);",
+        "const productSelect = page.getByRole('combobox', { name: '* お客様向け商品名' });",
+        "await productSelect.click();",
+        "await page.getByText(productName, { exact: true }).last().click();",
+        "await page.getByRole('spinbutton', { name: '数量' }).fill('2');",
+        "await page.getByRole('button', { name: '注文を作成' }).click();",
+        "await expect(page).toHaveURL(/\\/orders\\/\\d+$/);"
+      ],
+      "assertions": [
+        "await expect(page.getByRole('heading', { name: customerName })).toBeVisible();",
+        "await expect(page.getByText(customerOrderNo, { exact: true })).toBeVisible();",
+        "await expect(page.getByText(productName, { exact: true })).toBeVisible();",
+        "await expect(page.getByText(/合計 2 台/)).toBeVisible();",
+        "await expect(page.getByText(/注文を作成した（数量：2台）/)).toBeVisible();"
+      ]
+    }
+  ]
+}

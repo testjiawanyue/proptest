@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "隔离验证评审人",
+  "approver": "隔离验证审批人",
+  "decided_at": "2026-11-27T12:30:00+08:00",
+  "decision": "allow",
+  "merge_recommendation": "仅用于验证门禁是否能因 CodeQL 发现而阻断",
+  "rationale": "该裁定只用于隔离验证样例，不代表真实项目合并审批",
+  "conditions": [],
+  "residual_risks": [],
+  "exception_id": null,
+  "expires_at": null
+}

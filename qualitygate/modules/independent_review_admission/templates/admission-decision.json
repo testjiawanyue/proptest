@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "独立评审人姓名或标识",
+  "approver": "准入审批人姓名或标识",
+  "decided_at": "2026-01-01T13:00:00+08:00",
+  "decision": "allow",
+  "merge_recommendation": "允许合并",
+  "rationale": "填写基于检查项和证据的裁定理由",
+  "conditions": [],
+  "residual_risks": [],
+  "exception_id": null,
+  "expires_at": null
+}

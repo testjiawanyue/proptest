@@ -1,0 +1,20 @@
+{
+  "status": "failed",
+  "language": "java",
+  "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+  "blocking_levels": [
+    "error"
+  ],
+  "blocking_security_severity": 7.0,
+  "findings": [
+    {
+      "rule_id": "java/sql-injection",
+      "level": "error",
+      "security_severity": 8.8,
+      "message": "This query depends on a [user-provided value](1).",
+      "path": "src/UnsafeSql.java",
+      "line": 11
+    }
+  ],
+  "errors": []
+}

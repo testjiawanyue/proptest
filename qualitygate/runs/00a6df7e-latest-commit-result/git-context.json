@@ -1,0 +1,25 @@
+{
+  "repo_root": "E:\\proptest\\qualitygate\\runs\\00a6df7e-latest-commit-checkout",
+  "mode": "pull-request",
+  "base_ref": "0baa4b3164a1c1066fca5360ad9fc7da58602d5a",
+  "head_ref": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "changed_files": [
+    "docs/spec/docs/features/FEAT-17-return/assets/reports/模板-受付返回納品書/README.md",
+    "docs/spec/docs/features/FEAT-17-return/delivery-note-fields.md",
+    "docs/spec/docs/features/FEAT-17-return/spec.md",
+    "docs/spec/docs/features/FEAT-17-return/validation.md",
+    "openspec/changes/formal-reports-and-printing/delivery-note-batch-heading-plan-20261123.md",
+    "openspec/changes/formal-reports-and-printing/design.md",
+    "openspec/changes/formal-reports-and-printing/evidence/delivery-note-batch-heading-code-review-20261123.md",
+    "openspec/changes/formal-reports-and-printing/evidence/delivery-note-batch-heading-e2e-20261123.md",
+    "openspec/changes/formal-reports-and-printing/evidence/delivery-note-batch-heading-plan-review-20261123.md",
+    "openspec/changes/formal-reports-and-printing/proposal.md",
+    "openspec/changes/formal-reports-and-printing/specs/formal-reports-and-printing/spec.md",
+    "openspec/changes/formal-reports-and-printing/tasks.md",
+    "ruoyi-prop/src/main/java/com/ruoyi/prop/returns/document/DeliveryNoteService.java",
+    "ruoyi-prop/src/test/java/com/ruoyi/prop/returns/document/DeliveryNoteServiceTest.java"
+  ],
+  "fingerprint_before": "801f2c6302ded81bc64296d6e139948d7d96ae6f6a969c4a3518fd94e323780b",
+  "captured_at": "2026-11-27T14:36:23+08:00"
+}

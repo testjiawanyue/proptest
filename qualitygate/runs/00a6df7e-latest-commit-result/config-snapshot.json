@@ -1,0 +1,37 @@
+{
+  "module": "prop-new-latest-commit",
+  "scope": {
+    "allow_empty_diff": false,
+    "allowed_paths": ["docs/**", "openspec/**", "ruoyi-prop/**"],
+    "forbidden_paths": ["**/*.key", "**/*.pem", "**/.env"]
+  },
+  "commands": [
+    {
+      "id": "BACKEND_COMPILE",
+      "title": "编译 PROP 后端及依赖模块",
+      "required": true,
+      "command": ["D:\\jdk21\\bin\\java.exe", "-classpath", "D:\\Maven\\apache-maven-3.9.6\\boot\\plexus-classworlds-2.7.0.jar", "-Dclassworlds.conf=D:\\Maven\\apache-maven-3.9.6\\bin\\m2.conf", "-Dmaven.home=D:\\Maven\\apache-maven-3.9.6", "-Dlibrary.jansi.path=D:\\Maven\\apache-maven-3.9.6\\lib\\jansi-native", "-Dmaven.multiModuleProjectDirectory={repo_root}", "org.codehaus.plexus.classworlds.launcher.Launcher", "--no-transfer-progress", "-pl", "ruoyi-prop", "-am", "-DskipTests", "compile"],
+      "cwd": "{repo_root}",
+      "timeout_sec": 1800
+    },
+    {
+      "id": "DELIVERY_NOTE_TEST",
+      "title": "运行 DeliveryNoteService 定向测试",
+      "required": true,
+      "command": ["D:\\jdk21\\bin\\java.exe", "-classpath", "D:\\Maven\\apache-maven-3.9.6\\boot\\plexus-classworlds-2.7.0.jar", "-Dclassworlds.conf=D:\\Maven\\apache-maven-3.9.6\\bin\\m2.conf", "-Dmaven.home=D:\\Maven\\apache-maven-3.9.6", "-Dlibrary.jansi.path=D:\\Maven\\apache-maven-3.9.6\\lib\\jansi-native", "-Dmaven.multiModuleProjectDirectory={repo_root}", "org.codehaus.plexus.classworlds.launcher.Launcher", "--no-transfer-progress", "-pl", "ruoyi-prop", "-am", "-Dtest=DeliveryNoteServiceTest", "-Dsurefire.failIfNoSpecifiedTests=false", "test"],
+      "cwd": "{repo_root}",
+      "timeout_sec": 1800
+    }
+  ],
+  "secret_scan": {
+    "max_file_bytes": 2097152,
+    "extensions": [".java", ".js", ".mjs", ".ts", ".vue", ".json", ".yaml", ".yml", ".properties", ".xml", ".sql", ".py", ".md", ".txt"],
+    "patterns": [
+      {"id": "private-key", "regex": "-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----"},
+      {"id": "aws-access-key", "regex": "\\bAKIA[0-9A-Z]{16}\\b"},
+      {"id": "generic-secret-assignment", "regex": "(?i)\\b(?:api[_-]?key|secret|password|token)\\b\\s*[:=]\\s*[\\\"'][^\\\"'$<{][^\\\"']{7,}[\\\"']"}
+    ]
+  },
+  "architecture": {"enabled": false, "required": false, "forbidden_patterns": []},
+  "self_review": {"required": false, "required_ids": [], "allow_not_applicable": false}
+}

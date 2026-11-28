@@ -1,0 +1,6 @@
+diff --git a/sample.py b/sample.py
+--- a/sample.py
++++ b/sample.py
+@@ -1 +1 @@
+-safe_value = "safe"
++safe_value = "safe changed"

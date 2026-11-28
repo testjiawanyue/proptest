@@ -1,0 +1,10 @@
+{
+  "project": {"id": "replace-with-project"},
+  "module": {"id": "replace-with-api-module"},
+  "requirement_sources": [{"kind": "openapi", "path": "docs/openapi.yaml", "requirement_ids": ["REQ-REPLACE"]}],
+  "implementation_sources": [{"kind": "controller", "path": "src/api/target-controller.js"}],
+  "existing_test_sources": [],
+  "project_conventions": [],
+  "profile": {"framework": "node-test-fetch", "output_file": "tests/generated/target.contract.test.mjs", "base_url": "http://127.0.0.1:8080/"},
+  "cases": [{"id": "CT-1", "requirement_ids": ["REQ-REPLACE"], "title": "按正式契约验证成功响应"}]
+}

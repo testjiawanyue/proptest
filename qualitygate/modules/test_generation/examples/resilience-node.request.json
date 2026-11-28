@@ -1,0 +1,10 @@
+{
+  "project": {"id": "replace-with-project"},
+  "module": {"id": "replace-with-resilience-target"},
+  "requirement_sources": [{"kind": "reliability-requirement", "path": "docs/reliability.md", "requirement_ids": ["REQ-REPLACE"]}],
+  "implementation_sources": [{"kind": "entry-point", "path": "src/service.js"}],
+  "existing_test_sources": [],
+  "project_conventions": [],
+  "profile": {"framework": "node-test", "output_file": "tests/resilience/generated.test.mjs", "safety": {"environment": "local-test-only", "production": false, "data_isolated": true, "cleanup": ["// TODO: 按项目清理策略移除本次唯一测试数据"]}},
+  "cases": [{"id": "RES-1", "requirement_ids": ["REQ-REPLACE"], "title": "验证重复请求的幂等结果"}]
+}

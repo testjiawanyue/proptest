@@ -1,0 +1,25 @@
+{
+  "scope": {
+    "require_changes": true,
+    "allowed_paths": ["src/**"],
+    "forbidden_paths": []
+  },
+  "review": {
+    "required_check_ids": ["REQUIREMENTS", "DESIGN", "SECURITY", "TEST_EFFECTIVENESS", "FINDINGS", "OPERATIONAL_RISK"],
+    "allow_not_applicable": true
+  },
+  "codeql": {
+    "enabled": true,
+    "required": true,
+    "executable": "E:\\proptest\\tools\\codeql\\codeql.exe",
+    "language": "java",
+    "source_root": "{repo_root}",
+    "build_command": "D:\\jdk21\\bin\\javac.exe -d classes src\\javax\\servlet\\http\\HttpServletRequest.java src\\UnsafeSql.java",
+    "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+    "blocking_levels": ["error"],
+    "timeout_sec": 600,
+    "threads": 4,
+    "ram_mb": 4096
+  },
+  "automated_checks": []
+}

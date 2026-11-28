@@ -1,0 +1,46 @@
+{
+  "project": {"id": "示例项目", "language": "java", "build_tool": "maven"},
+  "module": {"id": "示例模块", "name": "状态服务"},
+  "requirement_sources": [
+    {"kind": "specification", "path": "docs/requirements/sample-state.md", "requirement_ids": ["REQ-STATE-01"]},
+    {"kind": "acceptance-criteria", "path": "docs/test-plan/sample-state-cases.md", "requirement_ids": ["REQ-STATE-01"]}
+  ],
+  "implementation_sources": [
+    {"kind": "source", "path": "src/main/java/example/StateService.java", "requirement_ids": ["REQ-STATE-01"]}
+  ],
+  "existing_test_sources": [
+    {"kind": "test-convention", "path": "src/test/java/example/ExistingServiceTest.java"}
+  ],
+  "project_conventions": [
+    {"kind": "test-guideline", "path": "docs/testing/java-unit-test-guideline.md"}
+  ],
+  "profile": {
+    "framework": "java-junit5",
+    "package": "example",
+    "target_class": "StateService",
+    "test_class": "StateServiceGeneratedTest",
+    "output_file": "src/test/java/example/StateServiceGeneratedTest.java",
+    "imports": ["example.StateService"],
+    "description": "状态服务单元测试示例"
+  },
+  "cases": [
+    {
+      "id": "UT-STATE-001",
+      "requirement_ids": ["REQ-STATE-01"],
+      "title": "有效状态允许转换",
+      "method_name": "validStateCanTransition",
+      "arrange": ["var service = new StateService();", "var state = State.active();"],
+      "act": "var result = service.transition(state);",
+      "assert": ["assertEquals(StateStatus.CONFIRMED, result.status());"]
+    },
+    {
+      "id": "UT-STATE-002",
+      "requirement_ids": ["REQ-STATE-01"],
+      "title": "重复转换保持幂等",
+      "method_name": "duplicateTransitionIsIdempotent",
+      "arrange": [],
+      "act": "",
+      "assert": []
+    }
+  ]
+}

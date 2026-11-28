@@ -1,0 +1,12 @@
+{
+  "framework": "java-spring-junit5",
+  "output_file": "src/test/java/generated/GeneratedIntegrationTest.java",
+  "package": "generated",
+  "test_class": "GeneratedIntegrationTest",
+  "imports": [
+    "org.junit.jupiter.api.Test",
+    "org.junit.jupiter.api.Disabled",
+    "org.springframework.boot.test.context.SpringBootTest"
+  ],
+  "field_declarations": []
+}

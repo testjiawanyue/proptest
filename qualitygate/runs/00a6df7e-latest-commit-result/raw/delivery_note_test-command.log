@@ -1,0 +1,340 @@
+命令：["D:\\jdk21\\bin\\java.exe", "-classpath", "D:\\Maven\\apache-maven-3.9.6\\boot\\plexus-classworlds-2.7.0.jar", "-Dclassworlds.conf=D:\\Maven\\apache-maven-3.9.6\\bin\\m2.conf", "-Dmaven.home=D:\\Maven\\apache-maven-3.9.6", "-Dlibrary.jansi.path=D:\\Maven\\apache-maven-3.9.6\\lib\\jansi-native", "-Dmaven.multiModuleProjectDirectory=E:\\proptest\\qualitygate\\runs\\00a6df7e-latest-commit-checkout", "org.codehaus.plexus.classworlds.launcher.Launcher", "--no-transfer-progress", "-pl", "ruoyi-prop", "-am", "-Dtest=DeliveryNoteServiceTest", "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
+退出码：1
+
+[stdout]
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] ruoyi                                                              [pom]
+[INFO] ruoyi-common                                                       [jar]
+[INFO] ruoyi-prop                                                         [jar]
+[INFO] 
+[INFO] --------------------------< com.ruoyi:ruoyi >---------------------------
+[INFO] Building ruoyi 3.9.2                                               [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------------< com.ruoyi:ruoyi-common >-----------------------
+[INFO] Building ruoyi-common 3.9.2                                        [2/3]
+[INFO]   from ruoyi-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ruoyi-common ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ruoyi-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ruoyi-common ---
+[INFO] skip non existing resourceDirectory E:\proptest\qualitygate\runs\00a6df7e-latest-commit-checkout\ruoyi-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ ruoyi-common ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.2:test (default-test) @ ruoyi-common ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------------< com.ruoyi:ruoyi-prop >------------------------
+[INFO] Building ruoyi-prop 3.9.2                                          [3/3]
+[INFO]   from ruoyi-prop\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ruoyi-prop ---
+[INFO] Copying 99 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ruoyi-prop ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ruoyi-prop ---
+[INFO] skip non existing resourceDirectory E:\proptest\qualitygate\runs\00a6df7e-latest-commit-checkout\ruoyi-prop\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ ruoyi-prop ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 73 source files with javac [debug parameters target 17] to target\test-classes
+[WARNING] 未与 -source 17 一起设置系统模块路径
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/production/service/PropProductionServiceImplTest.java:[461,77] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>
+  对于非 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/production/service/PropProductionServiceImplTest.java:[462,87] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>
+  对于非 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/reception/service/ReceptionServiceTest.java:[458,180] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 com.ruoyi.prop.reception.domain.ReceptionModels.Entry
+  对于非 varargs 调用, 应使用 com.ruoyi.prop.reception.domain.ReceptionModels.Entry[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/work/service/WorkDispositionServiceTest.java:[67,165] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 com.ruoyi.prop.order.domain.PropOrderRelation
+  对于非 varargs 调用, 应使用 com.ruoyi.prop.order.domain.PropOrderRelation[], 这样也可以抑制此警告
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.2.2:test (default-test) @ ruoyi-prop ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.prop.returns.document.DeliveryNoteServiceTest
+[ERROR] Tests run: 22, Failures: 0, Errors: 20, Skipped: 0, Time elapsed: 3.100 s <<< FAILURE! -- in com.ruoyi.prop.returns.document.DeliveryNoteServiceTest
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.firstRenderFailureNeverInsertsOrCompletesVersion -- Time elapsed: 1.854 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.firstRenderFailureNeverInsertsOrCompletesVersion(DeliveryNoteServiceTest.java:79)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.v3ConfigurationFreezesBindingAndPaperOnlyFieldsReplayWithoutCurrentConfig -- Time elapsed: 0.072 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.v3ConfigurationFreezesBindingAndPaperOnlyFieldsReplayWithoutCurrentConfig(DeliveryNoteServiceTest.java:209)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.deliveryNoteRejectsInvalidInputAndChangedSourceInJapanese -- Time elapsed: 0.024 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.deliveryNoteRejectsInvalidInputAndChangedSourceInJapanese(DeliveryNoteServiceTest.java:164)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.templateConfigurationRejectsMissingDuplicateWrongKeyEmptyAndUnregistered -- Time elapsed: 0.020 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.templateConfigurationRejectsMissingDuplicateWrongKeyEmptyAndUnregistered(DeliveryNoteServiceTest.java:175)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.saveFailureRollsBackAndLockOrderUsesAllMembersBeforeRender -- Time elapsed: 0.018 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.saveFailureRollsBackAndLockOrderUsesAllMembersBeforeRender(DeliveryNoteServiceTest.java:130)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.businessEventTimeIsTakenOnceAfterLocksAndSourceValidationReplayKeepsIt -- Time elapsed: 0.018 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.businessEventTimeIsTakenOnceAfterLocksAndSourceValidationReplayKeepsIt(DeliveryNoteServiceTest.java:136)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.switchingToV3DoesNotChangeOldReplayOrHistoryBinding -- Time elapsed: 0.015 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.switchingToV3DoesNotChangeOldReplayOrHistoryBinding(DeliveryNoteServiceTest.java:220)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.confirmedTemplateBindingChangeUsesExistingConflictAndDoesNotSave -- Time elapsed: 0.020 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.confirmedTemplateBindingChangeUsesExistingConflictAndDoesNotSave(DeliveryNoteServiceTest.java:191)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.batchNameChangeRejectsPreparedTokenWithoutFileThenAcceptsConfirmedOverrides -- Time elapsed: 0.018 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.batchNameChangeRejectsPreparedTokenWithoutFileThenAcceptsConfirmedOverrides(DeliveryNoteServiceTest.java:109)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.legacyEmptyShippingDateKeepsItsDigestAndFreezesAsNull -- Time elapsed: 0.015 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.legacyEmptyShippingDateKeepsItsDigestAndFreezesAsNull(DeliveryNoteServiceTest.java:66)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.missingBatchIsAnErrorRatherThanEmptyHeading -- Time elapsed: 0.017 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.missingBatchIsAnErrorRatherThanEmptyHeading(DeliveryNoteServiceTest.java:123)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.secondGenerationIsNewVersionOldSnapshotDoesNotChange -- Time elapsed: 0.014 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.secondGenerationIsNewVersionOldSnapshotDoesNotChange(DeliveryNoteServiceTest.java:80)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.dateWidthSharesOneDocumentAndPrintsTheAdoptedShippingDate -- Time elapsed: 0.012 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.dateWidthSharesOneDocumentAndPrintsTheAdoptedShippingDate(DeliveryNoteServiceTest.java:49)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.requiredIssueDateAndOptionalShipDateValidateCalendarAndReadonlyFields -- Time elapsed: 0.011 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.requiredIssueDateAndOptionalShipDateValidateCalendarAndReadonlyFields(DeliveryNoteServiceTest.java:134)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.changedRequestPayloadAndWrongTargetRejectDeletedRequestNeverRevives -- Time elapsed: 0.012 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.changedRequestPayloadAndWrongTargetRejectDeletedRequestNeverRevives(DeliveryNoteServiceTest.java:128)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.newVersionUsesCurrentBatchButDownloadingPreviousVersionKeepsItsHeading -- Time elapsed: 0.010 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.newVersionUsesCurrentBatchButDownloadingPreviousVersionKeepsItsHeading(DeliveryNoteServiceTest.java:82)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.currentConfigurationIsResolvedOnceAndBadConfigCannotAffectReplayOrHistory -- Time elapsed: 0.011 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.currentConfigurationIsResolvedOnceAndBadConfigCannotAffectReplayOrHistory(DeliveryNoteServiceTest.java:182)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.batchNamesAreIndependentDefaultsForBothReturnStatesWithoutOrderOrSnapshotFallback -- Time elapsed: 0.012 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.batchNamesAreIndependentDefaultsForBothReturnStatesWithoutOrderOrSnapshotFallback(DeliveryNoteServiceTest.java:99)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.sourceChangeRejectsWholeCommandWithoutFileAndRollsBack -- Time elapsed: 0.009 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.sourceChangeRejectsWholeCommandWithoutFileAndRollsBack(DeliveryNoteServiceTest.java:78)
+
+[ERROR] com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.freezesEmptyOverridesAndHistoryIgnoresCurrentSourcesAndRequestReplay -- Time elapsed: 0.010 s <<< ERROR!
+com.ruoyi.common.exception.ServiceException: テンプレート資源の整合性を確認できません。
+	at com.ruoyi.prop.returns.document.DeliveryNoteTemplate.registered(DeliveryNoteTemplate.java:63)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.currentTemplate(DeliveryNoteService.java:51)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.lambda$prepare$0(DeliveryNoteService.java:92)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137)
+	at com.ruoyi.prop.returns.document.DeliveryNoteService.prepare(DeliveryNoteService.java:92)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.command(DeliveryNoteServiceTest.java:40)
+	at com.ruoyi.prop.returns.document.DeliveryNoteServiceTest.freezesEmptyOverridesAndHistoryIgnoresCurrentSourcesAndRequestReplay(DeliveryNoteServiceTest.java:42)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   DeliveryNoteServiceTest.batchNameChangeRejectsPreparedTokenWithoutFileThenAcceptsConfirmedOverrides:109->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.batchNamesAreIndependentDefaultsForBothReturnStatesWithoutOrderOrSnapshotFallback:99 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.businessEventTimeIsTakenOnceAfterLocksAndSourceValidationReplayKeepsIt:136->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.changedRequestPayloadAndWrongTargetRejectDeletedRequestNeverRevives:128->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.confirmedTemplateBindingChangeUsesExistingConflictAndDoesNotSave:191->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.currentConfigurationIsResolvedOnceAndBadConfigCannotAffectReplayOrHistory:182->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.dateWidthSharesOneDocumentAndPrintsTheAdoptedShippingDate:49->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.deliveryNoteRejectsInvalidInputAndChangedSourceInJapanese:164->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.firstRenderFailureNeverInsertsOrCompletesVersion:79->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.freezesEmptyOverridesAndHistoryIgnoresCurrentSourcesAndRequestReplay:42->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.legacyEmptyShippingDateKeepsItsDigestAndFreezesAsNull:66->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.missingBatchIsAnErrorRatherThanEmptyHeading:123->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.newVersionUsesCurrentBatchButDownloadingPreviousVersionKeepsItsHeading:82->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.requiredIssueDateAndOptionalShipDateValidateCalendarAndReadonlyFields:134->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.saveFailureRollsBackAndLockOrderUsesAllMembersBeforeRender:130->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.secondGenerationIsNewVersionOldSnapshotDoesNotChange:80->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.sourceChangeRejectsWholeCommandWithoutFileAndRollsBack:78->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.switchingToV3DoesNotChangeOldReplayOrHistoryBinding:220->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.templateConfigurationRejectsMissingDuplicateWrongKeyEmptyAndUnregistered:175->command:40 » Service テンプレート資源の整合性を確認できません。
+[ERROR]   DeliveryNoteServiceTest.v3ConfigurationFreezesBindingAndPaperOnlyFieldsReplayWithoutCurrentConfig:209->command:40 » Service テンプレート資源の整合性を確認できません。
+[INFO] 
+[ERROR] Tests run: 22, Failures: 0, Errors: 20, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for ruoyi 3.9.2:
+[INFO] 
+[INFO] ruoyi .............................................. SUCCESS [  0.002 s]
+[INFO] ruoyi-common ....................................... SUCCESS [  3.055 s]
+[INFO] ruoyi-prop ......................................... FAILURE [ 21.697 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.050 s
+[INFO] Finished at: 2026-11-27T14:37:23+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.2:test (default-test) on project ruoyi-prop: 
+[ERROR] 
+[ERROR] Please refer to E:\proptest\qualitygate\runs\00a6df7e-latest-commit-checkout\ruoyi-prop\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :ruoyi-prop
+
+[stderr]
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\Maven\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended

@@ -1,0 +1,26 @@
+{
+  "scope": {
+    "require_changes": true,
+    "allowed_paths": ["src/**", "tests/**", "docs/**"],
+    "forbidden_paths": [".env", "**/*.key", "**/*.pem"]
+  },
+  "review": {
+    "required_check_ids": ["REQUIREMENTS", "DESIGN", "SECURITY", "TEST_EFFECTIVENESS", "FINDINGS", "OPERATIONAL_RISK"],
+    "allow_not_applicable": true
+  },
+  "codeql": {
+    "enabled": true,
+    "required": true,
+    "executable": "E:\\proptest\\tools\\codeql\\codeql.exe",
+    "language": "java",
+    "source_root": "{repo_root}",
+    "build_command": "mvn --no-transfer-progress -pl ruoyi-admin -am -DskipTests compile",
+    "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+    "blocking_levels": ["error"],
+    "blocking_security_severity": 7.0,
+    "timeout_sec": 3600,
+    "threads": 0,
+    "ram_mb": 8192
+  },
+  "automated_checks": []
+}

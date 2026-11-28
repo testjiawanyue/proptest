@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "module": "prop-new-latest-commit",
+  "change_id": "00a6df7e",
+  "scope": "standalone-change-selfcheck",
+  "mode": "pull-request",
+  "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "config_sha256": "084dbc3e7434f2137000874099e2ed99ab9bb74896772b137bd8efabad9edee6",
+  "base_ref": "0baa4b3164a1c1066fca5360ad9fc7da58602d5a",
+  "head_ref": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+  "started_at": "2026-11-27T14:39:43+08:00",
+  "finished_at": "2026-11-27T14:40:23+08:00",
+  "outcome": "pass",
+  "checks": [
+    {
+      "id": "SCOPE",
+      "title": "变更范围检查",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "范围检查通过，共 14 个变更文件",
+      "executed_at": "2026-11-27T14:39:43+08:00",
+      "evidence": [
+        {
+          "path": "git-context.json",
+          "sha256": "b294980cdda4459890aefba21de3ddd1d3ff937b153c8d14f1194e3bde891d7a",
+          "description": "提交、差异文件和执行前工作树指纹"
+        }
+      ]
+    },
+    {
+      "id": "SECRET",
+      "title": "敏感信息扫描",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "扫描 14 个变更文件，命中 0 项",
+      "executed_at": "2026-11-27T14:39:43+08:00",
+      "evidence": [
+        {
+          "path": "secret-scan.json",
+          "sha256": "650dbbff312be6b04ccfc14ff952b3bc3a7a523db25eead6529f38bc1a84cb91",
+          "description": "脱敏敏感信息扫描结果"
+        }
+      ]
+    },
+    {
+      "id": "BACKEND_COMPILE",
+      "title": "编译 PROP 后端及依赖模块",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "命令执行成功",
+      "executed_at": "2026-11-27T14:40:00+08:00",
+      "evidence": [
+        {
+          "path": "raw/backend_compile-command.log",
+          "sha256": "174688c808a4200fcf1fb4168f6d07d40c1dcb39872f92e3b877e0f500ebb6f6",
+          "description": "编译 PROP 后端及依赖模块执行日志"
+        }
+      ]
+    },
+    {
+      "id": "DELIVERY_NOTE_TEST",
+      "title": "运行 DeliveryNoteService 定向测试",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "命令执行成功",
+      "executed_at": "2026-11-27T14:40:23+08:00",
+      "evidence": [
+        {
+          "path": "raw/delivery_note_test-command.log",
+          "sha256": "57985b1686d01f5fc86aed525347603cf1e65d9198b29cede217f0bf5d2c9b7b",
+          "description": "运行 DeliveryNoteService 定向测试执行日志"
+        }
+      ]
+    },
+    {
+      "id": "SELF_REVIEW",
+      "title": "人工自审",
+      "status": "failed",
+      "required": false,
+      "severity": "advisory",
+      "message": "未提供自审文件",
+      "executed_at": "2026-11-27T14:40:23+08:00",
+      "evidence": [
+        {
+          "path": "self-review.template.json",
+          "sha256": "bb49494d97aa3c02c575201d98e4b25b6a2822d18e916b7f6ad8f5127290dd9f",
+          "description": "待填写人工自审模板"
+        }
+      ]
+    },
+    {
+      "id": "WORKTREE_STABLE",
+      "title": "执行期间工作树稳定性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "执行前后工作树指纹一致",
+      "executed_at": "2026-11-27T14:40:23+08:00",
+      "evidence": [
+        {
+          "path": "worktree-fingerprint.json",
+          "sha256": "ab95f15c80adfc068ffd00d0e74366dbcc9c56aafb45ecd7762adddb9ccd610a",
+          "description": "执行前后工作树指纹"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "passed": 5,
+    "failed": 1,
+    "error": 0,
+    "not_run": 0
+  },
+  "blocking_checks_not_passed": []
+}

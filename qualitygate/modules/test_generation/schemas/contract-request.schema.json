@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contract-request.schema.json",
+  "title": "契约测试生成请求",
+  "type": "object",
+  "required": ["profile", "requirement_sources", "implementation_sources", "cases"],
+  "properties": {
+    "profile": {"type": "object", "required": ["framework", "output_file", "base_url"], "properties": {"framework": {"const": "node-test-fetch"}, "output_file": {"type": "string"}, "base_url": {"type": "string", "format": "uri"}}},
+    "cases": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "requirement_ids"], "properties": {"id": {"type": "string"}, "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "method": {"type": "string"}, "path": {"type": "string"}, "expected_status": {"type": "integer"}, "request_body": {}, "response_json": {"type": "boolean"}, "assertions": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}}, "additionalProperties": true}}
+  },
+  "additionalProperties": true
+}

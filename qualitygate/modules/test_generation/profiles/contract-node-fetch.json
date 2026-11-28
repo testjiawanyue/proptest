@@ -1,0 +1,5 @@
+{
+  "framework": "node-test-fetch",
+  "output_file": "tests/generated/contract.generated.test.mjs",
+  "base_url": "http://127.0.0.1:8080/"
+}

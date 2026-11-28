@@ -1,0 +1,9 @@
+{
+  "framework": "java-junit5",
+  "package": "example",
+  "target_class": "TargetService",
+  "test_class": "TargetServiceGeneratedTest",
+  "output_file": "src/test/java/example/TargetServiceGeneratedTest.java",
+  "imports": [],
+  "description": "JUnit 5 单元测试"
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "module": "change-selfcheck-semgrep-verification",
+  "change_id": "SEMGREP-E2E-BLOCK",
+  "scope": "standalone-change-selfcheck",
+  "mode": "local-diff",
+  "commit": "472cf3a713f63e0d6e20d115ea08b0166fed9f27",
+  "config_sha256": "9f295084fb2b7f689492f38388630ea328d3c1b0b6a30a1c3fab07bcf2707f90",
+  "base_ref": "472cf3a713f63e0d6e20d115ea08b0166fed9f27",
+  "head_ref": null,
+  "started_at": "2026-11-27T15:18:00+08:00",
+  "finished_at": "2026-11-27T15:18:03+08:00",
+  "outcome": "block",
+  "checks": [
+    {
+      "id": "SCOPE",
+      "title": "变更范围检查",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "范围检查通过，共 1 个变更文件",
+      "executed_at": "2026-11-27T15:18:00+08:00",
+      "evidence": [
+        {
+          "path": "git-context.json",
+          "sha256": "57e6bd8229bdf78f792ef477785f63b3e271f5e4ef172393061a0fa651b48fee",
+          "description": "提交、差异文件和执行前工作树指纹"
+        }
+      ]
+    },
+    {
+      "id": "SECRET",
+      "title": "敏感信息扫描",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "扫描 1 个变更文件，命中 0 项",
+      "executed_at": "2026-11-27T15:18:00+08:00",
+      "evidence": [
+        {
+          "path": "secret-scan.json",
+          "sha256": "27e78db87ebf84b8b3997f608f629a73497e1e951287d5fc9e033eebd3afbf44",
+          "description": "脱敏敏感信息扫描结果"
+        }
+      ]
+    },
+    {
+      "id": "SEMGREP",
+      "title": "Semgrep 静态分析",
+      "status": "failed",
+      "required": true,
+      "severity": "blocking",
+      "message": "扫描 1 个变更文件，发现 1 项阻断问题（共 1 项）",
+      "executed_at": "2026-11-27T15:18:03+08:00",
+      "evidence": [
+        {
+          "path": "semgrep-scan.json",
+          "sha256": "335091d3514481cc23e30084acd28db2955869fc92f61767cddad53f4bb621ef",
+          "description": "Semgrep 结构化结果（不含源码片段）"
+        },
+        {
+          "path": "raw/semgrep-command.log",
+          "sha256": "4d8836dd6bbef2a56d8f8edc189ea0c29858a1fa3cf6bcd8f99b138e27c56bc6",
+          "description": "Semgrep 运行日志"
+        }
+      ]
+    },
+    {
+      "id": "SELF_REVIEW",
+      "title": "人工自审",
+      "status": "failed",
+      "required": false,
+      "severity": "advisory",
+      "message": "未提供自审文件",
+      "executed_at": "2026-11-27T15:18:03+08:00",
+      "evidence": [
+        {
+          "path": "self-review.template.json",
+          "sha256": "bb49494d97aa3c02c575201d98e4b25b6a2822d18e916b7f6ad8f5127290dd9f",
+          "description": "待填写人工自审模板"
+        }
+      ]
+    },
+    {
+      "id": "WORKTREE_STABLE",
+      "title": "执行期间工作树稳定性",
+      "status": "passed",
+      "required": true,
+      "severity": "blocking",
+      "message": "执行前后工作树指纹一致",
+      "executed_at": "2026-11-27T15:18:03+08:00",
+      "evidence": [
+        {
+          "path": "worktree-fingerprint.json",
+          "sha256": "c7047be3c08be4cd8fb7ca6a15549f3306d7993f3e4600589c665aa5b66f7c2a",
+          "description": "执行前后工作树指纹"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 3,
+    "failed": 2,
+    "error": 0,
+    "not_run": 0
+  },
+  "blocking_checks_not_passed": [
+    "SEMGREP"
+  ]
+}

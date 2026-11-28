@@ -1,0 +1,23 @@
+{
+  "module": "change-selfcheck-semgrep-verification",
+  "scope": {
+    "allow_empty_diff": false,
+    "allowed_paths": ["*.py"],
+    "forbidden_paths": []
+  },
+  "commands": [],
+  "semgrep": {
+    "enabled": true,
+    "required": true,
+    "executable": ["E:\\proptest\\tools\\semgrep-venv\\Scripts\\python.exe", "-c", "from semgrep.console_scripts.entrypoint import main; main()"],
+    "config": "rules.yml",
+    "blocking_severities": ["ERROR"],
+    "timeout_sec": 120
+  },
+  "secret_scan": {
+    "extensions": [".py"],
+    "patterns": [{"id": "test-secret", "regex": "NEVER_MATCH_TEST_SENTINEL"}]
+  },
+  "architecture": {"enabled": false, "required": false, "forbidden_patterns": []},
+  "self_review": {"required": false, "required_ids": [], "allow_not_applicable": false}
+}

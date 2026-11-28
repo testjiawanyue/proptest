@@ -1,0 +1,105 @@
+命令：["D:\\jdk21\\bin\\java.exe", "-classpath", "D:\\Maven\\apache-maven-3.9.6\\boot\\plexus-classworlds-2.7.0.jar", "-Dclassworlds.conf=D:\\Maven\\apache-maven-3.9.6\\bin\\m2.conf", "-Dmaven.home=D:\\Maven\\apache-maven-3.9.6", "-Dlibrary.jansi.path=D:\\Maven\\apache-maven-3.9.6\\lib\\jansi-native", "-Dmaven.multiModuleProjectDirectory=E:\\proptest\\qualitygate\\runs\\00a6df7e-latest-commit-checkout-raw", "org.codehaus.plexus.classworlds.launcher.Launcher", "--no-transfer-progress", "-pl", "ruoyi-prop", "-am", "-Dtest=DeliveryNoteServiceTest", "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
+退出码：0
+
+[stdout]
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] ruoyi                                                              [pom]
+[INFO] ruoyi-common                                                       [jar]
+[INFO] ruoyi-prop                                                         [jar]
+[INFO] 
+[INFO] --------------------------< com.ruoyi:ruoyi >---------------------------
+[INFO] Building ruoyi 3.9.2                                               [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -----------------------< com.ruoyi:ruoyi-common >-----------------------
+[INFO] Building ruoyi-common 3.9.2                                        [2/3]
+[INFO]   from ruoyi-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ruoyi-common ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ruoyi-common ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ruoyi-common ---
+[INFO] skip non existing resourceDirectory E:\proptest\qualitygate\runs\00a6df7e-latest-commit-checkout-raw\ruoyi-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ ruoyi-common ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.2:test (default-test) @ ruoyi-common ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] ------------------------< com.ruoyi:ruoyi-prop >------------------------
+[INFO] Building ruoyi-prop 3.9.2                                          [3/3]
+[INFO]   from ruoyi-prop\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ ruoyi-prop ---
+[INFO] Copying 99 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ruoyi-prop ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ ruoyi-prop ---
+[INFO] skip non existing resourceDirectory E:\proptest\qualitygate\runs\00a6df7e-latest-commit-checkout-raw\ruoyi-prop\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ ruoyi-prop ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 73 source files with javac [debug parameters target 17] to target\test-classes
+[WARNING] 未与 -source 17 一起设置系统模块路径
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/production/service/PropProductionServiceImplTest.java:[461,77] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>
+  对于非 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/production/service/PropProductionServiceImplTest.java:[462,87] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>
+  对于非 varargs 调用, 应使用 java.util.Map<java.lang.String,java.lang.Object>[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/reception/service/ReceptionServiceTest.java:[458,180] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 com.ruoyi.prop.reception.domain.ReceptionModels.Entry
+  对于非 varargs 调用, 应使用 com.ruoyi.prop.reception.domain.ReceptionModels.Entry[], 这样也可以抑制此警告
+[WARNING] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/work/service/WorkDispositionServiceTest.java:[67,165] 最后一个参数使用了不准确的变量类型的 varargs 方法的非 varargs 调用; 
+  对于 varargs 调用, 应使用 com.ruoyi.prop.order.domain.PropOrderRelation
+  对于非 varargs 调用, 应使用 com.ruoyi.prop.order.domain.PropOrderRelation[], 这样也可以抑制此警告
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /E:/proptest/qualitygate/runs/00a6df7e-latest-commit-checkout-raw/ruoyi-prop/src/test/java/com/ruoyi/prop/historyentry/service/PropHistoryEntryServiceTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.2.2:test (default-test) @ ruoyi-prop ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.ruoyi.prop.returns.document.DeliveryNoteServiceTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.011 s -- in com.ruoyi.prop.returns.document.DeliveryNoteServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for ruoyi 3.9.2:
+[INFO] 
+[INFO] ruoyi .............................................. SUCCESS [  0.001 s]
+[INFO] ruoyi-common ....................................... SUCCESS [  1.234 s]
+[INFO] ruoyi-prop ......................................... SUCCESS [ 20.234 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  21.769 s
+[INFO] Finished at: 2026-11-27T14:40:23+08:00
+[INFO] ------------------------------------------------------------------------
+
+[stderr]
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (D:\Maven\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended

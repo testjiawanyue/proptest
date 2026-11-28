@@ -1,0 +1,7 @@
+{
+  "framework": "playwright-test",
+  "output_file": "tests/e2e/generated.spec.ts",
+  "base_url": "http://127.0.0.1:3000",
+  "page_object_import": "../pages/ExamplePage",
+  "page_object_class": "ExamplePage"
+}

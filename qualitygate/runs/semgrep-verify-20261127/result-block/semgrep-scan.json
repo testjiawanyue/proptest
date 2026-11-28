@@ -1,0 +1,8 @@
+{
+  "status": "error",
+  "scanned_files": 1,
+  "findings": [],
+  "errors": [
+    "Semgrep 未返回有效 JSON（退出码 1）：Expecting value: line 1 column 1 (char 0)"
+  ]
+}

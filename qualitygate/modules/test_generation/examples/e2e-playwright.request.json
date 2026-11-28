@@ -1,0 +1,10 @@
+{
+  "project": {"id": "replace-with-project"},
+  "module": {"id": "replace-with-ui-module"},
+  "requirement_sources": [{"kind": "acceptance", "path": "docs/acceptance.md", "requirement_ids": ["REQ-REPLACE"]}],
+  "implementation_sources": [{"kind": "page", "path": "src/pages/TargetPage.ts"}],
+  "existing_test_sources": [{"kind": "playwright", "path": "tests/e2e/example.spec.ts"}],
+  "project_conventions": [],
+  "profile": {"framework": "playwright-test", "output_file": "tests/e2e/generated/target.spec.ts", "base_url": "http://127.0.0.1:3000", "page_object_import": "../pages/TargetPage", "page_object_class": "TargetPage"},
+  "cases": [{"id": "E2E-1", "requirement_ids": ["REQ-REPLACE"], "title": "完成目标页面操作"}]
+}

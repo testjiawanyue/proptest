@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resilience-request.schema.json",
+  "title": "韧性测试生成请求",
+  "type": "object",
+  "required": ["profile", "requirement_sources", "implementation_sources", "cases"],
+  "properties": {
+    "profile": {"type": "object", "required": ["framework", "output_file", "safety"], "properties": {"framework": {"const": "node-test"}, "output_file": {"type": "string"}, "safety": {"type": "object", "required": ["environment", "production", "data_isolated", "cleanup"], "properties": {"environment": {"type": "string"}, "production": {"const": false}, "data_isolated": {"const": true}, "cleanup": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}}}}, "additionalProperties": true},
+    "cases": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "requirement_ids"], "properties": {"id": {"type": "string"}, "requirement_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "arrange": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}, "act": {"type": "string"}, "assert": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}}, "additionalProperties": true}}
+  },
+  "additionalProperties": true
+}
