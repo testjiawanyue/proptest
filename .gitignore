@@ -16,11 +16,9 @@
 /Agent.md
 /update-prop.ps1
 
-# ========== qualitygate：运行时拉取的代码快照与缓存 ==========
-qualitygate/runs/*-checkout/
-qualitygate/runs/*-checkout-raw/
-qualitygate/runs/*/repo/
-qualitygate/**/.codeql-work-*/
+# ========== qualitygate：运行产物 ==========
+# runs 为门禁运行时生成的过程产物与代码快照，不入库
+qualitygate/runs/
 qualitygate/**/__pycache__/
 
 # ========== 依赖 ==========
