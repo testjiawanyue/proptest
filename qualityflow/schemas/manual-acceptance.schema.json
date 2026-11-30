@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manual-acceptance.schema.json",
+  "title": "F4 人工准出记录",
+  "type": "object",
+  "required": ["version", "current_evidence", "run_id", "change_id", "commit", "environment_fingerprint", "decision", "business_acceptance", "quality_approval", "physical_print"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "current_evidence": {"type": "boolean"},
+    "run_id": {"type": "string", "minLength": 1},
+    "change_id": {"type": "string", "minLength": 1},
+    "commit": {"type": "string", "minLength": 7},
+    "environment_fingerprint": {"type": "string", "minLength": 1},
+    "decision": {"enum": ["pass", "conditional_pass", "block"]},
+    "business_acceptance": {"type": "object"},
+    "quality_approval": {"type": "object"},
+    "physical_print": {"type": "object"},
+    "deferred_validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status", "validate_in"],
+        "properties": {
+          "status": {"const": "deferred-not-verified"},
+          "validate_in": {"const": "real-scenario-acceptance"}
+        }
+      }
+    },
+    "exception_id": {"type": ["string", "null"]},
+    "expires_at": {"type": ["string", "null"]},
+    "rationale": {"type": ["string", "null"]},
+    "residual_risks": {"type": "array"}
+  },
+  "additionalProperties": true
+}

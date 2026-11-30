@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defects.schema.json",
+  "title": "F4 缺陷与失败分类",
+  "type": "object",
+  "required": ["version", "defects"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "classification", "status"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["P0", "P1", "P2", "P3"]},
+          "classification": {"enum": ["real-defect", "requirement-gap", "environment-issue", "test-defect", "data-issue", "tool-error", "pending-confirmation", "accepted-risk"]},
+          "status": {"enum": ["open", "in-progress", "pending-confirmation", "deferred", "resolved", "false-positive", "duplicate", "accepted-risk", "no-fix"]},
+          "owner": {"type": ["string", "null"]},
+          "due_at": {"type": ["string", "null"]},
+          "approved_by": {"type": ["string", "null"]},
+          "expires_at": {"type": ["string", "null"]}
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "请填写独立评审人",
+  "author": "请填写实现作者",
+  "reviewed_at": "请填写ISO 8601评审时间",
+  "independent": false,
+  "checklist": [
+    {"id": "REV-001", "result": "failed", "note": "请确认评审人与实现作者隔离"},
+    {"id": "REV-003", "result": "failed", "note": "请填写方案、契约和架构边界评审依据"},
+    {"id": "REV-004", "result": "failed", "note": "请填写权限、安全和数据保护评审依据"},
+    {"id": "REV-005", "result": "failed", "note": "请填写测试有效性和业务Oracle评审依据"},
+    {"id": "REV-006", "result": "failed", "note": "请填写AI与自动探索疑点复核结论"},
+    {"id": "REV-008", "result": "failed", "note": "请填写未关闭发现责任人和期限"}
+  ],
+  "findings": []
+}

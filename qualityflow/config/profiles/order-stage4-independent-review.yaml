@@ -1,0 +1,78 @@
+version: 1
+id: order-stage4-independent-review
+module: order-management
+description: 订单管理阶段4独立评审与本地Windows CodeQL配置
+mode_default: independent-review
+repository:
+  path: E:\proptest\prop_new
+  expected_remote_host: cnb.cool
+  requirement_id_pattern: (?:FEAT-\d+(?:-[A-Za-z0-9]+)*|ORD-[A-Z0-9-]+|D-ORD-\d{3})
+toolchain:
+  java_home: C:\Program Files\Java\jdk-17.0.2
+  maven: D:\Maven\apache-maven-3.9.6\bin\mvn.cmd
+  node: D:\Nodejs\node.exe
+  npm: D:\Nodejs\npm.cmd
+review_checklist:
+  required_ids:
+  - REV-001
+  - REV-003
+  - REV-004
+  - REV-005
+  - REV-006
+  - REV-008
+  allow_not_applicable: false
+codeql:
+  enabled: true
+  execution_status: deferred-not-verified
+  license_supplement_deferred: true
+  license_supplement_deferred_at: "2026-11-25T00:00:00+08:00"
+  license_deferral_reason: 按当前决定暂不补充私有仓库CodeQL许可材料；保持not_run，不得伪造扫描通过。
+  formal_pass_effect: REV-009保持not_run；G3完整通过仍需许可闭环或已批准例外。
+  license_confirmed: false
+  license_status: unconfirmed
+  license_confirmed_by: null
+  license_confirmed_at: null
+  license_product: null
+  license_scope: null
+  license_basis: GitHub CodeQL Terms and Conditions（本地安装包LICENSE.md）
+  license_valid_until: null
+  license_evidence: null
+  license_reviewed_at: "2026-11-25T13:49:44+08:00"
+  license_reviewed_by: Codex本地自动核查
+  license_terms_file: E:\proptest\tools\codeql\LICENSE.md
+  license_terms_sha256: d0d6cfdc857c1e0153bbd2b6f0d4ab42dfc38acec9b97b2f7f55c1f51ffe9fbf
+  license_note: prop_new为私有仓库；官方条款要求GitHub Advanced Security付费客户许可。当前未取得组织授权、授权范围和有效期证据，因此CodeQL只能not_run，本地CLI不绕过许可。
+  executable: E:\proptest\tools\codeql\codeql.cmd
+  language: java
+  source_root: E:\proptest\prop_new
+  query_suite: codeql/java-queries@1.12.2:codeql-suites/java-code-scanning.qls
+  query_pack_version: 1.12.2
+  require_query_pack_version: true
+  blocking_severities:
+  - critical
+  - high
+  database_name: codeql-db-java
+  sarif_file: codeql-java.sarif
+  database_timeout_sec: 1800
+  analysis_timeout_sec: 1800
+  build:
+    executable: D:\Maven\apache-maven-3.9.6\bin\mvn.cmd
+    args:
+    - --no-transfer-progress
+    - -pl
+    - ruoyi-admin
+    - -am
+    - -DskipTests
+    - clean
+    - package
+    cwd: '{repo_root}'
+outputs:
+  stage_dir: stages/f3-independent-review
+  raw_dir: raw
+  files:
+    review_report: review-report.md
+    findings: findings.json
+    codeql_findings: codeql-findings.json
+    review_decision: review-decision.md
+    machine_result: result.json
+    human_result: result.md

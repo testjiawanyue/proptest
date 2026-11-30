@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oracle-results.schema.json",
+  "title": "F4 业务 Oracle 结果",
+  "type": "object",
+  "required": ["version", "current_evidence", "run_id", "change_id", "commit", "environment_fingerprint", "oracle_results"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "current_evidence": {"type": "boolean"},
+    "run_id": {"type": "string", "minLength": 1},
+    "change_id": {"type": "string", "minLength": 1},
+    "commit": {"type": "string", "minLength": 7},
+    "environment_fingerprint": {"type": "string", "minLength": 1},
+    "oracle_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["oracle_id", "assertions", "evidence"],
+        "properties": {
+          "oracle_id": {"type": "string", "pattern": "^ORD-[A-Z0-9-]+$"},
+          "current_evidence": {"type": "boolean"},
+          "status": {"enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
+          "assertions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["assertion_id", "source"],
+              "properties": {
+                "assertion_id": {"type": "string", "minLength": 1},
+                "source": {"type": "string", "minLength": 1},
+                "status": {"enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
+                "selector": {"type": "string"},
+                "operator": {"type": "string"},
+                "evidence_ref": {"type": "string"}
+              }
+            }
+          },
+          "evidence": {"type": "array"}
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

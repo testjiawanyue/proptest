@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage4-profile.schema.json",
+  "title": "阶段4独立评审配置档",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "id",
+    "module",
+    "mode_default",
+    "repository",
+    "review_checklist",
+    "codeql",
+    "outputs"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode_default": {
+      "type": "string",
+      "enum": [
+        "independent-review"
+      ]
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_remote_host": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requirement_id_pattern": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "review_checklist": {
+      "type": "object",
+      "required": [
+        "required_ids",
+        "allow_not_applicable"
+      ],
+      "properties": {
+        "required_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_not_applicable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "codeql": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "license_confirmed",
+        "executable",
+        "language",
+        "source_root",
+        "query_suite",
+        "query_pack_version",
+        "require_query_pack_version",
+        "blocking_severities",
+        "build"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "license_confirmed": {
+          "type": "boolean"
+        },
+        "license_note": {
+          "type": "string"
+        },
+        "executable": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "java",
+            "javascript"
+          ]
+        },
+        "source_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_suite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "query_pack_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "require_query_pack_version": {
+          "type": "boolean"
+        },
+        "blocking_severities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "database_name": {
+          "type": "string"
+        },
+        "sarif_file": {
+          "type": "string"
+        },
+        "database_timeout_sec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "analysis_timeout_sec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "build": {
+          "type": "object",
+          "required": [
+            "executable",
+            "args",
+            "cwd"
+          ],
+          "properties": {
+            "executable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            }
+          }
+        },
+        "license_status": {
+          "type": "string",
+          "enum": [
+            "unconfirmed",
+            "confirmed"
+          ]
+        },
+        "license_confirmed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_confirmed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "license_product": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_valid_until": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_evidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "license_reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_terms_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_terms_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": [
+        "stage_dir",
+        "raw_dir",
+        "files"
+      ],
+      "properties": {
+        "stage_dir": {
+          "type": "string"
+        },
+        "raw_dir": {
+          "type": "string"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "license_confirmed": {
+            "const": true
+          }
+        },
+        "required": [
+          "license_confirmed"
+        ]
+      },
+      "then": {
+        "properties": {
+          "license_status": {
+            "const": "confirmed"
+          },
+          "license_confirmed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_confirmed_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_product": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_basis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_valid_until": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_evidence": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "license_status": {
+            "const": "unconfirmed"
+          }
+        }
+      }
+    }
+  ]
+}

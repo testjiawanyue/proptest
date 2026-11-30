@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "layer-results.schema.json",
+  "title": "F4 分层与案例结果",
+  "type": "object",
+  "required": ["version", "current_evidence", "run_id", "change_id", "commit", "environment_fingerprint", "layers", "case_results"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "current_evidence": {"type": "boolean"},
+    "historical_evidence_used": {"type": "boolean"},
+    "run_id": {"type": "string", "minLength": 1},
+    "change_id": {"type": "string", "minLength": 1},
+    "commit": {"type": "string", "minLength": 7},
+    "environment_fingerprint": {"type": "string", "minLength": 1},
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["layer", "status"],
+        "properties": {
+          "layer": {"enum": ["L0", "L1", "L2", "L3", "L4", "L5", "L4-lite", "L0-lite"]},
+          "status": {"enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]}
+        }
+      }
+    },
+    "case_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["case_id", "status", "evidence"],
+        "properties": {
+          "case_id": {"type": "string", "minLength": 1},
+          "status": {"enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
+          "evidence": {"type": "array"}
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

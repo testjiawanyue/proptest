@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "current_evidence": false,
+  "run_id": "RUN-ID",
+  "change_id": "CHANGE-ID",
+  "commit": "COMMIT-SHA",
+  "environment_fingerprint": "ENVIRONMENT-FINGERPRINT",
+  "generated_at": "2026-11-25T00:00:00+08:00",
+  "oracle_results": [
+    {
+      "oracle_id": "ORD-STATE-01",
+      "status": "not_run",
+      "current_evidence": false,
+      "assertions": [
+        {
+          "assertion_id": "ORD-STATE-01-A1",
+          "source": "api",
+          "selector": "$.code",
+          "operator": "equals",
+          "expected": 200,
+          "actual": null,
+          "status": "not_run",
+          "evidence_ref": "evidence/api/example.json"
+        }
+      ],
+      "evidence": [
+        {"type": "api", "path": "evidence/api/example.json", "sha256": null, "redacted": false, "description": "示例占位"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-decision.schema.json",
+  "title": "G3独立评审裁定",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "reviewer", "decided_at", "decision", "merge_recommendation", "rationale", "approver", "conditions", "exception_id", "expires_at", "residual_risks"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "reviewer": {"type": "string", "minLength": 1},
+    "decided_at": {"type": "string", "format": "date-time"},
+    "decision": {"type": "string", "enum": ["allow", "conditional", "block"]},
+    "merge_recommendation": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "approver": {"type": "string", "minLength": 1},
+    "conditions": {"type": "array", "items": {"type": "string"}},
+    "exception_id": {"type": ["string", "null"]},
+    "expires_at": {"type": ["string", "null"], "format": "date-time"},
+    "residual_risks": {"type": "array", "items": {"type": "string"}}
+  }
+}

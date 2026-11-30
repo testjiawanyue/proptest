@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "current": false,
+  "account_matrix_version": null,
+  "run_id": "RUN-ID",
+  "change_id": "CHANGE-ID",
+  "commit": "COMMIT-SHA",
+  "environment_fingerprint": "ENVIRONMENT-FINGERPRINT",
+  "users": [
+    {"role": "order-admin", "username": "admin", "available": false, "credential_ref": "env://QF_ORDER_ADMIN_CREDENTIAL"},
+    {"role": "no-permission", "username": "admin1", "available": false, "credential_ref": "env://QF_ORDER_NO_PERMISSION_CREDENTIAL"}
+  ]
+}

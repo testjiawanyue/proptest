@@ -1,0 +1,13 @@
+[
+  {
+    "id": "EXTERNAL-TEMPLATE-001",
+    "provider": "coderabbit",
+    "severity": "medium",
+    "file": "请填写文件路径",
+    "line": 1,
+    "message": "请填写外部AI评审意见",
+    "disposition": "pending",
+    "owner": "请填写责任人",
+    "due_at": "请填写ISO 8601期限"
+  }
+]

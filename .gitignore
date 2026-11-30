@@ -116,3 +116,15 @@ ai-test/.tmp_*.txt
 test-results/
 playwright-report/
 .pytest_cache/
+
+# ========== 工具链依赖 / 缓存（不入库）==========
+/tools/semgrep-venv/
+/tools/codeql/
+/tools/codeql-smoke-test/
+/tools/semgrep-smoke-test/
+/qualityflow/runs/
+/qualityflow/local-scans/
+/auto-explore/reports/
+/auto-explore/tmp-*.js
+/qualityflow/worktrees/
+/tools/codeql-download/

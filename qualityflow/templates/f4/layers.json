@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "current_evidence": false,
+  "historical_evidence_used": false,
+  "run_id": "RUN-ID",
+  "change_id": "CHANGE-ID",
+  "commit": "COMMIT-SHA",
+  "environment_fingerprint": "ENVIRONMENT-FINGERPRINT",
+  "generated_at": "2026-11-25T00:00:00+08:00",
+  "layers": [
+    {"layer": "L0", "status": "not_run", "message": "待执行"},
+    {"layer": "L1", "status": "not_run", "message": "待执行"},
+    {"layer": "L2", "status": "not_run", "message": "待执行"},
+    {"layer": "L3", "status": "not_run", "message": "待执行"},
+    {"layer": "L4", "status": "not_run", "message": "待执行"},
+    {"layer": "L5", "status": "not_run", "message": "待执行"}
+  ],
+  "case_results": [
+    {
+      "case_id": "ORD-L4-001",
+      "status": "not_run",
+      "message": "填写执行事实",
+      "evidence": [
+        {"type": "ui", "path": "evidence/ui/example.png", "sha256": null, "redacted": false, "description": "示例占位，不得作为证据"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "status": "pending-business-confirmation",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "note": "当前仅采集了模板 SHA256。CRLF/LF、字段清单、页数和业务签字尚未闭环，因此不得用于 F4 文件版本类正式通过。",
+  "templates": [
+    {
+      "name": "yamato-waybill-v2",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\yamato\\v2\\template.xlsx",
+      "sha256": "7552cbd064365f220ef0ee5a339807470a390f3dc9f64fab30fc5626ea8766bf",
+      "bytes": 11799
+    },
+    {
+      "name": "sagawa-waybill-v2",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\sagawa\\v2\\template.xlsx",
+      "sha256": "e1dc4c333c6ed301add3922eb4d517403073509af441a7e44e11e41138dd054c",
+      "bytes": 12062
+    },
+    {
+      "name": "fukuyama-waybill-v1",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\waybill-templates\\fukuyama\\v1\\template.xlsx",
+      "sha256": "7cf2ad06e5cbe636b0dc3ba68ad361b9b60c7df7888d70e54b025de983489789",
+      "bytes": 12270
+    },
+    {
+      "name": "yamato-return-waybill-v1",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-waybills\\yamato\\v1\\template.xlsx",
+      "sha256": "9046f3e7e28a925504ea9167eb1240b9b5ff74fcd3d776f702760d9f05f96a7e",
+      "bytes": 6375
+    },
+    {
+      "name": "sagawa-return-waybill-v1",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-waybills\\sagawa\\v1\\template.xlsx",
+      "sha256": "da34fbbb37dad098bfc2f970fde07ec02ae22de72c08734c4bf34d1030bb2896",
+      "bytes": 6758
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+version: 1
+id: order-f4-layered-verification
+module: order-management
+description: 订单管理 F4 分层验证、业务 Oracle 与人工准出配置
+mode_default: evidence-check
+repository:
+  path: E:\proptest\prop_new
+  expected_remote_host: cnb.cool
+risk_layers:
+  P0: [L0, L1, L2, L3, L4, L5]
+  P1: [L0, L1, L2, L3, L4]
+  P2: [L0, L1, L4-lite]
+  P3: [L0-lite]
+source_checks:
+  VER-003: ui
+  VER-004: api
+  VER-005: db
+  VER-006: file
+  VER-007: permission
+  VER-008: concurrency
+environment:
+  forbid_production: true
+  freshness_hours: 24
+  required_services: [backend, frontend, mysql]
+  database_readonly_required: true
+  current_environment_recheck_required: true
+accounts:
+  matrix_required: true
+  secret_storage: external-reference-only
+  permission_model: menu-only
+  required_roles:
+    - order-admin
+    - no-permission
+  deferred_checks:
+    - id: D-ORD-009
+      account_scope: no-dedicated-role-account
+      scope: batch-print-cross-feature-permission-semantics
+      status: deferred-not-verified
+      validate_in: real-scenario-acceptance
+      note: 当前系统只有菜单级权限；不创建batch-print-only账号，批量打印跨功能权限语义在实际场景确认，不得记为通过。
+data_policy:
+  readonly_same_database_instance_allowed: true
+  readonly_requires_separate_principal: true
+  readonly_probe_template: ../../templates/f4/db-readonly-probe.sql
+  isolation_id_pattern: QF4_<yyyyMMddTHHmmss>_<short-run>
+  seed_plan_template: ../../templates/f4/data-isolation-cleanup-plan.md
+  cleanup_requires_dry_run: true
+  cleanup_requires_id_manifest: true
+  allow_global_clear: false
+  cleanup_covers_external_files: true
+preflight:
+  require_g3_pass: true
+  require_clean_worktree_for_formal_pass: true
+  require_current_commit: true
+  require_current_environment: true
+  require_account_matrix: true
+  require_readonly_database: true
+  require_seed_isolation_cleanup: true
+  historical_evidence_usable_as_current: false
+  required_f1_artifacts:
+    - test-plan.md
+    - data-plan.md
+    - contracts/api-contracts.md
+    - contracts/permission-matrix.json
+  template_integrity:
+    required: true
+    baseline_file: ../f4/template-baseline.json
+    require_approved_baseline: true
+oracle_policy:
+  source: ../../../systemquality/oracles/order-shipment-oracles.json
+  required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
+  optional_ids:
+    - ORD-CARRIER-01
+    - ORD-LIMIT-01
+    - ORD-DIRECT-ACCESS-01
+    - ORD-FILE-FAIL-01
+    - ORD-IDEMPOTENCY-01
+  require_all_required_assertions: true
+  require_current_evidence: true
+  require_ui_api_db_file_permission_evidence: true
+  blocked_maps_to: unconfirmed
+defect_policy:
+  accepted_classes:
+    - real-defect
+    - requirement-gap
+    - environment-issue
+    - test-defect
+    - data-issue
+    - tool-error
+    - pending-confirmation
+    - accepted-risk
+  closed_statuses: [resolved, false-positive, duplicate, accepted-risk, no-fix]
+  block_unclosed_priorities: [P0, P1]
+  require_classification_for_every_failure: true
+manual_acceptance:
+  required: true
+  business_signoff: true
+  quality_signoff: true
+  physical_print: true
+  physical_print_status: deferred-not-verified
+  physical_print_validate_in: real-scenario-acceptance
+  visual_check: true
+  require_current_evidence: true
+  required_fields:
+    - printer_or_device
+    - operator
+    - checked_at
+    - document_version
+    - result
+    - evidence_path
+  conditional_pass_requires:
+    - exception_id
+    - expires_at
+    - rationale
+    - residual_risks
+    - business_acceptance
+    - quality_approval
+deferred_validations:
+  - id: D-ORD-007
+    title: 实体打印验收
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前只验证打印文件内容和可打开性；实际出纸、版式、设备与人工签字在真实场景验收。
+  - id: D-ORD-009
+    title: 批量打印权限语义
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前只保留账号与页面权限基线；跨功能写接口和单文件接口的权限语义在实际场景确认。
+evidence_contract:
+  current_evidence_marker: required
+  run_identity_fields: [run_id, change_id, commit, environment_fingerprint]
+  required_sources: [ui, api, db, file, permission, concurrency]
+  allow_template_as_evidence: false
+  allow_historical_evidence_as_current: false
+  raw_evidence_required: true
+outputs:
+  stage_dir: stages/f4-layered-verification
+  input_dir: stages/f4-layered-verification/inputs
+  files:
+    verification_report: verification-report.md
+    layers: layers.json
+    oracle_results: oracle-results.json
+    defects: defects.json
+    manual_acceptance: manual-acceptance.json
+    machine_result: result.json
+    human_result: result.md
+    preflight: preflight.json
+    raw: raw

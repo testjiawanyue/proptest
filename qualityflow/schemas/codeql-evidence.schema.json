@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "codeql-evidence.schema.json",
+  "title": "CodeQL本地扫描证据",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "change_id",
+    "run_id",
+    "base_sha",
+    "head_sha",
+    "actual_head_sha",
+    "worktree_fingerprint",
+    "codeql_version",
+    "query_pack_version",
+    "status",
+    "usable_as_current_evidence",
+    "started_at",
+    "completed_at"
+  ],
+  "properties": {
+    "change_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "base_sha": {
+      "type": "string"
+    },
+    "head_sha": {
+      "type": "string"
+    },
+    "actual_head_sha": {
+      "type": "string"
+    },
+    "git_branch": {
+      "type": "string"
+    },
+    "worktree_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "worktree_status": {
+      "type": "string"
+    },
+    "codeql_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "query_pack_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "java_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "maven_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "os_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_root": {
+      "type": "string"
+    },
+    "database_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "command": {
+      "type": "array"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sarif_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "usable_as_current_evidence": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "error",
+        "unconfirmed",
+        "not_run",
+        "skipped"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "license_confirmed": {
+      "type": "boolean"
+    },
+    "license_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_confirmed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_confirmed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_product": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_scope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_basis": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_valid_until": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_evidence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_terms_file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_terms_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

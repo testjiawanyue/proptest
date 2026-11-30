@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "f4-profile.schema.json",
+  "title": "F4 分层验证配置档",
+  "type": "object",
+  "required": ["version", "id", "module", "mode_default", "repository", "risk_layers", "source_checks", "environment", "accounts", "preflight", "oracle_policy", "defect_policy", "manual_acceptance", "outputs"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"type": "string", "minLength": 1},
+    "module": {"type": "string", "minLength": 1},
+    "mode_default": {"type": "string", "enum": ["evidence-check"]},
+    "risk_layers": {"type": "object", "required": ["P0", "P1", "P2", "P3"]},
+    "source_checks": {"type": "object", "required": ["VER-003", "VER-004", "VER-005", "VER-006", "VER-007", "VER-008"]},
+    "oracle_policy": {"type": "object", "required": ["source", "required_ids", "optional_ids"]},
+    "manual_acceptance": {"type": "object", "required": ["required", "business_signoff", "quality_signoff"]}
+  }
+}

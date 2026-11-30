@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "请填写独立评审人",
+  "decided_at": "请填写ISO 8601裁定时间",
+  "decision": "block",
+  "merge_recommendation": "阻断",
+  "rationale": "请填写裁定理由",
+  "approver": "请填写审批人",
+  "conditions": [],
+  "exception_id": null,
+  "expires_at": null,
+  "residual_risks": []
+}

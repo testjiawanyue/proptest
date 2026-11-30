@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-11-25T00:00:00+08:00",
+  "defects": [
+    {
+      "id": "DEFECT-001",
+      "title": "示例缺陷",
+      "severity": "P1",
+      "classification": "pending-confirmation",
+      "status": "pending-confirmation",
+      "owner": null,
+      "due_at": null,
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "environment-snapshot.schema.json",
+  "title": "F4 当前环境快照",
+  "type": "object",
+  "required": ["version", "current", "run_id", "change_id", "commit", "fingerprint", "captured_at", "production", "services", "database", "data"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "current": {"type": "boolean"},
+    "run_id": {"type": "string", "minLength": 1},
+    "change_id": {"type": "string", "minLength": 1},
+    "commit": {"type": "string", "minLength": 7},
+    "fingerprint": {"type": "string", "minLength": 1},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "production": {"const": false},
+    "services": {"type": "object"},
+    "database": {
+      "type": "object",
+      "required": ["read_only", "dsn_ref", "probe"],
+      "properties": {"read_only": {"const": true}, "dsn_ref": {"type": "string", "minLength": 1}, "probe": {"type": "object"}}
+    },
+    "data": {"type": "object", "required": ["seed_version", "isolated", "isolation_id", "cleanup_plan"]}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "current": false,
+  "run_id": "RUN-ID",
+  "change_id": "CHANGE-ID",
+  "commit": "COMMIT-SHA",
+  "fingerprint": "ENVIRONMENT-FINGERPRINT",
+  "captured_at": "2026-11-25T00:00:00+08:00",
+  "production": false,
+  "services": {
+    "backend": {"status": "not_run", "evidence_path": null},
+    "frontend": {"status": "not_run", "evidence_path": null},
+    "mysql": {"status": "not_run", "evidence_path": null}
+  },
+  "database": {
+    "read_only": true,
+    "dsn_ref": "env://QF_ORDER_DB_READONLY_DSN",
+    "probe": {"status": "not_run", "evidence_path": null}
+  },
+  "data": {
+    "seed_version": null,
+    "isolated": false,
+    "isolation_id": null,
+    "cleanup_plan": null
+  }
+}

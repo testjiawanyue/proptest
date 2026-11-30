@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review-checklist.schema.json",
+  "title": "F3独立评审检查单",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "reviewer", "author", "reviewed_at", "independent", "checklist", "findings"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "reviewer": {"type": "string", "minLength": 1},
+    "author": {"type": "string", "minLength": 1},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "independent": {"type": "boolean"},
+    "checklist": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "result", "note"],
+        "properties": {
+          "id": {"type": "string", "enum": ["REV-001", "REV-003", "REV-004", "REV-005", "REV-006", "REV-008"]},
+          "result": {"type": "string", "enum": ["passed", "failed", "not_applicable"]},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "findings": {"type": "array", "items": {"type": "object"}}
+  }
+}

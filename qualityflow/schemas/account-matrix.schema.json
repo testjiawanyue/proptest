@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "account-matrix.schema.json",
+  "title": "F4 角色账号矩阵",
+  "type": "object",
+  "required": ["version", "current", "account_matrix_version", "run_id", "change_id", "commit", "environment_fingerprint", "users"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "current": {"type": "boolean"},
+    "account_matrix_version": {"type": ["string", "null"]},
+    "run_id": {"type": "string", "minLength": 1},
+    "change_id": {"type": "string", "minLength": 1},
+    "commit": {"type": "string", "minLength": 1},
+    "environment_fingerprint": {"type": "string", "minLength": 1},
+    "users": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "available", "credential_ref"],
+        "properties": {
+          "role": {"type": "string", "minLength": 1},
+          "username": {"type": "string", "minLength": 1},
+          "available": {"type": "boolean"},
+          "credential_ref": {"type": "string", "pattern": "^(env|secret|vault)://"}
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

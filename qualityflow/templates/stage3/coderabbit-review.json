@@ -1,0 +1,18 @@
+{
+  "provider": "coderabbit",
+  "title": "请填写PR标题",
+  "body": "请填写PR正文和需求编号",
+  "base_sha": "请填写基准提交",
+  "head_sha": "请填写目标提交",
+  "toolVersion": "请填写CodeRabbit版本",
+  "comments": [
+    {
+      "id": "CR-TEMPLATE-001",
+      "severity": "high",
+      "path": "请填写文件路径",
+      "line": 1,
+      "message": "请填写CodeRabbit评审意见",
+      "disposition": "pending"
+    }
+  ]
+}
