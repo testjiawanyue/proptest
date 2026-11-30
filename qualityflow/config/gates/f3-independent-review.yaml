@@ -1,4 +1,4 @@
-version: 1
+version: 2
 id: G3
 flow: F3
 name: 独立评审准入
@@ -7,57 +7,85 @@ initial_mode: shadow
 target_mode: blocking-for-P0-P1
 human_approval_required: true
 required_artifacts:
-  - review-report.md
-  - findings.json
-  - review-decision.md
-  - result.json
-  - result.md
+- review-report.md
+- findings.json
+- codeql-findings.json
+- review-decision.md
+- raw
+- result.json
+- result.md
 checks:
-  - id: REV-001
-    title: 评审人独立于实现作者
-    required: true
-    severity: blocking
-    source: manual
-    adapter: manual
-  - id: REV-002
-    title: 代码变更可追溯到需求编号
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: spec
-  - id: REV-003
-    title: 实现与方案、契约和架构边界一致
-    required: true
-    severity: blocking
-    source: manual
-    adapter: manual
-  - id: REV-004
-    title: 权限、安全、Secret 和数据保护无高风险缺口
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: security
-  - id: REV-005
-    title: 测试有效覆盖关键分支、异常和业务 Oracle
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: manual
-  - id: REV-006
-    title: AI 和自动探索疑点已复核、关闭或登记
-    required: true
-    severity: advisory
-    source: hybrid
-    adapter: manual
-  - id: REV-007
-    title: G0-G2 证据完整并绑定当前提交
-    required: true
-    severity: blocking
-    source: automated
-    adapter: evidence
-  - id: REV-008
-    title: 未关闭发现均有严重级别、责任人和期限
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: manual
+- id: REV-001
+  title: 评审人独立于实现作者
+  required: true
+  severity: blocking
+  source: manual
+  adapter: manual
+- id: REV-002
+  title: 代码变更可追溯到需求编号
+  required: true
+  severity: blocking
+  source: hybrid
+  adapter: evidence
+- id: REV-003
+  title: 实现与方案、契约和架构边界一致
+  required: true
+  severity: blocking
+  source: manual
+  adapter: manual
+- id: REV-004
+  title: 权限、安全、Secret 和数据保护无高风险缺口
+  required: true
+  severity: blocking
+  source: hybrid
+  adapter: manual
+- id: REV-005
+  title: 测试有效覆盖关键分支、异常和业务 Oracle
+  required: true
+  severity: blocking
+  source: hybrid
+  adapter: manual
+- id: REV-006
+  title: AI 和自动探索疑点已复核、关闭或登记
+  required: true
+  severity: advisory
+  source: hybrid
+  adapter: manual
+- id: REV-007
+  title: G0-G2 证据完整并绑定当前提交
+  required: true
+  severity: blocking
+  source: automated
+  adapter: evidence
+- id: REV-008
+  title: 未关闭发现均有严重级别、责任人和期限
+  required: true
+  severity: blocking
+  source: hybrid
+  adapter: manual
+- id: REV-009
+  title: 当前提交CodeQL扫描和SARIF证据完整
+  required: true
+  severity: blocking
+  source: automated
+  adapter: codeql
+- id: REV-010
+  title: 独立评审检查单完整
+  required: true
+  severity: blocking
+  source: hybrid
+  adapter: review-checklist
+- id: REV-011
+  title: G3裁定、合并建议和例外可执行
+  required: true
+  severity: blocking
+  source: manual
+  adapter: review-decision
+execution:
+  runner: ../../adapters/f3_independent_review/runner.py
+  profile: ../profiles/order-stage4-independent-review.yaml
+  codeql_location: local-windows-cli
+  cnb_online_build: false
+  fail_closed_on_tool_error: true
+  require_current_commit_evidence: true
+  require_clean_worktree_for_formal_pass: true

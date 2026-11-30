@@ -101,9 +101,12 @@ def find_executable(value: str, search_path: str | None = None) -> str | None:
     return shutil.which(value, path=search_path)
 
 
-def command_env(profile: dict[str, Any]) -> dict[str, str]:
+def command_env(profile: dict[str, Any], base_env: dict[str, str] | None = None) -> dict[str, str]:
     """根据配置构造子进程环境，默认固定 JDK 17。"""
     env = dict(os.environ)
+    # 清理宿主 Python 的路径变量，避免污染独立工具虚拟环境。
+    for name in ("PYTHONHOME", "PYTHONPATH", "__PYVENV_LAUNCHER__"):
+        env.pop(name, None)
     toolchain = profile.get("toolchain", {}) or {}
     java_home = str(toolchain.get("java_home") or "").strip()
     if java_home:

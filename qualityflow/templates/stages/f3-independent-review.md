@@ -35,6 +35,9 @@
 | REV-006 | AI/探索疑点处置 |  |  |  |
 | REV-007 | 证据完整性 |  |  |  |
 | REV-008 | 未关闭项管理 |  |  |  |
+| REV-009 | CodeQL扫描和SARIF证据 |  |  |  |
+| REV-010 | 独立评审检查单完整性 |  |  |  |
+| REV-011 | G3裁定和合并建议 |  |  |  |
 
 ## 4. 发现
 
@@ -60,9 +63,26 @@
 | 条件/例外编号 |  |
 | 到期时间 |  |
 
-## 7. 产物清单
+## 7. CodeQL 本地验证
+
+| 字段 | 内容 |
+|---|---|
+| CodeQL版本 |  |
+| 查询包版本 |  |
+| 扫描提交 |  |
+| 工作树指纹 |  |
+| SARIF SHA-256 |  |
+| 是否可作为当前证据 | 是/否 |
+| 许可确认 | 已确认/未确认 |
+
+> 私有仓库使用CodeQL前必须确认GitHub Code Security或GitHub Advanced Security许可；本地CLI不绕过许可。
+
+## 8. 产物清单
 
 - [ ] `review-report.md`
 - [ ] `findings.json`
+- [ ] `codeql-findings.json`
 - [ ] `review-decision.md`
+- [ ] `raw/`
 - [ ] `result.json`
+- [ ] `result.md`

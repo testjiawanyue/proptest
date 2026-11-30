@@ -32,14 +32,14 @@
 | SELF-007 | 执行前后工作树指纹 | Git |  |  |
 | SEC-001 | Secret扫描 | 质量适配器 |  |  |
 | SEC-002 | Semgrep静态扫描 | Semgrep |  |  |
-| AI-001 | Copilot Review导入 | GitHub API或导出文件 |  |  |
+| AI-001 | 外部AI评审导入 | CodeRabbit CLI或CodeRabbit/CNB CodeBuddy导出文件 |  |  |
 | ARCH-001 | 模块和依赖边界 | 配置化检查 |  |  |
 
 ## 3. 代码审查发现
 
 | 来源 | 严重级别 | 文件/行 | 结论 | 处置 | 责任人 |
 |---|---|---|---|---|---|
-| Semgrep / Copilot / 人工 | critical/high/medium/low |  |  |  |  |
+| Semgrep / CodeRabbit / CNB CodeBuddy / 人工 | critical/high/medium/low |  |  |  |  |
 
 ## 4. 失败分类
 

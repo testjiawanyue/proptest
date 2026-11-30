@@ -1,7 +1,7 @@
 # PROP 质量流程统一架构
 
-> 状态：前五流程架构基线；F2/G2阶段3 PR自审能力已搭建并通过质量工具夹具测试
-> 整理日期：2026-11-24
+> 状态：前五流程架构基线；F2/G2 Semgrep与外部AI评审、F3/G3本地CodeQL独立评审、F4/G4分层验证证据编排已搭建并通过质量工具自测
+> 整理日期：2026-11-25
 > 当前试点：订单管理
 > 业务边界：本目录是项目外质量编排层，不修改 `E:\proptest\prop_new` 的业务源码、事务、接口、页面或构建配置。
 
@@ -37,7 +37,10 @@ F4 分层验证 -> G4 系统准出
 | `08-验证结果落地规范.md` | 结果目录、manifest、result.json、索引、证据和查询规则 |
 | `09-订单试点前五流程实施清单.md` | 订单模块的前置条件、执行步骤、风险和验收 |
 | `10-架构搭建自检记录.md` | 配置、运行初始化、正负向校验和索引工具的骨架自检记录 |
-| `11-阶段3PR自审实施说明.md` | F2/G2的PR范围、构建、Lint、Semgrep、Secret、Copilot和人工自审实施说明 |
+| `11-阶段3PR自审实施说明.md` | F2/G2外部AI评审、F3/G3本地CodeQL、独立评审检查单和裁定实施说明 |
+| `12-CodeQL本地安装与可用性验证记录.md` | CodeQL CLI、Java查询包、建库、SARIF、已知问题检出和许可核查证据 |
+| `13-Semgrep本地安装与可用性验证记录.md` | Semgrep CLI、规则包、JSON/SARIF和阶段3适配器端到端验证证据 |
+| `14-F4分层验证实施说明.md` | F4 分层覆盖、Oracle、证据契约、失败关闭、运行入口和当前阻塞 |
 
 ### 2.2 机读配置
 
@@ -47,10 +50,14 @@ F4 分层验证 -> G4 系统准出
 | `config/gates/f0-requirements-risk.yaml` | G0 检查项 |
 | `config/gates/f1-plan-contract.yaml` | G1 检查项 |
 | `config/gates/f2-implementation-pr-selfcheck.yaml` | G2 v2 阶段3 PR自审检查项 |
-| `config/gates/f3-independent-review.yaml` | G3 检查项和独立评审要求 |
+| `config/gates/f3-independent-review.yaml` | G3 v2 的11项独立评审检查，包括本地CodeQL、检查单和裁定 |
 | `config/gates/f4-layered-verification.yaml` | G4 分层验证、业务 Oracle 和人工准出 |
-| `config/modules/order-management.yaml` | 订单 Feature、路径、风险、Oracle、账号、证据和阶段3配置入口 |
-| `config/profiles/order-stage3-pr-review.yaml` | 订单阶段3路径、工具链、Semgrep、Secret、Copilot和自审清单 |
+| `config/modules/order-management.yaml` | 订单Feature、路径、风险、Oracle、账号、证据以及阶段3/阶段4配置入口 |
+| `config/profiles/order-stage3-pr-review.yaml` | 订单阶段3路径、Maven/npm、Semgrep、Secret、CodeRabbit/CNB CodeBuddy和自审清单 |
+| `config/profiles/order-stage4-independent-review.yaml` | 订单阶段4评审人、检查单、本地Windows CodeQL、JDK17/Maven构建和裁定配置 |
+| `config/profiles/order-f4-layered-verification.yaml` | 订单F4环境、账号、证据源、Oracle、缺陷和人工准出配置 |
+| `config/f4/order-test-manifest.json` | 订单L0-L5、L0-lite/L4-lite测试目录和外部执行命令清单 |
+| `config/f4/template-baseline.json` | 面单和返送面单模板摘要基线；未审批前不得作为文件通过证据 |
 | `config/profiles/shadow-first.yaml` | 首轮影子模式、人工控制和失败关闭规则 |
 
 订单专用知识全部在模块配置和 Oracle 中，引擎配置中没有订单业务分支。
@@ -87,8 +94,20 @@ stages/<flow>/result.md
 - `schemas/stage-result.schema.json`
 - `schemas/run-index.schema.json`
 - `schemas/stage3-profile.schema.json`
+- `schemas/stage4-profile.schema.json`
 - `schemas/pr-review.schema.json`
 - `schemas/self-review.schema.json`
+- `schemas/codeql-evidence.schema.json`
+- `schemas/review-checklist.schema.json`
+- `schemas/review-decision.schema.json`
+- `schemas/f4-profile.schema.json`
+- `schemas/environment-snapshot.schema.json`
+- `schemas/account-matrix.schema.json`
+- `schemas/test-manifest.schema.json`
+- `schemas/layer-results.schema.json`
+- `schemas/oracle-results.schema.json`
+- `schemas/defects.schema.json`
+- `schemas/manual-acceptance.schema.json`
 - `templates/machine/run-manifest.json`
 - `templates/machine/stage-result.json`
 - `templates/stages/f0-requirements-risk.md`
@@ -97,8 +116,19 @@ stages/<flow>/result.md
 - `templates/stages/f3-independent-review.md`
 - `templates/stages/f4-layered-verification.md`
 - `templates/stage3/pr-metadata.json`
-- `templates/stage3/copilot-review.json`
+- `templates/stage3/external-review.json`
+- `templates/stage3/coderabbit-review.json`
 - `templates/stage3/self-review.json`
+- `templates/stage4/review-checklist.json`
+- `templates/stage4/review-decision.json`
+- `templates/stage4/review-decision.md`
+- `templates/stage4/codeql-metadata.json`
+- `templates/f4/environment-snapshot.json`
+- `templates/f4/account-matrix.json`
+- `templates/f4/layers.json`
+- `templates/f4/oracle-results.json`
+- `templates/f4/defects.json`
+- `templates/f4/manual-acceptance.json`
 - `templates/change/index.md`
 
 ### 2.5 工具
@@ -141,14 +171,37 @@ python E:\proptest\qualityflow\tools\qualityflow.py run-stage3 `
   --base-commit <base-sha> `
   --head-commit <head-sha> `
   --pr-metadata-file <pr-metadata.json> `
-  --copilot-review-file <copilot-review.json> `
+  --external-review-file <external-review.json> `
+  --external-review-provider coderabbit `
   --self-review-file <self-review.json>
+
+# 校验阶段4配置（不执行CodeQL）
+python E:\proptest\qualityflow\tools\qualityflow.py run-stage4 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --validate-only
+
+# 执行阶段4独立评审和本地Windows CodeQL
+python E:\proptest\qualityflow\tools\qualityflow.py run-stage4 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --reviewer '<独立评审人>' `
+  --review-checklist-file <review-checklist.json> `
+  --review-decision-file <review-decision.json>
+
+# 校验F4配置和测试目录（不执行订单测试）
+python E:\proptest\qualityflow\tools\qualityflow.py run-f4 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --validate-only
+
+# 读取测试执行方产出的标准输入并形成G4结论
+python E:\proptest\qualityflow\tools\qualityflow.py run-f4 `
+  --run-dir E:\proptest\qualityflow\runs\ORDER-001\<run-id> `
+  --repo-root E:\proptest\prop_new
 
 # 重新生成全局、变更级和运行级索引
 python E:\proptest\qualityflow\tools\qualityflow.py index
 ```
 
-工具只写入 `qualityflow`，不导入业务类，不连接业务数据库，不修改 `prop_new`。
+F4 的 `run-f4` 是证据编排器：它消费 Maven/JUnit、Node test、WebAuto、auto-explore、API/DB 探针或人工验收产出的标准 JSON，统一判定 Oracle、证据、缺陷和人工准出，不会自己伪造订单测试结果。工具只写入 `qualityflow`，不导入业务类，不连接业务数据库，不修改 `prop_new`。
 
 ## 三、目录结构
 
@@ -167,7 +220,13 @@ qualityflow/
 ├─ 09-订单试点前五流程实施清单.md
 ├─ 10-架构搭建自检记录.md
 ├─ 11-阶段3PR自审实施说明.md
+├─ 12-CodeQL本地安装与可用性验证记录.md
+├─ 13-Semgrep本地安装与可用性验证记录.md
+├─ 14-F4分层验证实施说明.md
 ├─ config/
+│  ├─ f4/
+│  ├─ profiles/
+│  └─ gates/
 ├─ schemas/
 ├─ templates/
 ├─ adapters/
@@ -183,9 +242,10 @@ qualityflow/
 
 ## 四、人工与自动边界
 
-- 自动：配置校验、阶段3构建和静态检查、Secret、Semgrep、路径分析、证据存在性和结果一致性；单元、组件、API、数据库、UI和业务Oracle在F4执行。
+- 自动：配置校验、阶段3构建和静态检查、Secret、Semgrep、外部AI评审导入、阶段4本地CodeQL、F4输入契约校验、当前证据绑定、Oracle断言覆盖、缺陷分级和人工签字完整性检查。
+- F4执行边界：Maven/JUnit、Node test、WebAuto、auto-explore、API/DB探针和文件检查由对应专业执行器运行；F4读取其当前运行产物，不把历史运行的V5报告当作当前证据。
 - 人工：需求口径、方案和权限批准、独立评审、真实缺陷裁定、G4 系统准出。
-- AI：可以生成候选风险、影响分析、评审疑点和摘要，不能单独批准或否决发布。
+- AI：CodeRabbit和CNB CodeBuddy可生成候选风险、影响分析、评审疑点和摘要；发现必须分级处置，不能单独批准或否决发布。
 - 自动探索：只能产生 `unconfirmed` 或候选发现，必须复现或人工裁定后才能进入确定性结果。
 - 工具故障、权限不足、环境不可用和证据缺失必须记录为 `error`、`not_run` 或 `pending`，不得写成通过。
 
@@ -216,20 +276,25 @@ qualityflow/
 4. 当前 `prop_new` 工作树不干净，新运行必须标记 `dirty-worktree`，不能冒充干净提交证据。
 5. 实体打印验收人、打印清单和签字格式需要指定。
 6. 自动门禁的 CI 入口尚未确定，首轮只能在人工或独立运行器上执行。
+7. 本地CodeQL CLI 2.27.6已安装，Java建库、查询和SARIF生成冒烟验证已通过；官方条款要求私有代码具备付费授权。当前无组织授权证据，`license_confirmed`保持`false`，CodeQL只能记录`not_run`。
+8. CodeQL查询包已固定为`codeql/java-queries@1.12.2`；在许可确认、干净提交和新运行清单出现前，REV-009仍只能阻断或生成预览证据。
+9. Semgrep 1.187.0已安装到`E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe`，`p/java`、`p/javascript`、JSON、SARIF和阶段3适配器端到端验证已通过。
+10. F4 的测试账号、只读数据库、数据种子/清理、当前环境快照、模板基线和实体打印验收仍未闭环；`run-f4` 只能产出 `not_run`、`block` 或预览，不能声称 G4 通过。
+11. F4 测试清单中的案例目前均为 `configured-not-executed`，案例存在不等于执行通过；必须在当前提交和当前环境重跑并回填标准证据。
 
 ## 七、下一步
 
 1. 用 `validate-config` 固化当前配置基线。
 2. 以第一个真实订单变更运行 `init-run`，生成 F0～F4 空结果。
 3. 完成 F0/F1 文档和 G0/G1 人工确认。
-4. 使用真实订单PR输入执行阶段3 PR自审，并处置Semgrep和Copilot发现。
-5. 完成 F3 独立评审和 G3 签字。
-6. 接入订单 Oracle、账号矩阵、环境指纹和文件证据，完成 F4/G4。
-7. 完成三次影子运行后，再评估门禁晋级。
+4. 使用真实订单PR输入执行阶段3 PR自审，并处置Semgrep、CodeRabbit和CNB CodeBuddy发现；Semgrep已具备本地执行条件。
+5. 取得CodeQL付费授权证据、清理工作树并创建新运行后，执行阶段4本地CodeQL，完成独立评审和G3签字。
+6. 补齐 F4 账号矩阵、只读数据库、数据隔离/清理、当前环境快照、模板审批和实体打印验收，随后用测试执行方产出的标准 JSON 执行 `run-f4`。
+7. 完成三次影子运行后，再评估门禁晋级；当前 F4 配置和自测完成不等于真实订单 G4 已通过。
 
 ## 八、文档状态说明
 
-- `06～11`、`config/`、`schemas/`、`templates/`、`adapters/`、`tools/` 是当前有效基线。
+- `06～14`、`config/`、`schemas/`、`templates/`、`adapters/`、`tools/` 是当前有效基线。
 - `00～05` 保留为需求来源、项目现状、方案推导和历史路线，不作为当前机读配置。
 - `systemquality` 保留为历史治理和执行资产，新增运行不再直接写入其 `gates/` 和 `evidence/`。
 - 任何与本 README 冲突的旧编号或流程，以 `06-统一体系合并基线.md` 为准。

@@ -161,6 +161,9 @@ def run_semgrep(
         payload = None
         parse_error = "Semgrep JSON顶层必须是对象"
 
+    actual_version = str(payload.get("version") or "") if payload is not None else ""
+    expected_version = str(config.get("expected_version") or "").strip()
+    version_mismatch = bool(expected_version and actual_version != expected_version)
     if payload is None:
         status = "error"
         findings: list[dict[str, Any]] = []
@@ -176,7 +179,9 @@ def run_semgrep(
         )
         scan_errors = payload.get("errors") or []
         execution_failed = bool(scan_errors) or (not result.passed and not findings)
-        if has_blocking:
+        if version_mismatch:
+            status = "error"
+        elif has_blocking:
             status = "failed"
         elif execution_failed:
             status = "error"
@@ -184,7 +189,9 @@ def run_semgrep(
             status = "unconfirmed"
         else:
             status = "passed"
-        if execution_failed and not has_blocking:
+        if version_mismatch:
+            message = f"Semgrep版本不匹配：要求 {expected_version}，实际 {actual_version or '未知'}"
+        elif execution_failed and not has_blocking:
             message = "Semgrep执行失败；请查看命令日志和原始错误"
         else:
             message = f"Semgrep完成，发现 {len(findings)} 项，阻断级别 {sorted(blocking)}"
@@ -192,10 +199,23 @@ def run_semgrep(
     semgrep_json = raw_dir / "semgrep.json"
     sarif_path = raw_dir / "semgrep.sarif"
     write_json(semgrep_json, payload or {"results": [], "errors": [{"message": message}], "rawCommand": result.to_dict()})
-    write_json(sarif_path, findings_to_sarif(findings))
+    write_json(sarif_path, findings_to_sarif(findings, semgrep_version=actual_version or None))
     write_json(raw_dir / "semgrep-findings.json", findings)
 
-    evidence_items = [
+    evidence_items: list[dict[str, Any]] = []
+    if result.log_path:
+        command_log = Path(result.log_path).resolve()
+        if command_log.exists():
+            evidence_items.append(
+                {
+                    "type": "command-log",
+                    "path": str(command_log.relative_to(run_dir)).replace("\\", "/"),
+                    "sha256": sha256_file(command_log),
+                    "redacted": False,
+                    "description": "Semgrep命令、退出码和原始输出日志",
+                }
+            )
+    evidence_items.extend([
         {
             "type": "semgrep-json",
             "path": str(semgrep_json.relative_to(run_dir)).replace("\\", "/"),
@@ -210,7 +230,7 @@ def run_semgrep(
             "redacted": False,
             "description": "Semgrep发现转换后的SARIF",
         },
-    ]
+    ])
     return {
         "status": status,
         "message": message,

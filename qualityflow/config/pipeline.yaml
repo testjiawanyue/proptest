@@ -45,7 +45,7 @@ flows:
     config: gates/f3-independent-review.yaml
     result_dir: f3-independent-review
     entry: G2 结果可供独立评审
-    exit: 需求、架构、安全、测试和证据通过独立评审
+    exit: 需求、架构、安全、测试有效性、本地CodeQL证据和G3裁定通过独立评审
   - id: F4
     name: 分层验证
     gate: G4

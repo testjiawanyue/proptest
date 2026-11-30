@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .common import any_match, now_iso, sha256_file, write_json
-from .copilot_review_adapter import extract_requirement_ids
+from .pr_metadata_adapter import extract_requirement_ids
 
 
 def check_scope(

@@ -24,7 +24,8 @@ if __package__ in {None, ""}:
         sha256_file,
         write_json,
     )
-    from adapters.f2_pr_selfcheck.copilot_review_adapter import import_copilot_review, load_pr_metadata
+    from adapters.f2_pr_selfcheck.external_review_adapter import import_external_review
+    from adapters.f2_pr_selfcheck.pr_metadata_adapter import load_pr_metadata
     from adapters.f2_pr_selfcheck.git_adapter import capture_repository, worktree_fingerprint
     from adapters.f2_pr_selfcheck.lint_adapter import evaluate_lint
     from adapters.f2_pr_selfcheck.result_writer import make_check, write_stage3_result
@@ -36,7 +37,8 @@ else:
     from .architecture_adapter import run_architecture_check
     from .command_adapter import run_profile_command
     from .common import command_env, evidence, find_executable, now_iso, read_json, read_yaml, sha256_file, write_json
-    from .copilot_review_adapter import import_copilot_review, load_pr_metadata
+    from .external_review_adapter import import_external_review
+    from .pr_metadata_adapter import load_pr_metadata
     from .git_adapter import capture_repository, worktree_fingerprint
     from .lint_adapter import evaluate_lint
     from .result_writer import make_check, write_stage3_result
@@ -320,15 +322,21 @@ def run_stage3(args: argparse.Namespace) -> int:
         run_dir=run_dir,
     )
 
-    copilot_config = profile.get("copilot_review", {}) or {}
-    copilot = import_copilot_review(
+    external_review_config = dict(profile.get("external_review", {}) or {})
+    external_review_config.setdefault(
+        "requirement_id_pattern",
+        str(profile.get("repository", {}).get("requirement_id_pattern") or r"FEAT-\d+"),
+    )
+    external_review_config["worktree_fingerprint"] = before.get("worktreeFingerprint", {}).get("fingerprint")
+    external_review = import_external_review(
         pr_metadata=pr_metadata,
-        review_file=Path(args.copilot_review_file).resolve() if args.copilot_review_file else None,
-        pr_url=args.pr_url,
-        accepted_dispositions=list(copilot_config.get("accepted_dispositions", []) or []),
-        requirement_pattern=str(profile.get("repository", {}).get("requirement_id_pattern") or r"FEAT-\d+"),
+        review_file=Path(args.external_review_file).resolve() if args.external_review_file else None,
+        provider=args.external_review_provider,
+        config=external_review_config,
+        repo_root=repo_root,
         raw_dir=raw_dir,
         run_dir=run_dir,
+        env=env,
     )
 
     after_fingerprint = worktree_fingerprint(repo_root, base_commit)
@@ -342,7 +350,7 @@ def run_stage3(args: argparse.Namespace) -> int:
     all_findings: list[dict[str, Any]] = []
     for item in scope.get("findings", []) + semgrep.get("findings", []) + secret.get("findings", []) + architecture.get("findings", []):
         all_findings.append(item)
-    for comment in (copilot.get("payload") or {}).get("comments", []):
+    for comment in external_review.get("findings", []):
         all_findings.append(comment)
     for item in (self_review.get("payload") or {}).get("findings", []):
         if isinstance(item, dict):
@@ -385,7 +393,7 @@ def run_stage3(args: argparse.Namespace) -> int:
         ),
         make_check("SEC-001", str(secret["status"]), str(secret["message"]), secret.get("evidence", [])),
         make_check("SEC-002", str(semgrep["status"]), str(semgrep["message"]), semgrep.get("evidence", [])),
-        make_check("AI-001", str(copilot["status"]), str(copilot["message"]), copilot.get("evidence", []), source="ai"),
+        make_check("AI-001", str(external_review["status"]), str(external_review["message"]), external_review.get("evidence", []), source="ai"),
         make_check("ARCH-001", str(architecture["status"]), str(architecture["message"]), architecture.get("evidence", [])),
     ]
 
@@ -414,7 +422,9 @@ def run_stage3(args: argparse.Namespace) -> int:
         "requirementIds": scope.get("requirement_ids", []),
         "changedFileCount": before.get("changedFileCount", 0),
         "semgrepScanFull": bool(args.scan_full_semgrep),
-        "copilotProvider": copilot.get("payload", {}).get("provider"),
+        "externalReviewProvider": external_review.get("payload", {}).get("provider"),
+        "externalReviewMode": external_review.get("payload", {}).get("mode"),
+        "externalReviewStatus": external_review.get("status"),
         "fingerprintChanged": fingerprint_changed,
     }
 
@@ -427,7 +437,7 @@ def run_stage3(args: argparse.Namespace) -> int:
             check_results=preliminary_checks,
             all_findings=all_findings,
             command_results=[item.to_dict() for item in command_results],
-            pr_review_payload=copilot.get("payload"),
+            pr_review_payload=external_review.get("payload"),
             run_notes=notes,
         )
     except Exception as exc:
@@ -452,7 +462,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--profile")
     parser.add_argument("--pr-url")
     parser.add_argument("--pr-metadata-file")
-    parser.add_argument("--copilot-review-file")
+    parser.add_argument("--external-review-file")
+    parser.add_argument("--external-review-provider")
     parser.add_argument("--self-review-file")
     parser.add_argument("--scan-full-semgrep", action="store_true")
     parser.add_argument("--validate-only", action="store_true")

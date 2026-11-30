@@ -47,7 +47,7 @@ toolchain:
   node: D:\Nodejs\node.exe
   npm: D:\Nodejs\npm.cmd
   npx: D:\Nodejs\npx.cmd
-  semgrep: semgrep
+  semgrep: E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe
 commands:
   backend_build:
     executable: '{maven}'
@@ -75,8 +75,8 @@ commands:
     timeout_sec: 900
     log: frontend-build.log
   frontend_lint:
-    executable: '{npm}'
-    args: [run, lint]
+    executable: '{npx}'
+    args: [eslint, src, --no-cache]
     cwd: '{repo_root}/ruoyi-ui'
     timeout_sec: 600
     log: frontend-lint.log
@@ -85,7 +85,9 @@ lint:
   allow_existing_baseline: true
   require_new_issue_comparison: true
 semgrep:
-  executable: semgrep
+  executable: E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe
+  expected_version: 1.187.0
+  timeout_sec: 900
   configs:
     - p/java
     - p/javascript
@@ -100,10 +102,23 @@ semgrep:
     - ruoyi-ui/src/api/prop/shipment
   blocking_severities: [ERROR]
   require_scan: true
-copilot_review:
-  provider: auto
+external_review:
+  providers: [coderabbit, cnb-codebuddy]
+  default_provider: coderabbit
   required: false
-  accepted_dispositions: [valid, false-positive, duplicate, resolved, confirmed]
+  accepted_dispositions: [pending, valid, false-positive, duplicate, resolved, confirmed, accepted-risk]
+  closed_dispositions: [resolved, false-positive, duplicate, accepted-risk]
+  requirement_id_pattern: '(?:FEAT-\d+(?:-[A-Za-z0-9]+)*|ORD-[A-Z0-9-]+|D-ORD-\d{3})'
+  tool_version: configured
+  cli:
+    enabled: false
+    provider: coderabbit
+    executable: null
+    args: []
+    cwd: '{repo_root}'
+    timeout_sec: 900
+    output_file: null
+    log: coderabbit-command.log
 architecture:
   forbidden_import_terms: [qualityflow, f2_pr_selfcheck]
   required_controller_paths:

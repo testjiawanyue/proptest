@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "pr-review.schema.json",
-  "title": "PR审核与Copilot Review导入结果",
+  "title": "PR审核与外部AI评审导入结果",
   "type": "object",
   "additionalProperties": true,
   "required": ["schema_version", "provider", "mode", "status", "fetched_at", "comments", "summary"],
   "properties": {
     "schema_version": {"type": "string", "const": "1.0"},
-    "provider": {"type": "string"},
-    "mode": {"type": "string", "enum": ["local-diff", "pull-request", "file", "github-api", "disabled", "not_run"]},
+    "provider": {"type": "string", "enum": ["coderabbit", "cnb-codebuddy"]},
+    "mode": {"type": "string", "enum": ["file", "cli", "not_run"]},
     "status": {"type": "string", "enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
     "url": {"type": ["string", "null"]},
     "number": {"type": ["integer", "null"]},
@@ -28,12 +28,18 @@
         "properties": {
           "id": {"type": "string"},
           "source": {"type": "string"},
-          "severity": {"type": "string"},
+          "provider": {"type": "string", "enum": ["coderabbit", "cnb-codebuddy"]},
+          "tool_version": {"type": "string"},
+          "rule_id": {"type": "string"},
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low", "info"]},
           "file": {"type": ["string", "null"]},
           "line": {"type": ["integer", "null"]},
           "message": {"type": "string"},
           "status": {"type": "string", "enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
-          "disposition": {"type": "string"}
+          "disposition": {"type": "string"},
+          "owner": {"type": ["string", "null"]},
+          "due_at": {"type": ["string", "null"]},
+          "evidence": {"type": ["string", "object", "array", "null"]}
         }
       }
     },

@@ -17,7 +17,7 @@ CHECK_TITLES = {
     "SELF-007": "执行前后工作树和差异指纹一致",
     "SEC-001": "无新增Secret、Token或生产凭据",
     "SEC-002": "Semgrep静态代码扫描完成",
-    "AI-001": "Copilot Review评论已导入并处置",
+    "AI-001": "外部AI评审发现已导入并完成分级处置",
     "ARCH-001": "模块边界和依赖方向未被破坏",
 }
 
@@ -57,7 +57,7 @@ def classify_failure(check: dict[str, Any], command_results: list[dict[str, Any]
     elif check_id == "SELF-007":
         category, subtype = "environment/tool", "worktree-fingerprint"
     elif check_id == "AI-001":
-        category, subtype = "ai-review", "copilot-review-pending"
+        category, subtype = "ai-review", "external-review-pending"
     else:
         category, subtype = "unknown", "stage3-check"
 
@@ -106,11 +106,8 @@ def write_stage3_result(
     required_not_passed = [item["id"] for item in checks if expected[item["id"]].get("required") and item["status"] != "passed"]
     blocking_findings = [
         item for item in all_findings
-        if (
-            str(item.get("severity") or "").lower() in {"critical", "high"}
-            or str(item.get("source") or "") == "copilot-review"
-        )
-        and str(item.get("disposition") or item.get("status") or "") not in {"resolved", "false-positive", "accepted-risk", "passed"}
+        if str(item.get("severity") or "").lower() in {"critical", "high"}
+        and str(item.get("disposition") or item.get("status") or "") not in {"resolved", "false-positive", "duplicate", "accepted-risk", "passed"}
     ]
 
     outcome = "pass" if not required_not_passed and not blocking_findings else "block"
@@ -137,7 +134,7 @@ def write_stage3_result(
                 "path": str(pr_review_path.relative_to(run_dir)).replace("\\", "/"),
                 "sha256": sha256_file(pr_review_path),
                 "redacted": False,
-                "description": "PR元数据和Copilot Review评论结论",
+                "description": "PR元数据和外部AI评审结论",
             }
         )
 
@@ -157,7 +154,7 @@ def write_stage3_result(
                 "high": sum(1 for item in all_findings if str(item.get("severity")).lower() == "high"),
                 "medium": sum(1 for item in all_findings if str(item.get("severity")).lower() == "medium"),
                 "low": sum(1 for item in all_findings if str(item.get("severity")).lower() == "low"),
-                "pending": sum(1 for item in all_findings if str(item.get("disposition") or "pending") == "pending"),
+                "pending": sum(1 for item in all_findings if str(item.get("disposition") or "pending") not in {"resolved", "false-positive", "duplicate", "accepted-risk", "passed"}),
             },
         },
     )
@@ -297,7 +294,7 @@ def render_result_markdown(result: dict[str, Any], checks: list[dict[str, Any]],
             "",
             "## 3. 阶段边界",
             "",
-            "- 本阶段执行编译、类型检查、生产构建、Lint、Semgrep、Secret和人工PR自审。",
+            "- 本阶段执行编译、类型检查、生产构建、Lint、Semgrep、Secret、外部AI评审导入和人工PR自审。",
             "- 本阶段不执行订单单元测试、组件测试、API、数据库、UI和业务Oracle。",
             "- 本阶段通过不代表G2硬门禁、独立评审或系统准出已经通过。",
             "",

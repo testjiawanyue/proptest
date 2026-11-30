@@ -8,7 +8,7 @@ target_mode: blocking-for-P0-P1
 human_approval_required: false
 introduced_at: 2026-11-24
 supersedes: f2-implementation-selfcheck.yaml
-scope_note: 本阶段只做PR/差异自审、编译、静态检查、Semgrep、Copilot建议导入和人工自审；产品单元测试、组件测试及运行时验证统一在F4执行。
+scope_note: 本阶段只做PR/差异自审、编译、静态检查、Semgrep、外部AI评审导入和人工自审；外部AI评审为配置化辅助证据，产品单元测试、组件测试及运行时验证统一在F4执行。
 required_artifacts:
   - self-check.md
   - gate-results.json
@@ -75,11 +75,11 @@ checks:
     source: automated
     adapter: semgrep
   - id: AI-001
-    title: Copilot Review评论已导入并处置
+    title: 外部AI评审发现已导入并完成分级处置
     required: false
     severity: advisory
     source: ai
-    adapter: copilot-review
+    adapter: external-review
   - id: ARCH-001
     title: 模块边界和依赖方向未被破坏
     required: true

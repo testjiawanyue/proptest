@@ -107,20 +107,16 @@ oracles:
 
 account_matrix:
   - role: order-admin
-    expected: allow-order-and-shipment
-  - role: order-page-only
-    expected: allow-order-page-only
-  - role: batch-print-only
-    expected: allow-batch-print-only
-  - role: shipment-operator
-    expected: allow-shipment-actions
+    account: admin
+    expected: allow-all-order-menu-actions
   - role: no-permission
-    expected: deny-all
-  - role: direct-access-only
-    expected: deny-or-explicit-safe-behavior
+    account: admin1
+    expected: deny-all-order-menu-actions
 
 manual_acceptance:
   physical_print: true
+  physical_print_status: deferred-not-verified
+  physical_print_validate_in: real-scenario-acceptance
   visual_check: true
   business_signoff: true
   required_fields:
@@ -130,6 +126,18 @@ manual_acceptance:
     - document_version
     - result
     - evidence_path
+
+deferred_validations:
+  - id: D-ORD-007
+    title: 实体打印验收
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+  - id: D-ORD-009
+    title: 批量打印权限语义
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
 
 evidence_requirements:
   ui: screenshot-and-trace
@@ -144,12 +152,47 @@ stage3:
   unit_tests_stage: F4
   pr_review:
     semgrep_required: true
-    copilot_review_required: false
-    copilot_review_provider: auto
+    external_review_required: false
+    external_review_providers: [coderabbit, cnb-codebuddy]
+    coderabbit_cli_optional: true
+    cnb_codebuddy_platform_optional: true
   evidence_contract:
     require_pr_metadata: true
     require_requirement_traceability: true
     require_human_self_review: true
+
+stage4:
+  profile: ../profiles/order-stage4-independent-review.yaml
+  codeql_location: local-windows-cli
+  cnb_online_build: false
+  review_checklist_required: true
+  g3_decision_required: true
+  evidence_contract:
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_license_confirmation: true
+
+f4:
+  profile: ../profiles/order-f4-layered-verification.yaml
+  test_manifest: ../f4/order-test-manifest.json
+  oracle_source: ../../../systemquality/oracles/order-shipment-oracles.json
+  required_oracle_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
+  optional_oracle_ids:
+    - ORD-CARRIER-01
+    - ORD-LIMIT-01
+    - ORD-DIRECT-ACCESS-01
+    - ORD-FILE-FAIL-01
+    - ORD-IDEMPOTENCY-01
+  evidence_contract:
+    require_g3_pass: true
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_current_environment: true
+    require_account_matrix: true
+    require_readonly_database: true
+    require_current_oracle_evidence: true
+    require_business_and_quality_signoff: true
+    allow_historical_evidence_as_current: false
 
 source_assets:
   legacy_gate_config: ../../../systemquality/quality-gates.json

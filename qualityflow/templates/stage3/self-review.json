@@ -13,7 +13,7 @@
     {"id": "ERROR", "result": "failed", "note": "请核对失败路径"},
     {"id": "ARCH", "result": "failed", "note": "请核对模块边界"},
     {"id": "TEST_IMPACT", "result": "failed", "note": "请登记F4验证影响"},
-    {"id": "AI_TRIAGE", "result": "failed", "note": "请处置Semgrep和Copilot发现"}
+    {"id": "AI_TRIAGE", "result": "failed", "note": "请处置Semgrep和外部AI评审发现"}
   ],
   "findings": []
 }

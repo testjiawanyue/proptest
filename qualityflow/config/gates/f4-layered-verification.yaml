@@ -11,6 +11,10 @@ required_artifacts:
   - layers.json
   - oracle-results.json
   - defects.json
+  - preflight.json
+  - environment-snapshot.json
+  - account-matrix-summary.json
+  - manual-acceptance.json
   - raw
   - result.json
   - result.md
@@ -75,25 +79,25 @@ checks:
     severity: blocking
     source: manual
     adapter: manual
-  - id: ORACLE-STATE-01
+  - id: ORD-STATE-01
     title: 订单状态、寄送记录和操作时间一致
     required: true
     severity: blocking
     source: hybrid
     adapter: mysql-readonly
-  - id: ORACLE-DATA-01
+  - id: ORD-DATA-01
     title: 面单数量、订单明细和数据库记录一致
     required: true
     severity: blocking
     source: hybrid
     adapter: mysql-readonly
-  - id: ORACLE-FILE-01
+  - id: ORD-FILE-01
     title: PDF 或 Excel 文件字段、页数、文件名和版本正确
     required: true
     severity: blocking
     source: hybrid
     adapter: files
-  - id: ORACLE-AUTH-01
+  - id: ORD-AUTH-01
     title: 无权限账号不能访问或操作订单寄送功能
     required: true
     severity: blocking

@@ -18,8 +18,10 @@ if str(QUALITYFLOW_ROOT) not in sys.path:
     sys.path.insert(0, str(QUALITYFLOW_ROOT))
 
 from adapters.f2_pr_selfcheck.architecture_adapter import run_architecture_check
-from adapters.f2_pr_selfcheck.common import CommandResult, write_json
-from adapters.f2_pr_selfcheck.copilot_review_adapter import import_copilot_review, load_pr_metadata
+from adapters.f2_pr_selfcheck.common import CommandResult, command_env, write_json
+from adapters.f2_pr_selfcheck.coderabbit_adapter import run_coderabbit_cli
+from adapters.f2_pr_selfcheck.external_review_adapter import import_external_review
+from adapters.f2_pr_selfcheck.pr_metadata_adapter import load_pr_metadata
 from adapters.f2_pr_selfcheck.git_adapter import capture_repository
 from adapters.f2_pr_selfcheck.lint_adapter import evaluate_lint, parse_lint_issues
 from adapters.f2_pr_selfcheck.scope_adapter import check_scope
@@ -74,65 +76,100 @@ class Stage3AdapterTest(unittest.TestCase):
         self.assertEqual("base", payload["base_sha"])
         self.assertEqual("head", payload["head_sha"])
 
-    def test_copilot_review_not_run_without_input(self) -> None:
-        """未提供PR和评论文件时，Copilot Review必须标记为not_run。"""
-        result = import_copilot_review(
+    def test_external_review_not_run_without_input(self) -> None:
+        """未提供评审文件和CLI时，外部评审必须标记为not_run。"""
+        result = import_external_review(
             pr_metadata=None,
             review_file=None,
-            pr_url=None,
-            accepted_dispositions=["resolved"],
-            requirement_pattern=r"FEAT-\d+",
+            provider=None,
+            config={
+                "providers": ["coderabbit", "cnb-codebuddy"],
+                "default_provider": "coderabbit",
+                "accepted_dispositions": ["pending", "resolved", "false-positive"],
+                "closed_dispositions": ["resolved", "false-positive"],
+                "cli": {"enabled": False},
+            },
+            repo_root=self.repo,
             raw_dir=self.raw_dir,
             run_dir=self.run_dir,
+            env={},
         )
         self.assertEqual("not_run", result["status"])
         self.assertEqual(0, result["payload"]["summary"]["total"])
 
-    def test_copilot_review_passed_after_disposition(self) -> None:
-        """已处置的Copilot评论应判定为passed。"""
-        review_file = self.root / "copilot.json"
+    def test_coderabbit_review_passed_after_disposition(self) -> None:
+        """已处置的CodeRabbit评论应判定为passed。"""
+        review_file = self.root / "coderabbit.json"
+        write_json(
+            review_file,
+            {
+                "provider": "coderabbit",
+                "toolVersion": "1.2.3",
+                "comments": [
+                    {
+                        "id": "CR-1",
+                        "severity": "high",
+                        "path": "ruoyi-prop/src/main/java/com/ruoyi/prop/order/OrderService.java",
+                        "line": 42,
+                        "message": "分页参数存在越界风险",
+                        "disposition": "resolved",
+                    }
+                ],
+            },
+        )
+        result = import_external_review(
+            pr_metadata={"title": "FEAT-10 订单修复", "body": "修复分页", "base_sha": "base", "head_sha": "head"},
+            review_file=review_file,
+            provider="coderabbit",
+            config={
+                "providers": ["coderabbit", "cnb-codebuddy"],
+                "accepted_dispositions": ["pending", "resolved", "false-positive"],
+                "closed_dispositions": ["resolved", "false-positive"],
+                "cli": {"enabled": False},
+            },
+            repo_root=self.repo,
+            raw_dir=self.raw_dir,
+            run_dir=self.run_dir,
+            env={},
+        )
+        self.assertEqual("passed", result["status"])
+        self.assertEqual(0, result["payload"]["summary"]["pending"])
+        self.assertEqual("coderabbit", result["findings"][0]["provider"])
+        self.assertEqual("1.2.3", result["findings"][0]["tool_version"])
+
+    def test_cnb_codebuddy_pending_is_unconfirmed(self) -> None:
+        """未处置的CNB CodeBuddy评论必须保持未确认。"""
+        review_file = self.root / "codebuddy.json"
         write_json(
             review_file,
             [
                 {
-                    "id": "C-1",
-                    "author": "github-copilot[bot]",
+                    "id": "CB-2",
+                    "provider": "cnb-codebuddy",
                     "severity": "high",
-                    "message": "分页参数存在越界风险",
-                    "disposition": "resolved",
+                    "message": "权限检查缺失",
+                    "disposition": "pending",
                 }
             ],
         )
-        result = import_copilot_review(
-            pr_metadata={"title": "FEAT-10 订单修复", "body": "修复分页", "base_sha": "base", "head_sha": "head"},
-            review_file=review_file,
-            pr_url=None,
-            accepted_dispositions=["resolved", "false-positive"],
-            requirement_pattern=r"FEAT-\d+",
-            raw_dir=self.raw_dir,
-            run_dir=self.run_dir,
-        )
-        self.assertEqual("passed", result["status"])
-        self.assertEqual(0, result["payload"]["summary"]["pending"])
-
-    def test_copilot_review_pending_is_unconfirmed(self) -> None:
-        """未处置的Copilot评论必须保持未确认并进入待处置队列。"""
-        review_file = self.root / "copilot.json"
-        write_json(
-            review_file,
-            [{"id": "C-2", "author": "copilot", "severity": "high", "message": "权限检查缺失", "disposition": "pending"}],
-        )
-        result = import_copilot_review(
+        result = import_external_review(
             pr_metadata={"title": "FEAT-10 订单修复", "body": "权限修复"},
             review_file=review_file,
-            pr_url=None,
-            accepted_dispositions=["resolved"],
-            requirement_pattern=r"FEAT-\d+",
+            provider="cnb-codebuddy",
+            config={
+                "providers": ["coderabbit", "cnb-codebuddy"],
+                "accepted_dispositions": ["pending", "resolved"],
+                "closed_dispositions": ["resolved"],
+                "cli": {"enabled": False},
+            },
+            repo_root=self.repo,
             raw_dir=self.raw_dir,
             run_dir=self.run_dir,
+            env={},
         )
         self.assertEqual("unconfirmed", result["status"])
         self.assertEqual(1, result["payload"]["summary"]["highPending"])
+        self.assertEqual("cnb-codebuddy", result["findings"][0]["source"])
 
     def test_semgrep_execution_error_is_not_passed(self) -> None:
         """Semgrep返回扫描错误时即使没有结果也不能判为通过。"""
@@ -160,6 +197,47 @@ class Stage3AdapterTest(unittest.TestCase):
             )
         self.assertEqual("error", result["status"])
         self.assertIn("执行失败", result["message"])
+
+    def test_semgrep_version_mismatch_is_error(self) -> None:
+        """Semgrep实际版本与配置不一致时不得通过。"""
+        payload = {"version": "1.186.0", "results": [], "errors": []}
+        completed = self._command_result(exit_code=0, stdout=json.dumps(payload))
+        with mock.patch("adapters.f2_pr_selfcheck.semgrep_adapter.find_executable", return_value="semgrep"), mock.patch(
+            "adapters.f2_pr_selfcheck.semgrep_adapter.run_command", return_value=completed
+        ):
+            result = run_semgrep(
+                profile={
+                    "semgrep": {
+                        "configs": ["p/java"],
+                        "targets": ["."],
+                        "scan_mode": "configured-targets",
+                        "blocking_severities": ["ERROR"],
+                        "expected_version": "1.187.0",
+                    }
+                },
+                repo_root=self.repo,
+                raw_dir=self.raw_dir,
+                run_dir=self.run_dir,
+                changed_files=["OrderService.java"],
+                env={},
+            )
+        self.assertEqual("error", result["status"])
+        self.assertIn("版本不匹配", result["message"])
+
+    def test_command_env_removes_host_python_paths(self) -> None:
+        """子工具环境不得继承宿主Python的模块搜索路径。"""
+        env = command_env(
+            {},
+            base_env={
+                "PYTHONHOME": "宿主目录",
+                "PYTHONPATH": "宿主模块",
+                "__PYVENV_LAUNCHER__": "宿主启动器",
+                "PATH": "保留路径",
+            },
+        )
+        self.assertNotIn("PYTHONHOME", env)
+        self.assertNotIn("PYTHONPATH", env)
+        self.assertNotIn("__PYVENV_LAUNCHER__", env)
 
     def test_semgrep_normalization_and_blocking(self) -> None:
         """Semgrep发现应归一化，阻断级别发现应使检查失败。"""
@@ -225,21 +303,48 @@ class Stage3AdapterTest(unittest.TestCase):
         self.assertNotIn(secret_value, evidence_text)
         self.assertIn("具体值已脱敏", evidence_text)
 
-    def test_copilot_review_rejects_non_object_or_array(self) -> None:
-        """Copilot Review文件顶层非法时必须返回not_run而不是抛出异常。"""
-        review_file = self.root / "invalid-copilot.json"
+    def test_external_review_rejects_non_object_or_array(self) -> None:
+        """外部评审文件顶层非法时必须返回not_run而不是抛出异常。"""
+        review_file = self.root / "invalid-external-review.json"
         write_json(review_file, "invalid")
-        result = import_copilot_review(
+        result = import_external_review(
             pr_metadata={"title": "FEAT-10 订单修复", "body": "修复"},
             review_file=review_file,
-            pr_url=None,
-            accepted_dispositions=["resolved"],
-            requirement_pattern=r"FEAT-\d+",
+            provider="coderabbit",
+            config={
+                "providers": ["coderabbit", "cnb-codebuddy"],
+                "accepted_dispositions": ["resolved"],
+                "closed_dispositions": ["resolved"],
+                "cli": {"enabled": False},
+            },
+            repo_root=self.repo,
             raw_dir=self.raw_dir,
             run_dir=self.run_dir,
+            env={},
         )
         self.assertEqual("not_run", result["status"])
         self.assertIn("顶层必须是对象或数组", result["payload"]["reason"])
+
+    def test_coderabbit_cli_uses_configured_arguments(self) -> None:
+        """CodeRabbit CLI参数必须来自配置，不在适配器内硬编码。"""
+        completed = self._command_result(exit_code=0, stdout='{"comments": []}')
+        with mock.patch("adapters.f2_pr_selfcheck.coderabbit_adapter.run_command", return_value=completed) as mocked:
+            payload, reason, command, _ = run_coderabbit_cli(
+                config={
+                    "executable": "coderabbit",
+                    "args": ["review", "--output-format", "json"],
+                    "timeout_sec": 60,
+                    "log": "coderabbit-command.log",
+                },
+                repo_root=self.repo,
+                raw_dir=self.raw_dir,
+                env={},
+            )
+        self.assertEqual({"comments": []}, payload)
+        self.assertEqual("", reason)
+        self.assertEqual("coderabbit", mocked.call_args.kwargs["executable"])
+        self.assertEqual(["review", "--output-format", "json"], mocked.call_args.kwargs["args"])
+        self.assertIsNotNone(command)
 
     def test_git_scope_records_run_relative_diff_path(self) -> None:
         """Git差异证据应写入运行目录内并记录正确的相对路径。"""

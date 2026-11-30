@@ -21,7 +21,7 @@ def build_self_review_template(required_ids: list[str], *, reviewer: str = "") -
         "ERROR": "失败路径状态码、提示和副作用符合预期",
         "ARCH": "未破坏模块边界或引入逆向依赖",
         "TEST_IMPACT": "阶段5测试计划能覆盖本次行为变化",
-        "AI_TRIAGE": "Semgrep和Copilot发现已逐条处置",
+        "AI_TRIAGE": "Semgrep和外部AI评审发现已逐条处置",
     }
     return {
         "schema_version": "1.0",

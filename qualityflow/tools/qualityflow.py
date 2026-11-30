@@ -18,6 +18,8 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 CONFIG_DIR = ROOT / "config"
 SCHEMA_DIR = ROOT / "schemas"
 TEMPLATE_DIR = ROOT / "templates"
@@ -167,6 +169,48 @@ def validate_config(args: argparse.Namespace) -> int:
             execution = gate.get("execution", {}) or {}
             if execution.get("unit_tests") != "deferred_to_F4":
                 errors.append("G2必须声明unit_tests: deferred_to_F4")
+            check_ids = {str(item.get("id")) for item in gate.get("checks", [])}
+            if "AI-001" not in check_ids:
+                errors.append("G2必须保留配置化外部评审检查AI-001")
+            ai_check = next((item for item in gate.get("checks", []) if item.get("id") == "AI-001"), {})
+            if ai_check.get("adapter") != "external-review":
+                errors.append("G2/AI-001必须使用external-review适配器")
+        if gate_id == "G3":
+            if gate.get("version") != 2:
+                errors.append("G3必须是阶段4 v2配置")
+            check_ids = {str(item.get("id")) for item in gate.get("checks", [])}
+            required_ids = {"REV-001", "REV-002", "REV-003", "REV-004", "REV-005", "REV-006", "REV-007", "REV-008", "REV-009", "REV-010", "REV-011"}
+            if check_ids != required_ids:
+                errors.append(f"G3检查项必须为REV-001至REV-011，实际：{sorted(check_ids)}")
+            execution = gate.get("execution", {}) or {}
+            if execution.get("codeql_location") != "local-windows-cli":
+                errors.append("G3必须声明codeql_location: local-windows-cli")
+            if execution.get("cnb_online_build") is not False:
+                errors.append("G3必须明确暂不依赖CNB线上构建")
+        if gate_id == "G4":
+            if gate.get("version") != 1:
+                errors.append("G4必须是分层验证v1配置")
+            check_ids = {str(item.get("id")) for item in gate.get("checks", [])}
+            required_ids = {
+                "VER-001",
+                "VER-002",
+                "VER-003",
+                "VER-004",
+                "VER-005",
+                "VER-006",
+                "VER-007",
+                "VER-008",
+                "VER-009",
+                "VER-010",
+                "ORD-STATE-01",
+                "ORD-DATA-01",
+                "ORD-FILE-01",
+                "ORD-AUTH-01",
+            }
+            if check_ids != required_ids:
+                errors.append(f"G4检查项必须为VER-001至VER-010和ORD Oracle，实际：{sorted(check_ids)}")
+            if "defects.json" not in set(gate.get("required_artifacts", []) or []):
+                errors.append("G4必须以defects.json作为失败分类主产物")
         if gate.get("initial_mode") not in {
             "shadow",
             "shadow-deterministic",
@@ -223,11 +267,101 @@ def validate_config(args: argparse.Namespace) -> int:
                     errors.append(f"阶段3配置档不存在：{stage3_profile_path}")
                 else:
                     stage3_profile = read_yaml(stage3_profile_path)
-                    for key in ("version", "id", "module", "mode_default", "repository", "scope", "commands", "semgrep", "architecture", "self_review", "outputs"):
+                    for key in ("version", "id", "module", "mode_default", "repository", "scope", "commands", "semgrep", "external_review", "architecture", "self_review", "outputs"):
                         if key not in stage3_profile:
                             errors.append(f"阶段3配置缺少字段 {key}：{stage3_profile_path}")
                     if stage3_profile.get("module") != module.get("id"):
                         errors.append("阶段3配置的module与模块配置不一致")
+                    external = stage3_profile.get("external_review", {}) or {}
+                    providers = set(external.get("providers", []) or [])
+                    if not {"coderabbit", "cnb-codebuddy"}.issubset(providers):
+                        errors.append("阶段3外部评审必须同时支持coderabbit和cnb-codebuddy")
+
+            stage4 = module.get("stage4", {}) if isinstance(module, dict) else {}
+            stage4_ref = stage4.get("profile") if isinstance(stage4, dict) else None
+            if not stage4_ref:
+                errors.append("订单模块缺少 stage4.profile")
+            else:
+                stage4_profile_path = resolve_config_ref(module_config.parent, str(stage4_ref))
+                if not stage4_profile_path.exists():
+                    errors.append(f"阶段4配置档不存在：{stage4_profile_path}")
+                else:
+                    stage4_profile = read_yaml(stage4_profile_path)
+                    for key in ("version", "id", "module", "mode_default", "repository", "review_checklist", "codeql", "outputs"):
+                        if key not in stage4_profile:
+                            errors.append(f"阶段4配置缺少字段 {key}：{stage4_profile_path}")
+                    if stage4_profile.get("module") != module.get("id"):
+                        errors.append("阶段4配置的module与模块配置不一致")
+                    codeql = stage4_profile.get("codeql", {}) or {}
+                    for key in ("enabled", "license_confirmed", "executable", "language", "source_root", "query_suite", "query_pack_version", "require_query_pack_version", "blocking_severities", "build"):
+                        if key not in codeql:
+                            errors.append(f"阶段4CodeQL配置缺少字段 {key}")
+                    if codeql.get("language") != "java":
+                        warnings.append("阶段4CodeQL当前只将Java后端作为必扫语言")
+
+            f4 = module.get("f4", {}) if isinstance(module, dict) else {}
+            f4_profile_ref = f4.get("profile") if isinstance(f4, dict) else None
+            f4_manifest_ref = f4.get("test_manifest") if isinstance(f4, dict) else None
+            if not f4_profile_ref:
+                errors.append("订单模块缺少 f4.profile")
+            if not f4_manifest_ref:
+                errors.append("订单模块缺少 f4.test_manifest")
+            if f4_profile_ref:
+                f4_profile_path = resolve_config_ref(module_config.parent, str(f4_profile_ref))
+                if not f4_profile_path.exists():
+                    errors.append(f"F4配置档不存在：{f4_profile_path}")
+                else:
+                    f4_profile = read_yaml(f4_profile_path)
+                    for key in ("version", "id", "module", "mode_default", "repository", "risk_layers", "source_checks", "environment", "accounts", "preflight", "oracle_policy", "defect_policy", "manual_acceptance", "outputs"):
+                        if key not in f4_profile:
+                            errors.append(f"F4配置缺少字段 {key}：{f4_profile_path}")
+                    if f4_profile.get("module") != module.get("id"):
+                        errors.append("F4配置的module与模块配置不一致")
+                    if set((f4_profile.get("risk_layers") or {})) != RISK_LEVELS:
+                        errors.append("F4配置必须覆盖P0-P3风险层级映射")
+                    source_checks = f4_profile.get("source_checks", {}) or {}
+                    expected_sources = {"VER-003", "VER-004", "VER-005", "VER-006", "VER-007", "VER-008"}
+                    if set(source_checks) != expected_sources:
+                        errors.append("F4配置source_checks必须覆盖VER-003至VER-008")
+                    required_oracles = [str(item) for item in (f4_profile.get("oracle_policy", {}) or {}).get("required_ids", [])]
+                    module_oracles = [str(item) for item in f4.get("required_oracle_ids", []) or []]
+                    if not required_oracles:
+                        errors.append("F4配置缺少必需Oracle")
+                    if module_oracles and set(required_oracles) != set(module_oracles):
+                        errors.append("F4配置与模块配置的required_oracle_ids不一致")
+                    oracle_ref = str((f4_profile.get("oracle_policy", {}) or {}).get("source") or "")
+                    oracle_path = resolve_config_ref(f4_profile_path.parent, oracle_ref) if oracle_ref else None
+                    if oracle_path is None or not oracle_path.exists():
+                        errors.append(f"F4 Oracle源不存在：{oracle_path}")
+                    else:
+                        oracle_doc = read_json(oracle_path)
+                        defined_ids = {str(item.get("id")) for item in oracle_doc.get("oracles", []) or []}
+                        missing_oracles = sorted(set(required_oracles) - defined_ids)
+                        if missing_oracles:
+                            errors.append(f"F4 Oracle源缺少必需定义：{', '.join(missing_oracles)}")
+                    baseline_ref = str(((f4_profile.get("preflight", {}) or {}).get("template_integrity", {}) or {}).get("baseline_file") or "")
+                    baseline_path = resolve_config_ref(f4_profile_path.parent, baseline_ref) if baseline_ref else None
+                    if baseline_path is None or not baseline_path.exists():
+                        errors.append(f"F4模板完整性基线不存在：{baseline_path}")
+                    else:
+                        baseline = read_json(baseline_path)
+                        if not isinstance(baseline.get("templates"), list) or not baseline.get("templates"):
+                            errors.append("F4模板完整性基线没有模板项")
+            if f4_manifest_ref:
+                f4_manifest_path = resolve_config_ref(module_config.parent, str(f4_manifest_ref))
+                if not f4_manifest_path.exists():
+                    errors.append(f"F4测试清单不存在：{f4_manifest_path}")
+                elif f4_profile_ref and f4_profile_path.exists():
+                    if str(ROOT) not in sys.path:
+                        sys.path.insert(0, str(ROOT))
+                    from adapters.f4_layered_verification.manifest_adapter import validate_test_manifest
+
+                    manifest_errors = validate_test_manifest(
+                        read_json(f4_manifest_path),
+                        module=str(module.get("id")),
+                        profile=f4_profile,
+                    )
+                    errors.extend(manifest_errors)
         except Exception as exc:
             errors.append(str(exc))
 
@@ -430,6 +564,41 @@ def init_run(args: argparse.Namespace) -> int:
             print(f"[错误] 阶段3配置档不存在：{stage3_profile_source}")
             return 1
         shutil.copy2(stage3_profile_source, snapshot_dir / "stage3-profile.yaml")
+    stage4_config = module_doc.get("stage4", {}) if isinstance(module_doc, dict) else {}
+    stage4_profile_ref = stage4_config.get("profile") if isinstance(stage4_config, dict) else None
+    if stage4_profile_ref:
+        stage4_profile_source = resolve_config_ref(module_path.parent, str(stage4_profile_ref))
+        if not stage4_profile_source.exists():
+            print(f"[错误] 阶段4配置档不存在：{stage4_profile_source}")
+            return 1
+        shutil.copy2(stage4_profile_source, snapshot_dir / "stage4-profile.yaml")
+
+    f4_config = module_doc.get("f4", {}) if isinstance(module_doc, dict) else {}
+    f4_profile_ref = f4_config.get("profile") if isinstance(f4_config, dict) else None
+    f4_manifest_ref = f4_config.get("test_manifest") if isinstance(f4_config, dict) else None
+    if f4_profile_ref:
+        f4_profile_source = resolve_config_ref(module_path.parent, str(f4_profile_ref))
+        if not f4_profile_source.exists():
+            print(f"[错误] F4配置档不存在：{f4_profile_source}")
+            return 1
+        shutil.copy2(f4_profile_source, snapshot_dir / "f4-profile.yaml")
+        f4_profile_doc = read_yaml(f4_profile_source)
+        baseline_ref = str(((f4_profile_doc.get("preflight", {}) or {}).get("template_integrity", {}) or {}).get("baseline_file") or "")
+        baseline_source = resolve_config_ref(f4_profile_source.parent, baseline_ref) if baseline_ref else None
+        if baseline_source and baseline_source.exists():
+            (snapshot_dir / "f4").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(baseline_source, snapshot_dir / "f4" / baseline_source.name)
+        oracle_ref = str((f4_profile_doc.get("oracle_policy", {}) or {}).get("source") or "")
+        oracle_source = resolve_config_ref(f4_profile_source.parent, oracle_ref) if oracle_ref else None
+        if oracle_source and oracle_source.exists():
+            (snapshot_dir / "f4").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(oracle_source, snapshot_dir / "f4" / oracle_source.name)
+    if f4_manifest_ref:
+        f4_manifest_source = resolve_config_ref(module_path.parent, str(f4_manifest_ref))
+        if not f4_manifest_source.exists():
+            print(f"[错误] F4测试清单不存在：{f4_manifest_source}")
+            return 1
+        shutil.copy2(f4_manifest_source, snapshot_dir / "f4-test-manifest.json")
 
     config_digest = snapshot_hash(snapshot_dir)
     working_tree = {
@@ -706,8 +875,23 @@ def validate_result_semantics(
         author = manifest.get("owners", {}).get("author")
         reviewer = manifest.get("owners", {}).get("reviewer")
         enforce_condition(author and reviewer and author != reviewer, f"{label} 评审人必须独立于实现作者", errors)
-    if stage["flow_id"] == "F4" and outcome == "pass":
-        enforce_condition(bool(decision.get("decided_by")), f"{label} G4 pass 必须有审批人", errors)
+    if stage["flow_id"] == "F4" and outcome in {"pass", "conditional_pass", "waive"}:
+        enforce_condition(bool(decision.get("decided_by")), f"{label} G4 {outcome} 必须有审批人", errors)
+        try:
+            from adapters.f4_layered_verification.result_writer import validate_f4_artifacts
+
+            stage_dir = (run_dir / str(stage.get("result_path", ""))).parent
+            required_oracle_ids = [str(item) for item in (gate.get("oracles", {}) or {}).get("required_ids", []) or []]
+            errors.extend(
+                validate_f4_artifacts(
+                    run_dir=run_dir,
+                    stage_dir=stage_dir,
+                    manifest=manifest,
+                    required_oracle_ids=required_oracle_ids,
+                )
+            )
+        except Exception as exc:
+            errors.append(f"{label} F4产物语义校验失败：{exc}")
 
     return errors, warnings
 
@@ -960,6 +1144,9 @@ def generate_indexes(root: Path) -> None:
             "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for item in items:
+            progress = item.get("latest_progress")
+            current_stage = (item.get("latest_stage") or "未开始") + (f" ({progress})" if progress else "")
+
             stage_map = {
                 stage["flow_id"]: (
                     f"{stage['outcome']} ({stage['progress']})"
@@ -982,6 +1169,9 @@ def generate_indexes(root: Path) -> None:
         write_text(change_dir / "index.md", "\n".join(change_lines) + "\n")
 
         for item in items:
+            progress = item.get("latest_progress")
+            current_stage = (item.get("latest_stage") or "未开始") + (f" ({progress})" if progress else "")
+
             run_dir = change_dir / item["run_id"]
             run_lines = [
                 f"# 运行索引：`{item['run_id']}`",
@@ -992,7 +1182,7 @@ def generate_indexes(root: Path) -> None:
                 f"> 环境指纹：`{item.get('environment_fingerprint')}`",
                 f"> 风险等级：`{item['risk_level']}`",
                 f"> 工作树：`{item.get('working_tree')}`",
-                f"> 当前阶段：`{(item.get('latest_stage') or '未开始') + (f' ({item.get("latest_progress")})' if item.get('latest_progress') else '')}`",
+                f"> 当前阶段：`{current_stage}`",
                 f"> 当前结论：`{item['gate_status']}`",
                 "",
                 "| 流程 | 门禁 | 结论 | 检查进度 | 机器结果 |",
@@ -1046,6 +1236,32 @@ def run_stage3_command(args: argparse.Namespace) -> int:
     generate_indexes(ROOT)
     return code
 
+
+def run_stage4_command(args: argparse.Namespace) -> int:
+    """调用阶段4运行器并在结束后刷新索引。"""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from adapters.f3_independent_review.runner import run_stage4
+    except Exception as exc:
+        print(f"[错误] 无法加载阶段4运行器：{exc}", file=sys.stderr)
+        return 2
+    code = int(run_stage4(args))
+    generate_indexes(ROOT)
+    return code
+
+
+def run_f4_command(args: argparse.Namespace) -> int:
+    """调用F4分层验证运行器并在结束后刷新索引。"""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from adapters.f4_layered_verification.runner import run_f4
+    except Exception as exc:
+        print(f"[错误] 无法加载F4运行器：{exc}", file=sys.stderr)
+        return 2
+    code = int(run_f4(args))
+    generate_indexes(ROOT)
+    return code
+
 def build_parser() -> argparse.ArgumentParser:
     """构建命令行参数。"""
     parser = argparse.ArgumentParser(description="qualityflow 前五流程工具")
@@ -1087,11 +1303,39 @@ def build_parser() -> argparse.ArgumentParser:
     stage3_parser.add_argument("--profile")
     stage3_parser.add_argument("--pr-url")
     stage3_parser.add_argument("--pr-metadata-file")
-    stage3_parser.add_argument("--copilot-review-file")
+    stage3_parser.add_argument("--external-review-file")
+    stage3_parser.add_argument("--external-review-provider", choices=["coderabbit", "cnb-codebuddy"])
     stage3_parser.add_argument("--self-review-file")
     stage3_parser.add_argument("--scan-full-semgrep", action="store_true")
     stage3_parser.add_argument("--validate-only", action="store_true")
     stage3_parser.set_defaults(func=run_stage3_command)
+
+    stage4_parser = subparsers.add_parser("run-stage4", help="执行阶段4独立评审与本地CodeQL")
+    stage4_parser.add_argument("--run-dir", required=True)
+    stage4_parser.add_argument("--profile")
+    stage4_parser.add_argument("--repo-root")
+    stage4_parser.add_argument("--reviewer")
+    stage4_parser.add_argument("--review-checklist-file")
+    stage4_parser.add_argument("--review-decision-file")
+    stage4_parser.add_argument("--codeql-preview", action="store_true")
+    stage4_parser.add_argument("--validate-only", action="store_true")
+    stage4_parser.set_defaults(func=run_stage4_command)
+
+    f4_parser = subparsers.add_parser("run-f4", help="执行F4分层验证、Oracle和G4准出")
+    f4_parser.add_argument("--run-dir", required=True)
+    f4_parser.add_argument("--profile")
+    f4_parser.add_argument("--test-manifest")
+    f4_parser.add_argument("--oracle-source")
+    f4_parser.add_argument("--repo-root")
+    f4_parser.add_argument("--environment-file")
+    f4_parser.add_argument("--account-matrix-file")
+    f4_parser.add_argument("--layers-file")
+    f4_parser.add_argument("--oracle-results-file")
+    f4_parser.add_argument("--defects-file")
+    f4_parser.add_argument("--manual-acceptance-file")
+    f4_parser.add_argument("--preview", action="store_true")
+    f4_parser.add_argument("--validate-only", action="store_true")
+    f4_parser.set_defaults(func=run_f4_command)
 
     index_parser = subparsers.add_parser("index", help="重新生成运行索引")
     index_parser.set_defaults(func=index_command)
