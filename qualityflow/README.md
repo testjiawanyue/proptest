@@ -19,12 +19,12 @@ F4 分层验证 -> G4 系统准出
 
 - `F0～F4` 是当前实施的五个流程。
 - `F5 发布与灰度`、`F6 线上反馈与闭环` 保留为后续范围。
-- `G0～G5`、`L0～L6` 继续沿用 `systemquality` 原编号，避免历史证据失去对应关系。
-- `systemquality` 作为历史治理材料、环境指纹、业务 Oracle、G2 工具和历史证据来源。
-- `qualityflow` 作为后续当前配置、模板、运行结果和统一查询入口。
+- `G0～G5`、`L0～L6` 编号保持不变，避免历史证据失去对应关系。
+- 业务 Oracle、环境指纹、质量基线、责任人台账和 G2 历史证据已于 2026-12-03 全部并入 `qualityflow`，构成单一事实源。
+- `_归档/systemquality` 只作留档查阅，不再被任何配置或代码引用。
 - 历史结果不自动成为当前提交证据。
 
-详细合并规则见 `06-统一体系合并基线.md`。
+详细合并规则见 `06-统一体系合并基线.md`；并入与归档记录见 `20-治理资产并入与归档说明.md`。
 
 ## 二、当前已完成
 
@@ -41,6 +41,9 @@ F4 分层验证 -> G4 系统准出
 | `12-CodeQL本地安装与可用性验证记录.md` | CodeQL CLI、Java查询包、建库、SARIF、已知问题检出和许可核查证据 |
 | `13-Semgrep本地安装与可用性验证记录.md` | Semgrep CLI、规则包、JSON/SARIF和阶段3适配器端到端验证证据 |
 | `14-F4分层验证实施说明.md` | F4 分层覆盖、Oracle、证据契约、失败关闭、运行入口和当前阻塞 |
+| `15-F4账号数据库与数据隔离补充说明.md` | 两类测试账号、只读数据库授权、种子隔离与清理、延期验证项 |
+| `16-前五流程贯通实施方案.md` | 条件通过不可传递、REV-009 切 Semgrep、模块化改造与最小贯通路径 |
+| `22-自动化流程实施方案.md` | 执行器泛化、通用组装、F0-F3 自动登记、`run-all` 一键编排与实测结果 |
 
 ### 2.2 机读配置
 
@@ -51,14 +54,20 @@ F4 分层验证 -> G4 系统准出
 | `config/gates/f1-plan-contract.yaml` | G1 检查项 |
 | `config/gates/f2-implementation-pr-selfcheck.yaml` | G2 v2 阶段3 PR自审检查项 |
 | `config/gates/f3-independent-review.yaml` | G3 v2 的11项独立评审检查，包括本地CodeQL、检查单和裁定 |
-| `config/gates/f4-layered-verification.yaml` | G4 分层验证、业务 Oracle 和人工准出 |
+| `config/gates/f4-layered-verification.yaml` | G4 分层验证、业务 Oracle 和测试证据判定 |
 | `config/modules/order-management.yaml` | 订单Feature、路径、风险、Oracle、账号、证据以及阶段3/阶段4配置入口 |
 | `config/profiles/order-stage3-pr-review.yaml` | 订单阶段3路径、Maven/npm、Semgrep、Secret、CodeRabbit/CNB CodeBuddy和自审清单 |
 | `config/profiles/order-stage4-independent-review.yaml` | 订单阶段4评审人、检查单、本地Windows CodeQL、JDK17/Maven构建和裁定配置 |
-| `config/profiles/order-f4-layered-verification.yaml` | 订单F4环境、账号、证据源、Oracle、缺陷和人工准出配置 |
+| `config/profiles/order-f4-layered-verification.yaml` | 订单F4环境、账号、证据源、Oracle、缺陷和验证范围登记配置 |
 | `config/f4/order-test-manifest.json` | 订单L0-L5、L0-lite/L4-lite测试目录和外部执行命令清单 |
 | `config/f4/template-baseline.json` | 面单和返送面单模板摘要基线；未审批前不得作为文件通过证据 |
 | `config/profiles/shadow-first.yaml` | 首轮影子模式、人工控制和失败关闭规则 |
+| `config/oracles/registry.yaml` | 业务 Oracle 注册表：模块、规格来源、断言数、责任方与已知缺口；未登记即校验失败 |
+| `config/oracles/*.json` | 产品列表、订单寄送、返送納品書三套业务 Oracle 断言定义 |
+| `config/ownership.yaml` | 角色—人员映射、G0～G5 责任覆盖和兼岗硬约束（结构化台账） |
+| `config/environments/2026-11-23-environment-fingerprint.json` | 环境指纹，供 F4 前置校验引用 |
+| `config/baselines/` | 质量基线与度量基线快照 |
+| `config/legacy/` | 历史机读门禁、责任人台账原文、G2 影子运行报告，只作对照 |
 
 订单专用知识全部在模块配置和 Oracle 中，引擎配置中没有订单业务分支。
 
@@ -199,9 +208,37 @@ python E:\proptest\qualityflow\tools\qualityflow.py run-f4 `
 
 # 重新生成全局、变更级和运行级索引
 python E:\proptest\qualityflow\tools\qualityflow.py index
+
+# --- 自动化链路（2026-12-04 新增）---
+
+# 按层级执行 F4 测试清单用例（L0-L5 通用，manual 拒跑）
+python E:\proptest\qualityflow\tools\qualityflow.py run-layers `
+  --run-dir E:\proptest\qualityflow\runs\<change-id>\<run-id> `
+  --layer all
+
+# 通用组装 F4 输入六件套（模块无关，缺证据降级为 not_run）
+python E:\proptest\qualityflow\tools\qualityflow.py compose-f4 `
+  --run-dir E:\proptest\qualityflow\runs\<change-id>\<run-id> `
+  --module <module-id> `
+  --env-file E:\proptest\auto-explore\.env
+
+# 自动登记 F0/F1 结果，或生成 F2/F3 评审输入
+python E:\proptest\qualityflow\tools\qualityflow.py autogen `
+  --run-dir E:\proptest\qualityflow\runs\<change-id>\<run-id> `
+  --flow F0
+
+# 一键编排 F0-F4（支持 --dry-run / --resume-from / --auto-manual）
+python E:\proptest\qualityflow\tools\qualityflow.py run-all `
+  --change-id <change-id> --module <module-id> --risk-level P1 `
+  --base-commit <base-sha> --layers all `
+  --env-file E:\proptest\auto-explore\.env
+
+
+# 机制回归（含 F0→F4 贯通、红线、过期例外、scope 越界用例）
+python -m pytest E:\proptest\qualityflow\tests -q
 ```
 
-F4 的 `run-f4` 是证据编排器：它消费 Maven/JUnit、Node test、WebAuto、auto-explore、API/DB 探针或人工验收产出的标准 JSON，统一判定 Oracle、证据、缺陷和人工准出，不会自己伪造订单测试结果。工具只写入 `qualityflow`，不导入业务类，不连接业务数据库，不修改 `prop_new`。
+F4 的 `run-f4` 是证据编排器：它消费 Maven/JUnit、Node test、WebAuto、auto-explore、API/DB 探针等测试执行器产出的标准 JSON，统一判定 Oracle、证据、缺陷和验证范围登记，不会自己伪造订单测试结果。工具只写入 `qualityflow`，不导入业务类，不连接业务数据库，不修改 `prop_new`。
 
 ## 三、目录结构
 
@@ -223,14 +260,29 @@ qualityflow/
 ├─ 12-CodeQL本地安装与可用性验证记录.md
 ├─ 13-Semgrep本地安装与可用性验证记录.md
 ├─ 14-F4分层验证实施说明.md
+├─ 15-F4账号数据库与数据隔离补充说明.md
+├─ 16-前五流程贯通实施方案.md
+├─ 17-产品列表五流程运行记录.md
+├─ 18-门禁级联解耦与问题台账调整方案.md
+├─ 19-产品列表五流程最终结果-20261203.md
+├─ 20-治理资产并入与归档说明.md
 ├─ config/
+│  ├─ oracles/                 # 业务 Oracle 单一事实源 + registry.yaml 注册表
+│  ├─ environments/            # 环境指纹（原 systemquality/environments）
+│  ├─ baselines/               # 质量与度量基线（原 systemquality/baselines）
+│  ├─ ownership.yaml           # 角色—人员映射与门禁责任（结构化）
+│  ├─ legacy/                  # 历史机读门禁、责任人台账原文、G2 影子运行报告
 │  ├─ f4/
 │  ├─ profiles/
 │  └─ gates/
+├─ assets/
+│  └─ legacy-g2/               # 历史 G2 影子运行证据（原 systemquality/gates）
 ├─ schemas/
 ├─ templates/
 ├─ adapters/
 ├─ tools/
+│  └─ legacy/                  # G2 影子编排与失败分类（原 systemquality/tools）
+├─ tests/
 └─ runs/
    ├─ index.json
    ├─ index.md
@@ -242,9 +294,9 @@ qualityflow/
 
 ## 四、人工与自动边界
 
-- 自动：配置校验、阶段3构建和静态检查、Secret、Semgrep、外部AI评审导入、阶段4本地CodeQL、F4输入契约校验、当前证据绑定、Oracle断言覆盖、缺陷分级和人工签字完整性检查。
+- 自动：配置校验、阶段3构建和静态检查、Secret、Semgrep、外部AI评审导入、阶段4静态安全扫描（默认 Semgrep，CodeQL 为增强项）、F4输入契约校验、当前证据绑定、Oracle断言覆盖、缺陷分级和验证范围登记校验。
 - F4执行边界：Maven/JUnit、Node test、WebAuto、auto-explore、API/DB探针和文件检查由对应专业执行器运行；F4读取其当前运行产物，不把历史运行的V5报告当作当前证据。
-- 人工：需求口径、方案和权限批准、独立评审、真实缺陷裁定、G4 系统准出。
+- 人工：需求口径、方案和权限批准、独立评审、真实缺陷裁定、G4 结论复核（签字环节已移除）。
 - AI：CodeRabbit和CNB CodeBuddy可生成候选风险、影响分析、评审疑点和摘要；发现必须分级处置，不能单独批准或否决发布。
 - 自动探索：只能产生 `unconfirmed` 或候选发现，必须复现或人工裁定后才能进入确定性结果。
 - 工具故障、权限不足、环境不可用和证据缺失必须记录为 `error`、`not_run` 或 `pending`，不得写成通过。
@@ -294,7 +346,7 @@ qualityflow/
 
 ## 八、文档状态说明
 
-- `06～14`、`config/`、`schemas/`、`templates/`、`adapters/`、`tools/` 是当前有效基线。
+- `06～16`、`config/`、`schemas/`、`templates/`、`adapters/`、`tools/` 是当前有效基线。
 - `00～05` 保留为需求来源、项目现状、方案推导和历史路线，不作为当前机读配置。
 - `systemquality` 保留为历史治理和执行资产，新增运行不再直接写入其 `gates/` 和 `evidence/`。
 - 任何与本 README 冲突的旧编号或流程，以 `06-统一体系合并基线.md` 为准。

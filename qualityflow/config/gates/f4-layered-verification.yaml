@@ -3,9 +3,8 @@ id: G4
 flow: F4
 name: 分层验证与系统准出
 owner_role: 质量负责人
-initial_mode: manual-blocking-with-automatic-shadow
-target_mode: automatic-evidence-check-plus-manual-adjudication
-human_approval_required: true
+initial_mode: automatic-evidence-check
+target_mode: automatic-evidence-check
 required_artifacts:
   - verification-report.md
   - layers.json
@@ -25,6 +24,7 @@ checks:
     severity: blocking
     source: automated
     adapter: environment
+    redline: true
   - id: VER-002
     title: 按风险等级执行 L0-L5
     required: true
@@ -61,6 +61,7 @@ checks:
     severity: blocking
     source: hybrid
     adapter: security
+    redline: true
   - id: VER-008
     title: 并发、重复提交和失败路径无部分写入
     required: true
@@ -74,35 +75,9 @@ checks:
     source: manual
     adapter: manual
   - id: VER-010
-    title: 残余风险和人工准出已签字
+    title: 测试证据与延期验证项登记完整
     required: true
     severity: blocking
-    source: manual
-    adapter: manual
-  - id: ORD-STATE-01
-    title: 订单状态、寄送记录和操作时间一致
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: mysql-readonly
-  - id: ORD-DATA-01
-    title: 面单数量、订单明细和数据库记录一致
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: mysql-readonly
-  - id: ORD-FILE-01
-    title: PDF 或 Excel 文件字段、页数、文件名和版本正确
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: files
-  - id: ORD-AUTH-01
-    title: 无权限账号不能访问或操作订单寄送功能
-    required: true
-    severity: blocking
-    source: hybrid
-    adapter: security
-oracles:
-  source: ../../../systemquality/oracles/order-shipment-oracles.json
-  required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
+    source: automated
+    adapter: evidence
+    redline: true

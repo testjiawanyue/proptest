@@ -32,7 +32,7 @@ async function main(): Promise<void> {
     await seedProduct("AUTO-S002", "2026-10-23 02:00:00");
     const freePart = await db.snapshot("chk", "SELECT part_id FROM prop_part_item WHERE active_part_no=\x27AUTO-FREE01\x27");
     if (!freePart.rows.length) {
-      await db.snapshot("seed", "INSERT INTO prop_part_item (part_no, active_part_no, part_type, source_type, current_profile_id, current_profile_version_id, create_by, create_time) VALUES (\x27AUTO-FREE01\x27,\x27AUTO-FREE01\x27,\x27airbag\x27,\x27assembly\x27,2,4,\x27admin\x27,NOW())");
+      await db.snapshot("seed", "INSERT INTO prop_part_item (part_no, active_part_no, part_type, source_type, number_scope, current_profile_id, current_profile_version_id, create_by, create_time) VALUES (\x27AUTO-FREE01\x27,\x27AUTO-FREE01\x27,\x27airbag\x27,\x27assembly\x27,\x27airbag\x27,2,4,\x27admin\x27,NOW())");
       console.log("[seed] part AUTO-FREE01 (airbag, unbound) created");
     }
 

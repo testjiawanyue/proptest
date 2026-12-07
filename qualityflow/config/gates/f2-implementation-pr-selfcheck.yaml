@@ -62,12 +62,14 @@ checks:
     severity: blocking
     source: automated
     adapter: git-fingerprint
+    redline: true
   - id: SEC-001
     title: 无新增Secret、Token或生产凭据
     required: true
     severity: blocking
     source: automated
     adapter: secret
+    redline: true
   - id: SEC-002
     title: Semgrep静态代码扫描完成
     required: true

@@ -11,7 +11,8 @@ from typing import Any
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from adapters.f2_pr_selfcheck.common import command_env, now_iso, read_json, read_yaml
-    from adapters.f3_independent_review.codeql_adapter import run_codeql_check
+    from adapters.gate_exceptions import load_stage_gate, upstream_gate_state
+    from adapters.f3_independent_review.static_security_adapter import run_static_security_check
     from adapters.f3_independent_review.review_writer import (
         make_review_check,
         validate_prior_evidence,
@@ -21,7 +22,8 @@ if __package__ in {None, ""}:
     )
 else:
     from adapters.f2_pr_selfcheck.common import command_env, now_iso, read_json, read_yaml
-    from .codeql_adapter import run_codeql_check
+    from adapters.gate_exceptions import load_stage_gate, upstream_gate_state
+    from .static_security_adapter import run_static_security_check
     from .review_writer import (
         make_review_check,
         validate_prior_evidence,
@@ -58,7 +60,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[Path, dict[str, Any], Path, 
 
 
 def _check_upstream(run_dir: Path, manifest: dict[str, Any]) -> tuple[bool, str]:
-    """检查G2是否已通过。"""
+    """检查G2是否已放行：pass 或未过期的 conditional_pass 均可继续。"""
     stage = next((item for item in manifest.get("stages", []) if item.get("flow_id") == "F2"), None)
     if not stage:
         return False, "运行清单缺少F2"
@@ -66,9 +68,12 @@ def _check_upstream(run_dir: Path, manifest: dict[str, Any]) -> tuple[bool, str]
     if not path.exists():
         return False, "F2结果不存在"
     result = read_json(path)
-    if result.get("outcome") != "pass":
-        return False, f"F2当前结论为 {result.get('outcome')}，阶段4不得越过G2"
-    return True, "G2已通过"
+    state = upstream_gate_state(
+        result,
+        gate=load_stage_gate(run_dir, stage),
+        label="G2",
+    )
+    return state["ok"], state["message"]
 
 
 def _manual_check(
@@ -148,7 +153,7 @@ def run_stage4(args: argparse.Namespace) -> int:
         run_dir=run_dir,
     )
     prior = validate_prior_evidence(run_dir=run_dir, manifest=manifest)
-    codeql = run_codeql_check(
+    codeql = run_static_security_check(
         profile=profile,
         manifest=manifest,
         repo_root=repo_root,
@@ -172,12 +177,12 @@ def run_stage4(args: argparse.Namespace) -> int:
             checklist.get("evidence", []),
             source="manual",
         ),
-        make_review_check("REV-002", str(prior["status"]), str(prior["message"]), [], source="hybrid"),
+        make_review_check("REV-002", str(prior["status"]), str(prior["message"]), prior.get("evidence", []), source="hybrid"),
         _manual_check("REV-003", checklist, fallback_message="缺少方案、契约和架构边界评审"),
         _manual_check("REV-004", checklist, fallback_message="缺少权限、安全、Secret和数据保护评审"),
         _manual_check("REV-005", checklist, fallback_message="缺少测试有效性评审"),
         _manual_check("REV-006", checklist, fallback_message="缺少AI和自动探索疑点复核"),
-        make_review_check("REV-007", str(prior["status"]), str(prior["message"]), [], source="automated"),
+        make_review_check("REV-007", str(prior["status"]), str(prior["message"]), prior.get("evidence", []), source="automated"),
         _manual_check("REV-008", checklist, fallback_message="缺少未关闭发现管理评审"),
         make_review_check("REV-009", str(codeql["status"]), str(codeql["message"]), codeql.get("evidence", []), source="automated"),
         make_review_check("REV-010", str(checklist["status"]), str(checklist["message"]), checklist.get("evidence", []), source="hybrid"),
@@ -196,6 +201,8 @@ def run_stage4(args: argparse.Namespace) -> int:
         "gatePath": str(gate_path),
         "codeqlPreview": bool(args.codeql_preview),
         "requirementIds": prior.get("requirement_ids", []),
+        "upstreamOutcomes": prior.get("upstream_outcomes", {}),
+        "inheritedBlockers": prior.get("blockers", []),
     }
     try:
         result = write_stage4_result(
@@ -209,6 +216,7 @@ def run_stage4(args: argparse.Namespace) -> int:
             checklist=checklist,
             decision=decision,
             notes=notes,
+            inherited_blockers=prior.get("blockers", []),
         )
     except Exception as exc:
         print(f"[错误] 阶段4结果写入失败：{exc}", file=sys.stderr)

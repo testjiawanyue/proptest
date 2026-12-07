@@ -24,56 +24,159 @@
     "decision"
   ],
   "properties": {
-    "schema_version": {"type": "string", "const": "1.0"},
-    "run_id": {"type": "string", "minLength": 1},
-    "change_id": {"type": "string", "minLength": 1},
-    "flow_id": {"type": "string", "enum": ["F0", "F1", "F2", "F3", "F4"]},
-    "gate_id": {"type": "string", "enum": ["G0", "G1", "G2", "G3", "G4"]},
-    "module": {"type": "string", "minLength": 1},
-    "commit": {"type": "string", "minLength": 7},
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "change_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "flow_id": {
+      "type": "string",
+      "enum": [
+        "F0",
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ]
+    },
+    "gate_id": {
+      "type": "string",
+      "enum": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ]
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 7
+    },
     "working_tree": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "diff_hash"],
+      "required": [
+        "status",
+        "diff_hash"
+      ],
       "properties": {
-        "status": {"type": "string", "enum": ["clean", "dirty", "unknown"]},
-        "diff_hash": {"type": ["string", "null"]}
+        "status": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "dirty",
+            "unknown"
+          ]
+        },
+        "diff_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "environment_fingerprint": {"type": "string", "minLength": 1},
-    "started_at": {"type": "string", "format": "date-time"},
-    "finished_at": {"type": "string", "format": "date-time"},
+    "environment_fingerprint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "outcome": {
       "type": "string",
-      "enum": ["pass", "conditional_pass", "block", "waive", "pending", "not_run", "error"]
+      "enum": [
+        "pass",
+        "conditional_pass",
+        "block",
+        "waive",
+        "pending",
+        "not_run",
+        "error"
+      ]
     },
     "checks": {
       "type": "array",
       "minItems": 1,
-      "items": {"$ref": "#/$defs/check"}
+      "items": {
+        "$ref": "#/$defs/check"
+      }
     },
     "evidence": {
       "type": "array",
-      "items": {"$ref": "#/$defs/evidence"}
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
     },
     "summary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["total", "passed", "failed", "error", "unconfirmed", "not_run", "skipped"],
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "error",
+        "unconfirmed",
+        "not_run",
+        "skipped"
+      ],
       "properties": {
-        "total": {"type": "integer", "minimum": 0},
-        "passed": {"type": "integer", "minimum": 0},
-        "failed": {"type": "integer", "minimum": 0},
-        "error": {"type": "integer", "minimum": 0},
-        "unconfirmed": {"type": "integer", "minimum": 0},
-        "not_run": {"type": "integer", "minimum": 0},
-        "skipped": {"type": "integer", "minimum": 0}
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconfirmed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_run": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "decision": {"$ref": "#/$defs/decision"},
+    "decision": {
+      "$ref": "#/$defs/decision"
+    },
     "source_refs": {
       "type": "array",
-      "items": {"type": "object", "additionalProperties": true}
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
     }
   },
   "$defs": {
@@ -92,28 +195,140 @@
         "evidence"
       ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9-]*$"},
-        "title": {"type": "string", "minLength": 1},
-        "status": {"type": "string", "enum": ["passed", "failed", "error", "unconfirmed", "not_run", "skipped"]},
-        "severity": {"type": "string", "enum": ["blocking", "advisory", "info"]},
-        "required": {"type": "boolean"},
-        "source": {"type": "string", "enum": ["automated", "manual", "ai", "hybrid"]},
-        "executed_at": {"type": "string", "format": "date-time"},
-        "message": {"type": "string", "minLength": 1},
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "unconfirmed",
+            "not_run",
+            "skipped"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "advisory",
+            "info"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "automated",
+            "manual",
+            "ai",
+            "hybrid"
+          ]
+        },
+        "executed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
         "evidence": {
           "type": "array",
-          "items": {"$ref": "#/$defs/evidence"}
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
         },
-        "selected_attempt": {"type": ["string", "null"]}
+  "selected_attempt": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "execution": {
+   "type": "object",
+   "description": "执行轴：该检查负责的范围跑了没有、证据齐不齐；与 status 的业务结论分开记录",
+   "additionalProperties": false,
+   "required": [
+    "status"
+   ],
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "executed",
+      "partial",
+      "missing"
+     ]
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "missing_layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "cases": {
+     "type": [
+      "array",
+      "integer"
+     ],
+     "items": {
+      "type": "string"
+     }
+    },
+    "missing_cases": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
       },
       "allOf": [
         {
           "if": {
-            "properties": {"status": {"enum": ["passed", "failed", "unconfirmed"]}},
-            "required": ["status"]
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "unconfirmed"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
           },
           "then": {
-            "properties": {"evidence": {"type": "array", "minItems": 1}}
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
           }
         }
       ]
@@ -121,26 +336,107 @@
     "evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "path"],
+      "required": [
+        "type",
+        "path"
+      ],
       "properties": {
-        "type": {"type": "string", "minLength": 1},
-        "path": {"type": "string", "minLength": 1},
-        "sha256": {"type": ["string", "null"]},
-        "redacted": {"type": "boolean"},
-        "description": {"type": ["string", "null"]}
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redacted": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "decision": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["outcome", "reason", "decided_by", "decided_at", "expires_at", "exception_id"],
+      "required": [
+        "outcome",
+        "reason",
+        "decided_by",
+        "decided_at",
+        "expires_at",
+        "exception_id"
+      ],
       "properties": {
-        "outcome": {"type": "string", "enum": ["pass", "conditional_pass", "block", "waive", "pending", "not_run", "error"]},
-        "reason": {"type": "string", "minLength": 1},
-        "decided_by": {"type": "string", "minLength": 1},
-        "decided_at": {"type": "string", "format": "date-time"},
-        "expires_at": {"type": ["string", "null"], "format": "date-time"},
-        "exception_id": {"type": ["string", "null"]}
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "conditional_pass",
+            "block",
+            "waive",
+            "pending",
+            "not_run",
+            "error"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decided_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "exception_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exception_scope": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]*$"
+          }
+        },
+  "exception_reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "inherited_blockers": {
+   "type": "array",
+   "description": "上游未放行带来的阻断：只封顶结论，不改写本阶段检查项状态",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
       }
     }
   }

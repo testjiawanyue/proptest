@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prop.local/qualityflow/schemas/exception.schema.json",
+  "title": "门禁例外登记",
+  "description": "conditional_pass 与 waive 的唯一登记来源；逐项列出被豁免的检查，红线不可登记。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exception_id",
+    "gate_id",
+    "change_id",
+    "scope",
+    "reason",
+    "approved_by",
+    "created_at",
+    "expires_at"
+  ],
+  "properties": {
+    "exception_id": {
+      "type": "string",
+      "pattern": "^EXC-[A-Za-z0-9-]+$"
+    },
+    "gate_id": {
+      "type": "string",
+      "enum": ["G1", "G2", "G3", "G4"]
+    },
+    "change_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": ["string", "null"]
+    },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "逐项列出的检查 ID，必须与 result.json 中未通过的必需检查一一对应。",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]*$"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compensating_control": {
+      "type": "string",
+      "minLength": 1
+    },
+    "residual_risk": {
+      "type": "string"
+    },
+    "approved_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approved_role": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

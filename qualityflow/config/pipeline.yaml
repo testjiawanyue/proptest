@@ -13,9 +13,9 @@ sources:
   flow_architecture: ../07-前五流程架构.md
   result_specification: ../08-验证结果落地规范.md
   pilot_checklist: ../09-订单试点前五流程实施清单.md
-  legacy_gate_config: ../../systemquality/quality-gates.json
-  legacy_evidence_root: ../../systemquality
-  responsibility_source: ../../systemquality/00-责任人与审批台账.md
+  legacy_gate_config: legacy/quality-gates.json
+  legacy_evidence_root: ../assets/legacy-g2
+  responsibility_source: ownership.yaml
 
 flows:
   - id: F0
@@ -52,7 +52,7 @@ flows:
     config: gates/f4-layered-verification.yaml
     result_dir: f4-layered-verification
     entry: G3 允许进入候选验证
-    exit: 分层验证和业务 Oracle 完成并有人工准出
+    exit: 分层验证和业务 Oracle 完成且全部测试证据齐备
 
 status_model:
   check_statuses: [passed, failed, error, unconfirmed, not_run, skipped]

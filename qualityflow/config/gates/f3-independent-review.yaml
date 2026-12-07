@@ -10,6 +10,7 @@ required_artifacts:
 - review-report.md
 - findings.json
 - codeql-findings.json
+- static-findings.json
 - review-decision.md
 - raw
 - result.json
@@ -21,6 +22,7 @@ checks:
   severity: blocking
   source: manual
   adapter: manual
+  redline: true
 - id: REV-002
   title: 代码变更可追溯到需求编号
   required: true
@@ -39,6 +41,7 @@ checks:
   severity: blocking
   source: hybrid
   adapter: manual
+  redline: true
 - id: REV-005
   title: 测试有效覆盖关键分支、异常和业务 Oracle
   required: true
@@ -57,6 +60,7 @@ checks:
   severity: blocking
   source: automated
   adapter: evidence
+  redline: true
 - id: REV-008
   title: 未关闭发现均有严重级别、责任人和期限
   required: true
@@ -64,11 +68,12 @@ checks:
   source: hybrid
   adapter: manual
 - id: REV-009
-  title: 当前提交CodeQL扫描和SARIF证据完整
+  title: 当前提交静态安全扫描和SARIF证据完整
   required: true
   severity: blocking
   source: automated
-  adapter: codeql
+  adapter: static-security
+  redline: true
 - id: REV-010
   title: 独立评审检查单完整
   required: true

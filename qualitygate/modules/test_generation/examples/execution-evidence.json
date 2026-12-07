@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "environment": "local-test",
+  "executed_at": "2026-11-30T10:00:00+08:00",
+  "results": [
+    {
+      "layer": "unit",
+      "case_id": "UT-TP-EXAMPLE-001",
+      "test_point_ids": ["TP-EXAMPLE-001"],
+      "assertion_ids": ["OR-EXAMPLE-001"],
+      "status": "passed",
+      "duration_ms": 12,
+      "evidence": [
+        {
+          "kind": "test-log",
+          "path": "runs/example/unit-result.log",
+          "description": "Node test 执行日志"
+        }
+      ]
+    }
+  ]
+}

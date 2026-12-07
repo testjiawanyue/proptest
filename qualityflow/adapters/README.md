@@ -106,7 +106,7 @@
 | `layer_evaluator.py` | L0-L5、案例、UI/API/DB/文件/权限/并发证据源判定 | `layers.json` |
 | `oracle_evaluator.py` | Oracle必需断言、当前证据和证据源覆盖判定 | `oracle-results.json` |
 | `defect_classifier.py` | 失败分类、P0/P1关闭和受控风险校验 | `defects.json` |
-| `manual_acceptance.py` | 业务/质量签字、实体打印和条件通过校验 | `manual-acceptance.json` |
+| `manual_acceptance.py` | 验证范围与延期项登记校验（不含人工签字） | `manual-acceptance.json` |
 | `result_writer.py` | 14项G4检查、报告和机器结果写入 | `result.json`、`result.md`、`verification-report.md` |
 | `adapters/junit_adapter.py` | JUnit XML归一化 | F4案例结果 |
 | `adapters/node_test_adapter.py` | Node TAP归一化 | F4案例结果 |
@@ -118,7 +118,7 @@ F4输入必须绑定当前`run_id`、`change_id`、`commit`和`environment_finge
 | 目录或适配器 | 流程 | 输入 | 输出 |
 |---|---|---|---|
 | `spec` | F0/F1 | Spec路径、需求编号 | 需求版本、追溯和缺口 |
-| `manual` | G0～G4 | 审查表、签字、证据 | 人工结论和审批记录 |
+| `manual` | G0～G4 | 审查表、证据 | 人工结论和评审记录 |
 
 ## 9. 测试
 

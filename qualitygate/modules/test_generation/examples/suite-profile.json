@@ -1,0 +1,53 @@
+{
+  "project": {"id": "replace-with-project"},
+  "layers": {
+    "unit": {
+      "test_depth": "unit-isolated",
+      "profile": {
+        "framework": "node-test",
+        "target_module": "../../src/target.mjs",
+        "output_file": "tests/generated/unit.generated.test.mjs",
+        "description": "生成的需求测试点单元测试"
+      }
+    },
+    "contract": {
+      "test_depth": "http-contract",
+      "profile": {
+        "framework": "node-test-fetch",
+        "output_file": "tests/generated/contract.generated.test.mjs",
+        "base_url": "http://127.0.0.1:8080/"
+      }
+    },
+    "integration": {
+      "test_depth": "controller-mock-service",
+      "profile": {
+        "framework": "java-spring-junit5",
+        "spring_boot_test": false,
+        "output_file": "src/test/java/generated/GeneratedIntegrationTest.java",
+        "package": "generated",
+        "test_class": "GeneratedIntegrationTest"
+      }
+    },
+    "e2e": {
+      "test_depth": "full-system-e2e",
+      "profile": {
+        "framework": "playwright-test",
+        "output_file": "tests/e2e/generated/generated.spec.ts",
+        "base_url": "http://127.0.0.1:3000"
+      }
+    },
+    "resilience": {
+      "test_depth": "api-idempotency-retry",
+      "profile": {
+        "framework": "node-test",
+        "output_file": "tests/generated/resilience.generated.test.mjs",
+        "safety": {
+          "environment": "local-test-only",
+          "production": false,
+          "data_isolated": true,
+          "cleanup": ["// TODO: 替换为项目认可的测试数据清理代码"]
+        }
+      }
+    }
+  }
+}

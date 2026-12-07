@@ -56,7 +56,16 @@ def digest(path: Path) -> str:
 
 
 def git(repo: Path, *args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # Windows/Git 默认会把非 ASCII 路径输出成带双引号的八进制转义，后续 fnmatch
+    # 会因此把真实位于允许范围内的中文/日文路径误判为越权。统一关闭 quotePath。
+    proc = subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     if proc.returncode:
         raise RuntimeError(f"Git 命令失败（{' '.join(args)}）：{proc.stderr.strip()}")
     return proc.stdout.strip()
@@ -86,6 +95,48 @@ def list_changed_files(repo: Path, base_ref: str, head_ref: str | None, mode: st
 
 def match(path: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatchcase(path, pattern.replace("\\", "/")) for pattern in patterns)
+
+
+def normalize_sarif_path(path: Any) -> str:
+    normalized = str(path or "").replace("\\", "/").strip()
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
+
+
+def sarif_location_path(location: Any) -> str:
+    if not isinstance(location, dict):
+        return ""
+    physical = location.get("physicalLocation", {})
+    if not isinstance(physical, dict):
+        return ""
+    artifact = physical.get("artifactLocation", {})
+    if not isinstance(artifact, dict):
+        return ""
+    return normalize_sarif_path(artifact.get("uri"))
+
+
+def sarif_result_paths(result: dict[str, Any]) -> set[str]:
+    paths: set[str] = set()
+    for location in result.get("locations", []) if isinstance(result.get("locations"), list) else []:
+        path = sarif_location_path(location)
+        if path:
+            paths.add(path)
+    for location in result.get("relatedLocations", []) if isinstance(result.get("relatedLocations"), list) else []:
+        path = sarif_location_path(location)
+        if path:
+            paths.add(path)
+    for code_flow in result.get("codeFlows", []) if isinstance(result.get("codeFlows"), list) else []:
+        if not isinstance(code_flow, dict):
+            continue
+        for thread_flow in code_flow.get("threadFlows", []) if isinstance(code_flow.get("threadFlows"), list) else []:
+            if not isinstance(thread_flow, dict):
+                continue
+            for flow_location in thread_flow.get("locations", []) if isinstance(thread_flow.get("locations"), list) else []:
+                path = sarif_location_path(flow_location.get("location") if isinstance(flow_location, dict) else None)
+                if path:
+                    paths.add(path)
+    return paths
 
 
 def evidence(path: Path, output: Path, label: str) -> dict[str, Any]:
@@ -265,7 +316,13 @@ def run_automated_checks(config: dict[str, Any], repo: Path, base: str, head: st
     return checks, commands
 
 
-def run_codeql(config: dict[str, Any], repo: Path, raw_dir: Path, output: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_codeql(
+    config: dict[str, Any],
+    repo: Path,
+    raw_dir: Path,
+    output: Path,
+    changed_files: set[str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """创建本次仓库的 CodeQL 数据库，执行安全查询并以 SARIF 严重级别形成门禁。"""
     check_id = "CODEQL"
     title = "CodeQL 深度数据流安全扫描"
@@ -280,8 +337,25 @@ def run_codeql(config: dict[str, Any], repo: Path, raw_dir: Path, output: Path) 
     log_path = raw_dir / "codeql-log.txt"
     log_lines: list[str] = []
 
-    def finish(status: str, message: str, findings: list[dict[str, Any]] | None = None, errors: list[str] | None = None, scanned_language: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
-        payload = {"status": status, "language": scanned_language or language, "query": query, "blocking_levels": sorted(blocking_levels), "blocking_security_severity": security_threshold_value, "findings": findings or [], "errors": errors or []}
+    def finish(
+        status: str,
+        message: str,
+        findings: list[dict[str, Any]] | None = None,
+        errors: list[str] | None = None,
+        scanned_language: str | None = None,
+        total_sarif_findings: int | None = None,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        payload = {
+            "status": status,
+            "language": scanned_language or language,
+            "query": query,
+            "blocking_levels": sorted(blocking_levels),
+            "blocking_security_severity": security_threshold_value,
+            "changed_file_count": None if changed_files is None else len(changed_files),
+            "total_sarif_findings": total_sarif_findings if total_sarif_findings is not None else len(findings or []),
+            "findings": findings or [],
+            "errors": errors or [],
+        }
         write_json(summary_path, payload)
         log_path.write_text("\n".join(log_lines + [message]) + "\n", encoding="utf-8")
         proofs = [evidence(summary_path, output, "CodeQL SARIF 发现摘要") , evidence(log_path, output, "CodeQL 数据库与分析日志")]
@@ -402,19 +476,29 @@ def run_codeql(config: dict[str, Any], repo: Path, raw_dir: Path, output: Path) 
                     region = physical.get("region", {}) if isinstance(physical, dict) else {}
                     location = {"path": artifact.get("uri"), "line": region.get("startLine")}
                 message = result.get("message", {})
+                touch_paths = sorted(sarif_result_paths(result))
                 findings.append({
                     "rule_id": rule_id,
                     "level": level,
                     "security_severity": security_severity,
                     "message": str(message.get("text") or "") if isinstance(message, dict) else "",
+                    "paths": touch_paths,
                     **location,
                 })
+        total_sarif_findings = len(findings)
+        if changed_files is not None:
+            findings = [
+                item
+                for item in findings
+                if normalize_sarif_path(item.get("path")) in changed_files
+                or any(path in changed_files for path in item.get("paths", []))
+            ]
         if sarif_errors:
-            return finish("error", "CodeQL SARIF 报告分析执行异常", findings, sarif_errors)
+            return finish("error", "CodeQL SARIF 报告分析执行异常", findings, sarif_errors, total_sarif_findings=total_sarif_findings)
         blocking = [item for item in findings if item["level"] in blocking_levels or (security_threshold is not None and item["security_severity"] is not None and item["security_severity"] >= security_threshold)]
         if blocking:
-            return finish("failed", f"CodeQL 深度分析发现 {len(blocking)} 项阻断问题（总计 {len(findings)} 项）", findings)
-        return finish("passed", f"CodeQL 深度分析完成，共发现 {len(findings)} 项；未命中配置的阻断级别", findings)
+            return finish("failed", f"CodeQL 深度分析在本次变更文件中发现 {len(blocking)} 项阻断问题（范围内 {len(findings)} 项，SARIF 全量 {total_sarif_findings} 项）", findings, total_sarif_findings=total_sarif_findings)
+        return finish("passed", f"CodeQL 深度分析完成：本次变更文件 {len(findings)} 项，SARIF 全量 {total_sarif_findings} 项；范围内未命中阻断级别", findings, total_sarif_findings=total_sarif_findings)
     finally:
         shutil.rmtree(db_root, ignore_errors=True)
 
@@ -500,7 +584,7 @@ def execute(args: argparse.Namespace) -> int:
     checks.extend(automated)
     codeql_cfg = config.get("codeql", {})
     if codeql_cfg.get("enabled", False):
-        codeql_check, codeql_command = run_codeql(codeql_cfg, repo, raw_dir, output)
+        codeql_check, codeql_command = run_codeql(codeql_cfg, repo, raw_dir, output, changed_files=set(files))
         checks.append(codeql_check)
         commands.append(codeql_command)
     decision_errors, requested, decision_payload = validate_decision(decision_payload, reviewer=reviewer, author=author, approver=approver)

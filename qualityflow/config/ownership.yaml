@@ -1,0 +1,60 @@
+version: 1
+id: qualityflow-ownership
+updated_at: "2026-12-03"
+source_note: 由已归档的 systemquality/00-责任人与审批台账.md（2026-11-23）结构化而来；人员变更时先改本文件，再改各模块配置。
+legacy_archive: _归档/systemquality
+legacy_copy: legacy/00-责任人与审批台账-20261123.md
+
+roles:
+  quality_owner:
+    name: 贾婉月
+    duties: 门禁规则、证据完整性、业务 Oracle 组织、质量复盘
+    gates: [G3, G4]
+  platform_owner:
+    name: 张树旸
+    duties: 环境与工具链、G2 编排、可复现性、证据归档
+    gates: [G2]
+  business_owner:
+    name: 张树旸
+    duties: 需求口径、业务 Oracle、残余风险接受、P0/P1 业务裁定
+    gates: [G0, G4]
+  security_owner:
+    name: 张树旸
+    duties: 权限、敏感数据、Secret 扫描、证据访问控制
+    gates: [G2]
+  development_owner:
+    name: 张树旸
+    duties: 代码实现、受影响测试、G1 架构与接口设计、修复闭环
+    gates: [G1, G2]
+  release_owner:
+    name: 李旸
+    duties: 发布检查、灰度、回滚和发布审批
+    gates: [G5]
+
+gate_accountability:
+  G0: {role: business_owner, name: 张树旸}
+  G1: {role: development_owner, name: 张树旸}
+  G2: {role: development_owner, name: 张树旸}
+  G3: {role: quality_owner, name: 贾婉月}
+  G4: {role: quality_owner, name: 贾婉月}
+  G5: {role: release_owner, name: 李旸}
+
+run_roles:
+  author: 张树旸
+  executor: 张树旸
+  reviewer: 贾婉月
+  approver: 贾婉月
+
+hard_constraints:
+  - id: OWN-001
+    rule: 门禁结论必须由工具取证产生，不接受人工声明通过
+  - id: OWN-002
+    rule: 作者与评审人必须不同人；张树旸提交的变更只能由贾婉月复核 G3/G4
+  - id: OWN-003
+    rule: 发布放行不能由开发或平台负责人自行批准，必须经发布负责人确认
+  - id: OWN-004
+    rule: 兼岗不改变责任边界，高风险集中岗位必须以工具证据替代自我确认
+
+concentration_risk:
+  level: high
+  detail: 张树旸同时承担平台、业务、安全、开发四类职责，通过 OWN-001 至 OWN-004 三项约束控制

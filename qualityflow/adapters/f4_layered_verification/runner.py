@@ -61,15 +61,19 @@ def _load_inputs(args: argparse.Namespace) -> dict[str, Any]:
     test_manifest = read_json(manifest_path_config)
 
     configured_oracle = str((profile.get("oracle_policy", {}) or {}).get("source") or "")
-    oracle_source_path = (
-        Path(args.oracle_source).resolve()
-        if args.oracle_source
-        else resolve_configured_path(configured_oracle, profile_path.parent)
-    )
-    if (not oracle_source_path or not oracle_source_path.exists()) and (run_dir / "config-snapshot" / "f4").exists():
-        snapshot_oracle = run_dir / "config-snapshot" / "f4" / "order-shipment-oracles.json"
-        if snapshot_oracle.exists():
-            oracle_source_path = snapshot_oracle
+    snapshot_f4 = run_dir / "config-snapshot" / "f4"
+    oracle_source_path: Path | None = None
+    if args.oracle_source:
+        oracle_source_path = Path(args.oracle_source).resolve()
+    else:
+        # 优先用本次运行快照内的同名 Oracle 文件：profile 中的相对路径在快照目录下会失效，
+        # 且不同模块的 Oracle 文件名不同，不能回退到固定的订单文件名。
+        if configured_oracle and snapshot_f4.is_dir():
+            snapshot_oracle = snapshot_f4 / Path(configured_oracle).name
+            if snapshot_oracle.exists():
+                oracle_source_path = snapshot_oracle
+        if oracle_source_path is None or not oracle_source_path.exists():
+            oracle_source_path = resolve_configured_path(configured_oracle, profile_path.parent)
     oracle_source = read_json(oracle_source_path) if oracle_source_path and oracle_source_path.exists() else None
 
     stage_dir = run_dir / "stages" / "f4-layered-verification"
@@ -142,10 +146,12 @@ def _validate_profile(profile: dict[str, Any], gate: dict[str, Any], test_manife
     required_oracles = list((profile.get("oracle_policy", {}) or {}).get("required_ids", []) or [])
     if not required_oracles:
         errors.append("F4 配置缺少 oracle_policy.required_ids")
-    gate_ids = {str(item.get("id")) for item in gate.get("checks", []) or []}
-    missing_oracle_checks = [item for item in required_oracles if item not in gate_ids]
-    if missing_oracle_checks:
-        errors.append(f"G4 门禁缺少 Oracle 检查：{', '.join(missing_oracle_checks)}")
+    # 模块级 Oracle 由 profile.oracle_policy.required_ids 声明，运行器按模板动态展开为检查项；
+    # 不再要求全局 G4 门禁预先列出每个模块的 Oracle，避免新增模块时必须改全局门禁。
+    redline_oracles = [str(item) for item in ((profile.get("oracle_policy", {}) or {}).get("redline_ids", []) or [])]
+    unknown_redline = [item for item in redline_oracles if item not in required_oracles]
+    if unknown_redline:
+        errors.append(f"oracle_policy.redline_ids 必须是 required_ids 的子集：{', '.join(unknown_redline)}")
     errors.extend(validate_test_manifest(test_manifest, module=module, profile=profile))
     return errors
 
@@ -232,7 +238,15 @@ def run_f4(args: argparse.Namespace) -> int:
     result_path = (output_dir or loaded["stage_dir"]) / "result.json"
     print(f"[F4 结果已写入] {result_path}")
     print(f"  结论：{result.get('outcome')}")
-    print(f"  检查：{result.get('summary', {}).get('passed', 0)} passed / {result.get('summary', {}).get('not_run', 0)} not_run / {result.get('summary', {}).get('unconfirmed', 0)} unconfirmed")
+    summary = result.get("summary", {}) or {}
+    print(
+        "  检查：{passed} passed / {failed} failed / {unconfirmed} unconfirmed / {not_run} not_run".format(
+            passed=summary.get("passed", 0),
+            failed=summary.get("failed", 0),
+            unconfirmed=summary.get("unconfirmed", 0),
+            not_run=summary.get("not_run", 0),
+        )
+    )
     if args.preview:
         print("  注意：preview 产物不是正式 F4 证据，不会替代 stages/f4-layered-verification/result.json")
         return 0

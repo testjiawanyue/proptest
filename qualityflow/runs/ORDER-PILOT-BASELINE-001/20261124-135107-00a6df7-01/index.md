@@ -20,6 +20,7 @@
 ## 查询入口
 
 - 运行清单：`run-manifest.json`
+- 全流程问题台账：`findings.md`（机器版 `findings.json`）
 - 原始证据：`evidence/`
 - 配置快照：`config-snapshot/`
 - 变更级索引：`../index.md`

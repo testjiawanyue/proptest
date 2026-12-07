@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "coverage-matrix.schema.json",
+  "title": "需求测试点覆盖矩阵",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "catalog_file", "catalog_sha256", "suite_profile_file", "suite_profile_sha256", "sources", "requests", "test_points"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generated_at": {"type": "string"},
+    "project": {"type": "object"},
+    "module": {"type": "object"},
+    "catalog_file": {"type": "string"},
+    "catalog_sha256": {"type": "string"},
+    "suite_profile_file": {"type": "string"},
+    "suite_profile_sha256": {"type": "string"},
+    "repo_root": {"type": "string"},
+    "sources": {"type": "array"},
+    "requests": {"type": "object"},
+    "test_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "disposition"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "risk_level": {"type": "string"},
+          "requirement_ids": {"type": "array", "items": {"type": "string"}},
+          "disposition": {"type": "string"},
+          "expected_result_ids": {"type": "array", "items": {"type": "string"}},
+          "layers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["case_id", "assertion_ids", "request_file", "output_file", "report_file"],
+              "properties": {
+                "case_id": {"type": "string"},
+                "assertion_ids": {"type": "array", "items": {"type": "string"}},
+                "request_file": {"type": "string"},
+                "output_file": {"type": "string"},
+                "report_file": {"type": "string"},
+                "test_depth": {"type": ["string", "null"]}
+              }
+            }
+          },
+          "rationale": {"type": "string"}
+        }
+      }
+    }
+  }
+}

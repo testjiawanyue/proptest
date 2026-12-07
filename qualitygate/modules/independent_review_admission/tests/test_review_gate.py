@@ -14,6 +14,24 @@ SPEC.loader.exec_module(MODULE)
 
 
 class IndependentReviewGateTests(unittest.TestCase):
+    def test_changed_paths_keep_non_ascii_characters(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "--allow-empty", "-qm", "base"], cwd=repo, check=True)
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+            path = repo / "docs" / "日本語" / "README.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("证据\n", encoding="utf-8")
+            subprocess.run(["git", "add", str(path)], cwd=repo, check=True)
+
+            files = MODULE.list_changed_files(repo, base, None, "local-diff")
+
+            self.assertEqual(files, ["docs/日本語/README.md"])
+
     def test_codeql_sarif_error_finding_blocks_admission(self):
         import tempfile
         from unittest.mock import patch
@@ -60,6 +78,96 @@ class IndependentReviewGateTests(unittest.TestCase):
             self.assertEqual(findings["findings"][0]["path"], "src/Unsafe.java")
             self.assertEqual(findings["findings"][0]["line"], 12)
             self.assertEqual(findings["findings"][0]["security_severity"], 8.8)
+
+    def test_codeql_findings_are_scoped_to_changed_files(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = root / "repo"
+            repo.mkdir()
+            output = root / "out"
+            raw = output / "raw"
+            raw.mkdir(parents=True)
+            sarif = {
+                "version": "2.1.0",
+                "runs": [{
+                    "tool": {"driver": {"rules": [
+                        {"id": "java/path-injection", "properties": {"problem.severity": "error", "security-severity": "7.5"}},
+                        {"id": "java/log-injection", "properties": {"problem.severity": "warning", "security-severity": "3.0"}},
+                    ]}},
+                    "invocations": [{"executionSuccessful": True}],
+                    "results": [
+                        {"ruleId": "java/path-injection", "level": "warning", "locations": [{"physicalLocation": {"artifactLocation": {"uri": "src/Baseline.java"}, "region": {"startLine": 3}}}]},
+                        {"ruleId": "java/log-injection", "level": "warning", "locations": [{"physicalLocation": {"artifactLocation": {"uri": "src/Changed.java"}, "region": {"startLine": 8}}}]},
+                    ],
+                }],
+            }
+
+            def fake_codeql(argv, **kwargs):
+                if argv[1:3] == ["database", "analyze"]:
+                    sarif_arg = next(value for value in argv if value.startswith("--output="))
+                    Path(sarif_arg.split("=", 1)[1]).write_text(json.dumps(sarif), encoding="utf-8")
+                return subprocess.CompletedProcess(argv, 0, "", "")
+
+            with patch.object(MODULE.subprocess, "run", side_effect=fake_codeql):
+                result, command = MODULE.run_codeql({
+                    "executable": "codeql", "language": "java", "source_root": str(repo),
+                    "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+                    "blocking_levels": ["error"], "blocking_security_severity": 7.0, "timeout_sec": 30,
+                }, repo, raw, output, changed_files={"src/Changed.java"})
+
+            self.assertEqual(result["status"], "passed")
+            self.assertEqual(command["findings"], 1)
+            payload = json.loads((output / "codeql-findings.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["total_sarif_findings"], 2)
+            self.assertEqual(payload["changed_file_count"], 1)
+            self.assertEqual(len(payload["findings"]), 1)
+            self.assertEqual(payload["findings"][0]["path"], "src/Changed.java")
+
+    def test_codeql_blocks_when_dataflow_touches_changed_file(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo = root / "repo"
+            repo.mkdir()
+            output = root / "out"
+            raw = output / "raw"
+            raw.mkdir(parents=True)
+            sarif = {
+                "version": "2.1.0",
+                "runs": [{
+                    "tool": {"driver": {"rules": [
+                        {"id": "java/sql-injection", "properties": {"problem.severity": "error", "security-severity": "8.8"}},
+                    ]}},
+                    "invocations": [{"executionSuccessful": True}],
+                    "results": [{
+                        "ruleId": "java/sql-injection",
+                        "level": "warning",
+                        "locations": [{"physicalLocation": {"artifactLocation": {"uri": "src/OldSink.java"}, "region": {"startLine": 20}}}],
+                        "codeFlows": [{"threadFlows": [{"locations": [{
+                            "location": {"physicalLocation": {"artifactLocation": {"uri": "src/ChangedSource.java"}, "region": {"startLine": 5}}},
+                        }]}]}],
+                    }],
+                }],
+            }
+
+            def fake_codeql(argv, **kwargs):
+                if argv[1:3] == ["database", "analyze"]:
+                    sarif_arg = next(value for value in argv if value.startswith("--output="))
+                    Path(sarif_arg.split("=", 1)[1]).write_text(json.dumps(sarif), encoding="utf-8")
+                return subprocess.CompletedProcess(argv, 0, "", "")
+
+            with patch.object(MODULE.subprocess, "run", side_effect=fake_codeql):
+                result, command = MODULE.run_codeql({
+                    "executable": "codeql", "language": "java", "source_root": str(repo),
+                    "query": "codeql/java-queries:codeql-suites/java-security-extended.qls",
+                    "blocking_levels": ["error"], "blocking_security_severity": 7.0, "timeout_sec": 30,
+                }, repo, raw, output, changed_files={"src/ChangedSource.java"})
+
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(command["findings"], 1)
 
     def test_reviewer_must_be_independent_and_all_items_need_basis(self):
         payload = {

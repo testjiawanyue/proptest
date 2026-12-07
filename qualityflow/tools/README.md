@@ -195,7 +195,7 @@ python E:\proptest\qualityflow\tools\qualityflow.py run-f4 `
 | `--layers-file` | L0-L5和案例结果；默认读取同目录`layers.json` |
 | `--oracle-results-file` | Oracle结果；默认读取同目录`oracle-results.json` |
 | `--defects-file` | 失败分类和缺陷关闭；默认读取同目录`defects.json` |
-| `--manual-acceptance-file` | 业务、质量、实体打印和条件通过记录 |
+| `--manual-acceptance-file` | 验证范围与延期项登记（不含签字） |
 | `--profile` | 临时指定F4配置档；默认使用运行快照 |
 | `--preview` | 只写`preview/`，不可作为正式G4证据 |
 | `--validate-only` | 只检查F4配置和测试目录，不评估外部结果 |
@@ -206,7 +206,7 @@ python E:\proptest\qualityflow\tools\qualityflow.py run-f4 `
 - 证据对象必须包含`type/source`、运行目录内文件`path`和`sha256`；不允许用目录、历史报告、外部绝对路径或占位字符串冒充当前证据。
 - Oracle断言ID必须为`<ORACLE-ID>-A<序号>`，并覆盖Oracle定义的每一条`requiredAssertions`；缺少断言、断言失败或缺少UI/API/DB/文件/权限证据时不得通过。
 - 环境必须显式`production=false`，数据库必须只读并带probe证据，测试数据必须有seed版本、隔离ID和清理方案；只需覆盖`admin`和`admin1`两类账号，且只保存外部凭据引用。
-- 未关闭P0/P1、条件通过或受控风险已过期、缺少业务/质量签字、缺少实体打印验收或模板基线未审批时为`block`。
+- 未关闭P0/P1、条件通过或受控风险已过期、验证范围登记未绑定当前运行或模板基线未审批时为`block`。
 
 主要输出：
 

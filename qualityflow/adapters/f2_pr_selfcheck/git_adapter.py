@@ -3,17 +3,22 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
 
 from .common import now_iso, sha256_bytes, sha256_file, write_json, write_text
 
+# git 对非 ASCII / 特殊字符路径默认输出 C 风格八进制转义（如 \346\250\241），
+# 直接和白名单比对必然不匹配。统一关闭 quotepath，并保留一层解码兜底。
+_OCTAL_ESCAPE = re.compile(rb"\\([0-7]{3})")
+
 
 def _git(repo: Path, args: list[str], *, binary: bool = False) -> tuple[int, bytes, bytes]:
     """执行Git命令并返回原始字节。"""
     proc = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotepath=false", *args],
         cwd=str(repo),
         capture_output=True,
         check=False,
@@ -29,9 +34,25 @@ def _git_text(repo: Path, args: list[str]) -> str:
     return stdout.decode("utf-8", errors="replace").strip()
 
 
+def _unquote_path(line: str) -> str:
+    """还原 git 带引号的路径（含八进制转义），避免白名单匹配不到。"""
+    text = line.strip()
+    if len(text) < 2 or not (text.startswith('"') and text.endswith('"')):
+        return text
+    raw = text[1:-1].encode("utf-8", errors="surrogateescape")
+
+    def _replace(match: "re.Match[bytes]") -> bytes:
+        return bytes([int(match.group(1), 8)])
+
+    raw = _OCTAL_ESCAPE.sub(_replace, raw)
+    raw = raw.replace(b'\\"', b'"').replace(b"\\\\", b"\\")
+    return raw.decode("utf-8", errors="replace")
+
+
 def _split_lines(value: str) -> list[str]:
     """把Git输出拆成非空相对路径。"""
-    return [line.strip().replace("\\", "/") for line in value.splitlines() if line.strip()]
+    paths = [_unquote_path(line).replace("\\", "/") for line in value.splitlines()]
+    return [item for item in paths if item]
 
 
 def current_commit(repo: Path) -> str:

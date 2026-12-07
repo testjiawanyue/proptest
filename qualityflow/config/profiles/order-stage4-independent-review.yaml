@@ -21,13 +21,34 @@ review_checklist:
   - REV-006
   - REV-008
   allow_not_applicable: false
+static_security:
+  tool: semgrep
+  note: CodeQL 对私有仓库需 GHAS 许可，本地 CLI 不绕过许可；取得许可并确认 license_confirmed 后可把 tool 改为 codeql。
+  scan_mode: configured-targets
+  executable: E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe
+  expected_version: 1.187.0
+  timeout_sec: 1800
+  configs:
+  - p/java
+  - p/javascript
+  - p/secrets
+  targets:
+  - ruoyi-prop/src/main/java/com/ruoyi/prop/order
+  - ruoyi-prop/src/main/java/com/ruoyi/prop/shipment
+  - ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop
+  - ruoyi-ui/src/views/prop/order
+  - ruoyi-ui/src/views/prop/shipment
+  blocking_severities:
+  - ERROR
+  - CRITICAL
+  - HIGH
 codeql:
   enabled: true
   execution_status: deferred-not-verified
   license_supplement_deferred: true
   license_supplement_deferred_at: "2026-11-25T00:00:00+08:00"
   license_deferral_reason: 按当前决定暂不补充私有仓库CodeQL许可材料；保持not_run，不得伪造扫描通过。
-  formal_pass_effect: REV-009保持not_run；G3完整通过仍需许可闭环或已批准例外。
+  formal_pass_effect: REV-009 由 static_security 提供证据；CodeQL 保留为增强项，许可闭环前不参与判定。
   license_confirmed: false
   license_status: unconfirmed
   license_confirmed_by: null

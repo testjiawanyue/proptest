@@ -7,6 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from adapters.f2_pr_selfcheck.common import now_iso, read_json, sha256_file, write_json, write_text
+from adapters.gate_exceptions import (
+    load_stage_gate,
+    redline_ids,
+    resolve_outcome,
+    upstream_gate_state,
+)
 
 
 CHECK_TITLES = {
@@ -18,7 +24,7 @@ CHECK_TITLES = {
     "REV-006": "AI和自动探索疑点已复核、关闭或登记",
     "REV-007": "G0-G2证据完整并绑定当前提交",
     "REV-008": "未关闭发现均有严重级别、责任人和期限",
-    "REV-009": "当前提交CodeQL扫描和SARIF证据完整",
+    "REV-009": "当前提交静态安全扫描和SARIF证据完整",
     "REV-010": "独立评审检查单完整",
     "REV-011": "G3裁定、合并建议和例外可执行",
 }
@@ -341,6 +347,9 @@ def validate_review_decision(
             errors.append("条件通过必须填写exception_id")
         if not str(payload.get("expires_at") or "").strip():
             errors.append("条件通过必须填写expires_at")
+        scope = payload.get("exception_scope")
+        if not isinstance(scope, list) or not [str(item).strip() for item in scope if str(item).strip()]:
+            errors.append("条件通过必须逐项填写exception_scope，不得整阶段笼统条件通过")
     if decision == "block" and not str(payload.get("rationale") or "").strip():
         errors.append("阻断裁定必须填写理由")
 
@@ -362,9 +371,17 @@ def validate_review_decision(
 
 
 def validate_prior_evidence(*, run_dir: Path, manifest: dict[str, Any]) -> dict[str, Any]:
-    """校验G0-G2结果和证据绑定当前提交。"""
+    """校验G0-G2结果和证据绑定当前提交。
+
+    产物完整性与上游门禁结论分开返回：产物缺失或未绑定当前提交属于评审自身
+    可判定的证据问题；上游结论未放行只作为 ``blockers`` 交给 G3 结论封顶，
+    不把 REV-002/REV-007 改写成 failed——否则 G2 一次阻断会让 G3 的检查项
+    失去独立含义。
+    """
     stage_results: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
+    blockers: list[str] = []
+    upstream_outcomes: dict[str, str] = {}
     expected_commit = str(manifest.get("commit") or "")
     for flow_id in ("F0", "F1", "F2"):
         stage = next((item for item in manifest.get("stages", []) if item.get("flow_id") == flow_id), None)
@@ -378,8 +395,14 @@ def validate_prior_evidence(*, run_dir: Path, manifest: dict[str, Any]) -> dict[
             errors.append(f"{flow_id}结果读取失败：{exc}")
             continue
         stage_results[flow_id] = result
-        if result.get("outcome") != "pass":
-            errors.append(f"{flow_id}结论不是pass：{result.get('outcome')}")
+        upstream_outcomes[flow_id] = str(result.get("outcome") or "")
+        upstream = upstream_gate_state(
+            result,
+            gate=load_stage_gate(run_dir, stage),
+            label=flow_id,
+        )
+        if not upstream["ok"]:
+            blockers.append(f"{flow_id} 未放行：{upstream['message']}")
         result_commit = str(result.get("commit") or "")
         if expected_commit and result_commit != expected_commit:
             errors.append(f"{flow_id}结果未绑定当前提交")
@@ -401,11 +424,22 @@ def validate_prior_evidence(*, run_dir: Path, manifest: dict[str, Any]) -> dict[
     if not requirement_ids:
         errors.append("F2未记录需求编号，无法完成需求追溯")
     status = "passed" if not errors else "failed"
+    evidence_items: list[dict[str, Any]] = []
+    for flow_id in ("F0", "F1", "F2"):
+        stage = next((item for item in manifest.get("stages", []) if item.get("flow_id") == flow_id), None)
+        if not stage:
+            continue
+        path = run_dir / str(stage.get("result_path") or "")
+        if path.exists():
+            evidence_items.append(_evidence(path, run_dir, "upstream-result", f"{flow_id} 阶段结果（绑定 {expected_commit[:12]}）"))
     return {
         "status": status,
         "message": "G0-G2证据完整并绑定当前提交" if status == "passed" else "；".join(errors),
+        "blockers": blockers,
+        "upstream_outcomes": upstream_outcomes,
         "requirement_ids": requirement_ids,
         "results": stage_results,
+        "evidence": evidence_items,
     }
 
 
@@ -421,8 +455,13 @@ def write_stage4_result(
     checklist: dict[str, Any],
     decision: dict[str, Any],
     notes: dict[str, Any],
+    inherited_blockers: list[str] | None = None,
 ) -> dict[str, Any]:
-    """写入阶段4全部机器和人工证据。"""
+    """写入阶段4全部机器和人工证据。
+
+    ``inherited_blockers`` 来自 G0-G2 未放行。它只把 G3 结论封顶为 block，
+    不修改任何检查项状态，保证 REV-002/REV-007 只表达评审自身的证据判断。
+    """
     expected = {item["id"]: item for item in gate.get("checks", [])}
     actual = {item["id"]: item for item in checks}
     for check_id, definition in expected.items():
@@ -439,22 +478,36 @@ def write_stage4_result(
         actual[check_id]["severity"] = str(definition.get("severity") or "blocking")
         actual[check_id]["source"] = str(definition.get("source") or actual[check_id].get("source") or "automated")
     ordered_checks = [actual[item_id] for item_id in expected]
-    required_not_passed = [
-        item["id"] for item in ordered_checks
-        if expected[item["id"]].get("required") and item.get("status") != "passed"
-    ]
     blocking_findings = [
         item for item in findings
         if str(item.get("severity") or "").lower() in {"critical", "high"}
         and str(item.get("disposition") or "pending").lower() not in CLOSED_DISPOSITIONS
     ]
+    decision_payload = decision.get("payload") or {
+        "decision": "block",
+        "rationale": decision.get("message"),
+        "approver": None,
+        "conditions": [],
+        "exception_id": None,
+        "expires_at": None,
+        "exception_scope": [],
+    }
     requested_outcome = str(decision.get("requested_outcome") or "block")
-    if requested_outcome == "block" or required_not_passed or blocking_findings:
+    resolved = resolve_outcome(
+        status_by_id={item["id"]: str(item.get("status") or "error") for item in ordered_checks},
+        required_ids={cid for cid, definition in expected.items() if definition.get("required", True)},
+        decision=decision_payload,
+        redline=redline_ids(gate),
+        extra_blocking=[
+            str(item.get("message") or item.get("checkId") or "finding")
+            for item in blocking_findings
+        ],
+        inherited_blockers=inherited_blockers,
+    )
+    outcome = resolved["outcome"]
+    if requested_outcome == "block":
         outcome = "block"
-    elif requested_outcome == "conditional_pass":
-        outcome = "conditional_pass"
-    else:
-        outcome = "pass"
+    required_not_passed = resolved["blocking"] + resolved["errors"] + resolved["pending"]
 
     timestamp = now_iso()
     summary_counts = {key: 0 for key in ("passed", "failed", "error", "unconfirmed", "not_run", "skipped")}
@@ -484,6 +537,26 @@ def write_stage4_result(
     )
     codeql_findings_path = stage_dir / "codeql-findings.json"
     write_json(codeql_findings_path, codeql.get("findings", []))
+    # 静态安全扫描的归一化发现单独落一份，REV-009 换工具后历史产物仍可对照。
+    static_findings_path = stage_dir / "static-findings.json"
+    write_json(
+        static_findings_path,
+        {
+            "schema_version": "1.0",
+            "generated_at": timestamp,
+            "tool": (codeql.get("metadata") or {}).get("tool") or "unknown",
+            "metadata": codeql.get("metadata") or {},
+            "findings": codeql.get("findings", []),
+            "summary": {
+                "total": len(codeql.get("findings", []) or []),
+                "blocking": sum(
+                    1
+                    for item in codeql.get("findings", []) or []
+                    if str(item.get("severity") or "").upper() in {"CRITICAL", "HIGH", "ERROR"}
+                ),
+            },
+        },
+    )
 
     evidence_items: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -495,21 +568,14 @@ def write_stage4_result(
                 evidence_items.append(evidence_item)
     for path, evidence_type, description in (
         (findings_path, "findings", "阶段4全部发现"),
-        (codeql_findings_path, "codeql-findings", "CodeQL归一化发现"),
+        (codeql_findings_path, "codeql-findings", "静态安全扫描归一化发现"),
+        (static_findings_path, "static-findings", "静态安全扫描证据和工具元数据"),
     ):
         entry = _evidence(path, run_dir, evidence_type, description)
         if entry["path"] not in seen:
             evidence_items.append(entry)
             seen.add(entry["path"])
 
-    decision_payload = decision.get("payload") or {
-        "decision": "block",
-        "rationale": decision.get("message"),
-        "approver": None,
-        "conditions": [],
-        "exception_id": None,
-        "expires_at": None,
-    }
     decision_summary = {
         "outcome": outcome,
         "reason": (
@@ -521,7 +587,10 @@ def write_stage4_result(
         "decided_at": decision_payload.get("decided_at") or timestamp,
         "expires_at": decision_payload.get("expires_at"),
         "exception_id": decision_payload.get("exception_id"),
+        "exception_scope": decision_payload.get("exception_scope") or [],
+        "exception_reason": decision_payload.get("rationale"),
         "merge_recommendation": decision_payload.get("merge_recommendation"),
+        "inherited_blockers": resolved.get("inherited_blockers") or [],
     }
     result = {
         "schema_version": "1.0",

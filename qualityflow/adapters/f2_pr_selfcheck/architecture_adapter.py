@@ -23,6 +23,8 @@ def run_architecture_check(
 
     allowed = list(scope.get("allowed_paths", []) or [])
     forbidden = list(scope.get("forbidden_paths", []) or [])
+    # 模块名不能写死在适配器里：同一份检查逻辑要给订单、产品列表、返送納品書等多个模块用。
+    module_label = str(profile.get("module_label") or profile.get("module") or "当前模块")
     for rel in changed_files:
         if any_match(rel, forbidden):
             findings.append(
@@ -42,7 +44,7 @@ def run_architecture_check(
                     "source": "architecture",
                     "severity": "ERROR",
                     "file": rel,
-                    "message": "变更不在订单模块允许路径内",
+                    "message": f"变更不在{module_label}模块允许路径内",
                     "status": "failed",
                 }
             )

@@ -1,0 +1,108 @@
+{
+  "version": "1.0",
+  "definedAt": "2026-12-02",
+  "scope": "产品列表、产品详情与删除闭环",
+  "status": "defined-not-executed",
+  "owners": {
+    "quality": "贾婉月",
+    "productChain": "贾婉月",
+    "business": "张树旸",
+    "development": "张树旸",
+    "security": "张树旸",
+    "release": "李旸"
+  },
+  "oracles": [
+    {
+      "id": "PRD-LIST-01",
+      "name": "产品列表默认视图、筛选、查询与分页集合一致",
+      "priority": "P2",
+      "businessPath": ["产品管理", "产品列表", "范围查询", "单件查询", "部件反查", "分页"],
+      "preconditions": ["存在已完成质检、在制、待质检三类产品", "存在已首次出货和待首次出货产品", "存在已绑定部件的产品"],
+      "action": "GET /prop/production/product-list，分别执行默认视图、阶段筛选、范围、单件、部件反查、条数切换和翻页",
+      "requiredAssertions": [
+        "初次进入只显示已完成质检产品",
+        "生产阶段切换后列表收窄，清除后显示全部",
+        "范围查询仅起止编号都填写时生效，只填一端不改变结果",
+        "单件查询命中时返回该产品完整列表行且 total=1，不自动进入详情",
+        "单件查询未命中时返回空结果且 total=0，提示未找到该产品编号",
+        "部件反查只匹配当前绑定，不匹配历史绑定",
+        "重置清空编号输入和范围条件，首次出货恢复全部，生产阶段/前缀/查询模式保留",
+        "切换每页条数回到第 1 页并保留筛选条件",
+        "底部 total 为筛选后真实总数，不是当前页条数"
+      ],
+      "evidence": ["ui", "api", "db"],
+      "failureClasses": ["business/query", "business/display", "data/consistency"],
+      "owner": "贾婉月",
+      "status": "defined"
+    },
+    {
+      "id": "PRD-DETAIL-01",
+      "name": "产品详情内容与列表和数据库一致，返回恢复上下文",
+      "priority": "P1",
+      "businessPath": ["产品列表", "查看详情", "产品详情", "返回列表"],
+      "preconditions": ["列表中存在至少一台有部件、有历史和一台无当前订单的产品"],
+      "action": "GET /prop/production/products/{productId}，并从详情返回列表",
+      "requiredAssertions": [
+        "详情展示的製造番号、对外名称、衣体规格与列表行一致",
+        "当前部件构成、状态标签和首次质检通过日与只读数据库一致",
+        "无当前订单时显示无当前订单，不显示其他产品的订单",
+        "未安装部件显示 -，不显示空字符串或上一台产品的残留值",
+        "在制/待质检显示补录入口，已完成质检不显示",
+        "从详情返回后恢复查询模式、筛选条件、每页条数和页码",
+        "查询或翻页失败不覆盖此前已生效的返回上下文",
+        "未提交的输入不随详情往返保留"
+      ],
+      "evidence": ["ui", "api", "db"],
+      "failureClasses": ["business/display", "data/consistency", "ui/state"],
+      "owner": "贾婉月",
+      "status": "defined"
+    },
+    {
+      "id": "PRD-DELETE-01",
+      "name": "删除产品按阻断条件拒绝，通过后历史保留且不误删部件",
+      "priority": "P0",
+      "businessPath": ["产品列表", "删除产品", "阻断校验", "二次确认", "删除结果"],
+      "preconditions": ["存在可删除产品、绑定部件产品、有质检记录产品、有出货记录产品和有受付记录产品"],
+      "action": "GET /prop/production/products/{productId}/delete-blockers 后 DELETE /prop/production/products/{productId}",
+      "requiredAssertions": [
+        "绑定气囊/传感器/发生器任一部件时禁止删除并提示先解除绑定",
+        "已存在质检记录时禁止删除",
+        "已存在出货记录时禁止删除，包含准备中的出货记录",
+        "已存在受付记录时禁止删除",
+        "多个阻断同时命中时一次性列出全部原因，不逐次弹出",
+        "无阻断时必须二次确认，确认弹窗说明身份与历史保留、M 番号不复用、衣体编号可重新入库",
+        "取消二次确认不改变任何数据",
+        "确认后产品及其衣体退出当前有效列表、选择和业务操作范围",
+        "原产品与衣体的身份、绑定、组装、资料更正历史继续保留",
+        "非衣体部件档案及其历史不被删除",
+        "删除后衣体不再计入入库记录当前有效成员，无有效成员的入库记录不再作为有效记录展示",
+        "衣体制造编号可重新入库且新对象不继承旧对象历史，M 番号不复用",
+        "不出现已删除产品查询页、回收站或恢复入口"
+      ],
+      "evidence": ["ui", "api", "db"],
+      "failureClasses": ["business/state", "data/consistency", "transaction", "audit"],
+      "owner": "贾婉月",
+      "status": "defined"
+    },
+    {
+      "id": "PRD-AUTH-01",
+      "name": "admin 可操作且 admin1 无产品权限时不能查看或操作",
+      "priority": "P0",
+      "businessPath": ["登录", "产品列表", "产品详情", "删除产品"],
+      "preconditions": ["admin 全权限与 admin1 无产品管理权限凭据位置已登记", "系统当前权限模型为菜单权限", "测试环境隔离"],
+      "action": "分别以未登录、admin 全权限和 admin1 无产品权限访问产品列表、详情、删除阻断查询和删除接口",
+      "requiredAssertions": [
+        "未登录不返回产品正文",
+        "admin 具有产品菜单、详情和删除权限",
+        "admin1 被路由/API 权限拒绝且不能查看或删除产品",
+        "前端隐藏菜单不能替代后端 prop:product:page 校验",
+        "被拒绝的删除请求不产生数据库副作用",
+        "直接访问未授权 productId 的详情和 delete-blockers 接口同样被拒绝"
+      ],
+      "evidence": ["ui", "api", "db-optional"],
+      "failureClasses": ["security/authz", "security/data-exposure", "audit"],
+      "owner": "张树旸",
+      "status": "defined"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "version": "1.0",
+  "definedAt": "2026-12-02",
+  "scope": "返送准备到返送納品書与返送面单",
+  "status": "defined-not-executed",
+  "owners": {
+    "quality": "贾婉月",
+    "returnChain": "贾婉月",
+    "business": "张树旸",
+    "development": "张树旸",
+    "security": "张树旸",
+    "release": "李旸"
+  },
+  "oracles": [
+    {
+      "id": "RET-STATE-01",
+      "name": "返送确认后的状态与事实一致",
+      "priority": "P0",
+      "businessPath": [
+        "受付",
+        "返送准备",
+        "返送确认",
+        "返送详情"
+      ],
+      "preconditions": [
+        "受付记录已设置返送计划为 return",
+        "返送准备单 preparing 且含可返送产品",
+        "承运商、返送日期和箱数有效"
+      ],
+      "action": "POST /prop/return/{returnId}/confirm，并重复确认一次",
+      "requiredAssertions": [
+        "首次确认 code=200 且返送状态由 preparing 变为 shipped",
+        "重复确认成功且不新增返送记录和返送明细",
+        "返送确认人和确认时间非空",
+        "返送清单产品集合与确认前准备单一致",
+        "已确认返送的納品書 prepare 接口默认取当前返送而不是其他批次",
+        "确认后对不存在或不属于本批次的返送请求返回失败且不落库"
+      ],
+      "evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "failureClasses": [
+        "business/state",
+        "data/consistency",
+        "idempotency"
+      ],
+      "owner": "贾婉月",
+      "status": "defined"
+    },
+    {
+      "id": "RET-DATA-01",
+      "name": "返送数量与受付包裹集合一致",
+      "priority": "P0",
+      "businessPath": [
+        "受付批次",
+        "首台受付",
+        "返送准备",
+        "返送确认"
+      ],
+      "preconditions": [
+        "受付批次与包装记录存在",
+        "返送准备引用同一批次的受付记录"
+      ],
+      "action": "分别准备单台、多台和跨批次受付记录并核对准备单与确认结果",
+      "requiredAssertions": [
+        "返送准备只接受属于同一批次的受付记录",
+        "准备单箱数与履历中的箱数一致",
+        "确认后返送明细产品集合等于准备单产品集合",
+        "未纳入准备单的受付记录不产生返送明细",
+        "跨批次或缺失批次请求被拒绝且无部分写入",
+        "页面、API 和只读数据库数量一致"
+      ],
+      "evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "failureClasses": [
+        "business/quantity",
+        "data/consistency",
+        "transaction"
+      ],
+      "owner": "贾婉月",
+      "status": "defined"
+    },
+    {
+      "id": "RET-FILE-01",
+      "name": "返送納品書与返送面单文件可追溯",
+      "priority": "P0",
+      "businessPath": [
+        "返送准备",
+        "返送納品書生成",
+        "返送面单",
+        "文件下载与履历"
+      ],
+      "preconditions": [
+        "返送已确认",
+        "模板版本由 prop.returnDeliveryNote.template 配置",
+        "承运商为受控 Yamato 或 Sagawa 配置"
+      ],
+      "action": "生成納品書和面单，重复请求，并读取历史版本与旧文件",
+      "requiredAssertions": [
+        "文件绑定正确 return_id 而不是批次或受付 ID",
+        "file_type 合法且 version 单调递增",
+        "request_id、payload_hash、template_version 非空",
+        "相同请求幂等且不新增版本",
+        "版本快照生成后内容冻结，源数据变更不改变旧版本文件",
+        "历史接口可列出全部版本且旧版本 PDF 仍可下载",
+        "源数据已过期或不一致时拒绝出文件且不写半成品",
+        "納品書 PDF 可打开且关键字段与数据库一致",
+        "面单可打开为 XLSX 且承运商、箱数和收件信息匹配"
+      ],
+      "evidence": [
+        "ui",
+        "api",
+        "db",
+        "file-content"
+      ],
+      "failureClasses": [
+        "file/generation",
+        "file/version",
+        "idempotency",
+        "data/consistency"
+      ],
+      "owner": "张树旸",
+      "status": "defined"
+    },
+    {
+      "id": "RET-AUTH-01",
+      "name": "admin 可操作且 admin1 无返送权限时不能查看或操作",
+      "priority": "P0",
+      "businessPath": [
+        "登录",
+        "返送列表",
+        "返送详情",
+        "返送写操作",
+        "返送納品書下载"
+      ],
+      "preconditions": [
+        "admin 全权限与 admin1 无返送管理权限凭据位置已登记",
+        "系统当前权限模型为菜单权限",
+        "测试环境隔离"
+      ],
+      "action": "分别以未登录、admin 全权限和 admin1 无返送权限访问返送页面、接口与文件下载；不验证系统尚未实现的只读应用角色",
+      "requiredAssertions": [
+        "未登录不返回返送正文",
+        "admin 具有返送菜单、写操作和文件下载权限",
+        "admin1 被路由/API 权限拒绝且不能查看或操作返送",
+        "前端禁用不能替代后端权限校验",
+        "被拒绝请求不产生数据库或文件副作用",
+        "被拒绝的文件下载不泄漏其他批次的文件路径"
+      ],
+      "evidence": [
+        "ui",
+        "api",
+        "db-optional",
+        "file-content-optional"
+      ],
+      "failureClasses": [
+        "security/authz",
+        "security/data-exposure",
+        "audit"
+      ],
+      "owner": "张树旸",
+      "status": "defined"
+    },
+    {
+      "id": "RET-DIRECT-ACCESS-01",
+      "name": "无权限直接访问返送页面和接口的拒绝行为一致",
+      "priority": "P0",
+      "businessPath": [
+        "登录",
+        "返送直接 URL",
+        "返送受保护 API",
+        "文件下载"
+      ],
+      "preconditions": [
+        "admin1 不拥有返送管理或返送批量打印菜单权限",
+        "测试环境存在可访问的返送与文件对象"
+      ],
+      "action": "以无权限账号直接访问返送路由、列表、prepare、confirm、PDF 和 XLSX 接口，并比较前后数据库计数",
+      "requiredAssertions": [
+        "直接路由不显示返送正文，菜单中不出现返送入口",
+        "列表与 prepare 直接请求返回业务 code=403",
+        "confirm 直接请求返回业务 code=403 且不新增请求或业务记录",
+        "PDF 与 XLSX 下载返回业务 code=403，不返回文件魔数或文件内容"
+      ],
+      "evidence": [
+        "ui",
+        "api",
+        "db",
+        "permission",
+        "file"
+      ],
+      "failureClasses": [
+        "security/authz",
+        "security/data-exposure"
+      ],
+      "owner": "张树旸",
+      "status": "defined"
+    },
+    {
+      "id": "RET-IDEMPOTENCY-01",
+      "name": "并发创建返送和重复确认不产生重复或部分写入",
+      "priority": "P0",
+      "businessPath": [
+        "返送准备",
+        "并发创建",
+        "返送确认",
+        "文件生成"
+      ],
+      "preconditions": [
+        "同一受付可用于返送准备",
+        "请求携带唯一 requestId",
+        "测试环境支持并发请求"
+      ],
+      "action": "并发重放同一创建请求、并发提交不同创建请求、并发重放同一确认请求，并在确认后发送新确认请求",
+      "requiredAssertions": [
+        "同一创建 requestId 并发重放只产生一条返送、明细和请求记录",
+        "不同 requestId 并发争用同一受付时仅一条 saved，另一条 rejected，且无部分写入",
+        "同一确认 requestId 并发重放只产生一个文件并只确认一次",
+        "确认后新请求返回 already_shipped，revision 和文件数不再增加"
+      ],
+      "evidence": [
+        "api",
+        "db",
+        "concurrency"
+      ],
+      "failureClasses": [
+        "idempotency",
+        "concurrency",
+        "data/consistency"
+      ],
+      "owner": "张树旸",
+      "status": "defined"
+    }
+  ]
+}

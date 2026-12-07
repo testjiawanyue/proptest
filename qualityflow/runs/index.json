@@ -1,7 +1,529 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-26T14:24:27+08:00",
+  "generated_at": "2026-12-04T18:10:11+08:00",
   "runs": [
+    {
+      "run_id": "20261204-180549-00a6df7-01",
+      "change_id": "RETURN-F4-FINAL-001",
+      "title": "返送納品書F4最终结果",
+      "module": "return-delivery-note",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-865a6b485115",
+      "working_tree": "dirty",
+      "latest_stage": "F4",
+      "latest_progress": "13/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T18:05:49+08:00",
+      "updated_at": "2026-12-04T18:10:10+08:00",
+      "result_path": "RETURN-F4-FINAL-001/20261204-180549-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T18:05:49+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T18:05:49+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pass",
+          "progress": "10/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T18:07:06+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pass",
+          "progress": "11/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T18:07:25+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "13/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T18:10:10+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-175737-00a6df7-01",
+      "change_id": "RETURN-F4-AUTO-004",
+      "title": "返送納品書F4自动化闭环复验-004",
+      "module": "return-delivery-note",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-865a6b485115",
+      "working_tree": "dirty",
+      "latest_stage": "F4",
+      "latest_progress": "12/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T17:57:37+08:00",
+      "updated_at": "2026-12-04T18:03:22+08:00",
+      "result_path": "RETURN-F4-AUTO-004/20261204-175737-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T17:57:37+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T17:57:37+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pass",
+          "progress": "10/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T17:59:33+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pass",
+          "progress": "11/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T17:59:56+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "12/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T18:03:22+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-173100-00a6df7-01",
+      "change_id": "RETURN-F4-AUTO-003",
+      "title": "返送納品書F4自动化闭环复验",
+      "module": "return-delivery-note",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-865a6b485115",
+      "working_tree": "dirty",
+      "latest_stage": "F4",
+      "latest_progress": "12/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T17:31:00+08:00",
+      "updated_at": "2026-12-04T17:39:35+08:00",
+      "result_path": "RETURN-F4-AUTO-003/20261204-173100-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T17:31:00+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T17:31:00+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pass",
+          "progress": "10/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T17:32:52+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pass",
+          "progress": "11/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T17:33:13+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "12/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T17:39:35+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-171901-00a6df7-01",
+      "change_id": "RETURN-F4-AUTO-002",
+      "title": "返送納品書F4自动化闭环复验",
+      "module": "return-delivery-note",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-865a6b485115",
+      "working_tree": "dirty",
+      "latest_stage": "F4",
+      "latest_progress": "8/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T17:19:01+08:00",
+      "updated_at": "2026-12-04T17:23:00+08:00",
+      "result_path": "RETURN-F4-AUTO-002/20261204-171901-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T17:19:01+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T17:19:01+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "block",
+          "progress": "7/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T17:20:38+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pending",
+          "progress": null,
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T17:19:01+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "8/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T17:23:00+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-144539-00a6df7-01",
+      "change_id": "AUTOTEST-003",
+      "title": "F4判定文案与L0承接复验",
+      "module": "return-delivery-note",
+      "risk_level": "P1",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-fe9d969b058b",
+      "working_tree": "clean",
+      "latest_stage": "F4",
+      "latest_progress": "1/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T14:45:39+08:00",
+      "updated_at": "2026-12-04T14:57:37+08:00",
+      "result_path": "AUTOTEST-003/20261204-144539-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T14:45:39+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T14:45:39+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pass",
+          "progress": "10/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T14:47:19+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pass",
+          "progress": "11/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T14:53:03+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "1/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T14:57:37+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-114853-00a6df7-01",
+      "change_id": "AUTOTEST-002",
+      "title": "return-delivery-note 自动验证 AUTOTEST-002",
+      "module": "return-delivery-note",
+      "risk_level": "P1",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-fe9d969b058b",
+      "working_tree": "clean",
+      "latest_stage": "F4",
+      "latest_progress": "1/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T11:48:53+08:00",
+      "updated_at": "2026-12-04T14:14:24+08:00",
+      "result_path": "AUTOTEST-002/20261204-114853-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T11:48:54+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T11:48:54+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "block",
+          "progress": "7/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T11:50:31+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pending",
+          "progress": "0/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T11:48:53+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "1/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T14:14:24+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261204-114607-00a6df7-01",
+      "change_id": "AUTOTEST-001",
+      "title": "自动化链路验证",
+      "module": "product-list",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "qf-20261204-test0001",
+      "working_tree": "dirty",
+      "latest_stage": "F2",
+      "latest_progress": "6/11 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-04T11:46:07+08:00",
+      "updated_at": "2026-12-04T11:48:30+08:00",
+      "result_path": "AUTOTEST-001/20261204-114607-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-04T11:46:21+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-04T11:46:21+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "block",
+          "progress": "6/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-04T11:48:30+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pending",
+          "progress": "0/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-04T11:46:07+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "pending",
+          "progress": "0/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-04T11:46:07+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261202-142445-00a6df7-01",
+      "change_id": "PRODUCT-LIST-001",
+      "title": "产品列表、详情与删除闭环验证",
+      "module": "product-list",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "local-2026-12-02-unverified",
+      "working_tree": "clean",
+      "latest_stage": "F4",
+      "latest_progress": "11/14 passed",
+      "gate_status": "block",
+      "started_at": "2026-12-02T14:24:45+08:00",
+      "updated_at": "2026-12-03T17:29:05+08:00",
+      "result_path": "PRODUCT-LIST-001/20261202-142445-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pass",
+          "progress": "8/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-02T14:40:00+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pass",
+          "progress": "9/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-02T14:50:00+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "conditional_pass",
+          "progress": "9/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-02T16:59:25+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pass",
+          "progress": "11/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-02T17:09:21+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "block",
+          "progress": "11/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-03T17:29:05+08:00"
+        }
+      ]
+    },
+    {
+      "run_id": "20261202-135752-00a6df7-01",
+      "change_id": "RETURN-NOTE-001",
+      "title": "返送納品書交付验证",
+      "module": "return-delivery-note",
+      "risk_level": "P0",
+      "commit": "00a6df7e9084fddbcfdc7b7362e7fdcfd625c093",
+      "environment_fingerprint": "local-2026-12-02-unverified",
+      "working_tree": "dirty",
+      "latest_stage": null,
+      "latest_progress": null,
+      "gate_status": "pending",
+      "started_at": "2026-12-02T13:57:52+08:00",
+      "updated_at": "2026-12-02T13:57:52+08:00",
+      "result_path": "RETURN-NOTE-001/20261202-135752-00a6df7-01/index.md",
+      "stages": [
+        {
+          "flow_id": "F0",
+          "gate_id": "G0",
+          "outcome": "pending",
+          "progress": "0/8 passed",
+          "result_path": "stages/f0-requirements-risk/result.json",
+          "finished_at": "2026-12-02T13:57:52+08:00"
+        },
+        {
+          "flow_id": "F1",
+          "gate_id": "G1",
+          "outcome": "pending",
+          "progress": "0/9 passed",
+          "result_path": "stages/f1-plan-contract/result.json",
+          "finished_at": "2026-12-02T13:57:52+08:00"
+        },
+        {
+          "flow_id": "F2",
+          "gate_id": "G2",
+          "outcome": "pending",
+          "progress": "0/11 passed",
+          "result_path": "stages/f2-implementation-selfcheck/result.json",
+          "finished_at": "2026-12-02T13:57:52+08:00"
+        },
+        {
+          "flow_id": "F3",
+          "gate_id": "G3",
+          "outcome": "pending",
+          "progress": "0/11 passed",
+          "result_path": "stages/f3-independent-review/result.json",
+          "finished_at": "2026-12-02T13:57:52+08:00"
+        },
+        {
+          "flow_id": "F4",
+          "gate_id": "G4",
+          "outcome": "pending",
+          "progress": "0/14 passed",
+          "result_path": "stages/f4-layered-verification/result.json",
+          "finished_at": "2026-12-02T13:57:52+08:00"
+        }
+      ]
+    },
     {
       "run_id": "20261126-114111-00a6df7-01",
       "change_id": "ORDER-F4-REAL-001",

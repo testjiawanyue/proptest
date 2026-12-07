@@ -1,5 +1,7 @@
 # 多项目测试脚本生成器
 
+> 新增：需求测试点全覆盖流程见 [COVERAGE_FLOW.md](COVERAGE_FLOW.md)。该流程通过测试点目录、覆盖矩阵、执行证据和覆盖报告回答“测了哪些需求点、哪些层验证、是否执行通过”。原有单类型生成命令继续可用。
+
 当前实现五种类型生成器：Unit 支持 Java JUnit 5 和 Node `node:test`；Contract 支持 Node Fetch 契约测试；Integration 支持 Spring Boot + JUnit 5；E2E 支持 Playwright Test；Resilience 支持 Node `node:test`。各类型均通过 Profile 选择框架和输出格式，缺失行为信息时产出禁用骨架而不是编造断言。生成代码不等同于已编译或已通过。
 
 ## 目录结构
@@ -7,9 +9,20 @@
 ```text
 test_generation/
 ├─ README.md
-├─ generate.py                    # 统一 CLI、输入来源摘要、输出和生成记录
+├─ generate.py                    # 单类型测试代码生成 CLI
+├─ catalog.py                     # 需求测试点目录校验
+├─ plan_suite.py                  # 生成五类 request、覆盖矩阵和套件清单
+├─ run_suite.py                   # 按套件清单一次生成全部测试
+├─ verify_coverage.py             # 生成/执行证据/测试点覆盖门禁
+├─ suite_common.py                # 覆盖流程共享工具
+├─ COVERAGE_FLOW.md               # 需求测试点全覆盖流程说明
 ├─ schemas/
 │  ├─ generation-request.schema.json
+│  ├─ requirement-catalog.schema.json
+│  ├─ suite-profile.schema.json
+│  ├─ coverage-matrix.schema.json
+│  ├─ suite-manifest.schema.json
+│  ├─ execution-evidence.schema.json
 │  ├─ unit-profile.schema.json
 │  └─ generation-report.schema.json
 ├─ profiles/
@@ -37,7 +50,7 @@ test_generation/
 
 每次生成请求须显式提供：
 
-1. **需求来源**：需求规格、验收标准、业务规则/Oracle、缺陷及回归说明。放入 `requirement_sources`，填写仓库相对路径和关联需求编号。
+1. **需求来源**：需求规格、验收标准、业务规则/Oracle、缺陷及回归说明。放入 `requirement_sources`，填写仓库相对路径和关联需求编号。若需求文档位于业务仓库外（例如 `../spec`），需通过 `source_roots` 显式授权只读需求目录；业务源码和生成文件不允许借该配置逃出仓库。
 2. **实现来源**：本次目标源码、调用协议、关键依赖。放入 `implementation_sources`。生成器会验证文件存在并记录 SHA-256；目标源码用于人工或智能生成环节理解实际 API，不能只给一个模块名。
 3. **既有测试来源**：同模块测试、fixture、mock、断言习惯。放入 `existing_test_sources`，用于沿用本项目测试风格。
 4. **项目约定**：测试命名、框架版本、运行命令、数据隔离要求等，放入 `project_conventions` 或 `profile`。

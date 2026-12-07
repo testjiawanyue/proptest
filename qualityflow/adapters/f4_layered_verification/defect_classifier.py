@@ -78,11 +78,18 @@ def evaluate_defects(document: dict[str, Any] | None) -> dict[str, Any]:
                 closed = False
         high_risk = severity in {"P0", "P1"}
         if high_risk and not closed:
+            title = str(item.get("title") or "").strip()
+            detail = str(item.get("message") or "").strip()
+            suffix = ""
+            if title:
+                suffix += f"「{title}」"
+            if detail:
+                suffix += f"（{detail}）"
             if classification in BLOCKING_DEFECT_CLASSES:
-                blocking.append(f"{defect_id}:{classification}/{status}")
+                blocking.append(f"{defect_id}:{classification}/{status}{suffix}")
                 counts["blocking"] += 1
             else:
-                unresolved.append(f"{defect_id}:{classification}/{status}")
+                unresolved.append(f"{defect_id}:{classification}/{status}{suffix}")
         normalized.append(
             {
                 **item,
@@ -107,7 +114,12 @@ def evaluate_defects(document: dict[str, Any] | None) -> dict[str, Any]:
         outcome = "unconfirmed"
     else:
         status = "passed"
-        message = f"共 {len(defects)} 条缺陷，全部已关闭、证伪、重复或受控接受"
+        open_count = counts["unresolved"]
+        message = (
+            f"共 {len(defects)} 条缺陷：{counts['closed']} 条已关闭，{open_count} 条未关闭但无 P0/P1 阻断"
+            if open_count
+            else f"共 {len(defects)} 条缺陷，全部已关闭、证伪、重复或受控接受"
+        )
         outcome = "passed"
     return {
         "status": status,

@@ -36,6 +36,20 @@ def _resolve_selector(document: Any, selector: str | None) -> Any:
     return value
 
 
+def _shorten_assertion_ids(ids: list[str]) -> str:
+    """把连续断言 ID 压成区间，如 ``RET-X-01-A1–A6``。"""
+    if not ids:
+        return "-"
+    if len(ids) == 1:
+        return ids[0]
+    first, last = ids[0], ids[-1]
+    head_first, _, tail_first = first.rpartition("-")
+    head_last, _, tail_last = last.rpartition("-")
+    if head_first and head_first == head_last and tail_first != tail_last:
+        return f"{first}–{tail_last}"
+    return "、".join(ids)
+
+
 def compare_assertion(assertion: dict[str, Any], actual_document: Any = None) -> dict[str, Any]:
     """按显式状态或 expected/actual 计算单条断言结果。"""
     status = str(assertion.get("status") or "").strip().lower()
@@ -44,9 +58,17 @@ def compare_assertion(assertion: dict[str, Any], actual_document: Any = None) ->
     if status in {"fail", "failed", "failure"}:
         return {"status": "failed", "message": "断言显式失败"}
     if status in {"blocked", "unconfirmed"}:
-        return {"status": "unconfirmed", "message": f"断言状态为 {status}"}
+        # 保留上游给出的具体原因（如“本轮未产出该断言的执行证据；关联用例 X 未执行”），
+        # 只回写“断言状态为 unconfirmed”等于把信息抹掉。
+        return {
+            "status": "unconfirmed",
+            "message": str(assertion.get("message") or "").strip() or f"断言状态为 {status}",
+        }
     if status in {"not_run", "skipped", "error"}:
-        return {"status": status, "message": f"断言状态为 {status}"}
+        return {
+            "status": status,
+            "message": str(assertion.get("message") or "").strip() or f"断言状态为 {status}",
+        }
     if "passed" in assertion:
         passed = assertion.get("passed") is True
         return {
@@ -99,6 +121,39 @@ def _oracle_result_map(document: dict[str, Any] | None) -> dict[str, dict[str, A
         if isinstance(item, dict) and item.get("oracle_id"):
             result[str(item["oracle_id"])] = item
     return result
+
+
+def _required_evidence(
+    definition: dict[str, Any],
+    assertions: list[Any],
+) -> list[str]:
+    """计算某个 Oracle 必需的证据类型。
+
+    优先按断言自己声明的来源求并集：一条断言要什么证据，就只需要那类证据。
+    Oracle 定义里的 ``evidence`` 只在断言没有标注来源时作为兜底，避免"缺一类
+    截图就把全部已通过断言判成未确认"。``required_evidence`` 用于显式追加。
+    """
+    explicit = {
+        normalize_evidence_type(item)
+        for item in definition.get("required_evidence", []) or []
+        if normalize_evidence_type(item)
+    }
+    declared = {
+        normalize_evidence_type(item)
+        for item in definition.get("evidence", []) or []
+        if str(item) != "db-optional"
+    }
+    sources: set[str] = set()
+    for item in assertions:
+        if not isinstance(item, dict):
+            continue
+        for part in re.split(r"[+,/]", str(item.get("source") or "")):
+            value = normalize_evidence_type(part.strip())
+            if value:
+                sources.add(value)
+    if sources:
+        return sorted(sources | explicit)
+    return sorted(declared | explicit)
 
 
 def evaluate_oracles(
@@ -193,11 +248,7 @@ def evaluate_oracles(
                             status = "unconfirmed" if status != "failed" else status
                             assertion_messages.extend(path_errors)
             if status == "passed":
-                required_evidence = [
-                    normalize_evidence_type(item)
-                    for item in definition.get("evidence", []) or []
-                    if str(item) != "db-optional"
-                ]
+                required_evidence = _required_evidence(definition, assertions)
                 available_evidence = evidence_types(result.get("evidence", []) or [])
                 missing = sorted(set(required_evidence) - available_evidence)
                 if missing:
@@ -214,15 +265,41 @@ def evaluate_oracles(
                 if result.get("current_evidence") is False:
                     status = "unconfirmed"
                     assertion_messages.append("Oracle 结果显式标记为非当前证据")
-            if result.get("status") in {"failed", "fail"}:
+            declared_status = str(result.get("status") or "").strip().lower()
+            if declared_status in {"failed", "fail"} and status != "failed":
+                # 断言级证据没失败、结果文件却标失败：以更严格者为准，并说明来源。
                 status = "failed"
-            elif result.get("status") in {"unconfirmed", "blocked", "error", "not_run", "skipped"} and status != "failed":
-                status = "unconfirmed" if result.get("status") != "error" else "error"
-            message = "；".join(assertion_messages) if assertion_messages else (
-                "Oracle 必需断言、当前证据和副作用证据全部通过"
-                if status == "passed"
-                else f"Oracle 结论为 {status}"
-            )
+                assertion_messages.append(f"Oracle 结果文件标记为 {declared_status}，断言级证据未体现失败")
+            elif declared_status == "error" and status not in {"failed", "error"}:
+                status = "error"
+                assertion_messages.append("Oracle 结果文件标记为 error")
+            elif declared_status in {"unconfirmed", "blocked", "not_run", "skipped"} and status == "passed":
+                # 断言都通过却被标为未确认/未执行，必须点明，否则是静默降级。
+                status = "unconfirmed"
+                assertion_messages.append(f"Oracle 结果文件标记为 {declared_status}，但断言级证据全部通过")
+            # 不通过时必须逐条说明原因，禁止只给“结论为 unconfirmed”这种无信息文案。
+            failed_assertions = [
+                item for item in evaluated_assertions if str(item.get("status")) not in {"passed"}
+            ]
+            expected_total = len(expected_assertion_ids) or len(evaluated_assertions)
+            if failed_assertions:
+                # 同一原因的多条断言合并展示，避免 6 条重复长句堆在一起。
+                groups: dict[str, list[str]] = {}
+                for item in failed_assertions:
+                    reason = str(item.get("message") or "").strip() or f"状态 {item.get('status')}"
+                    groups.setdefault(reason, []).append(str(item.get("assertion_id")))
+                parts = [f"{_shorten_assertion_ids(ids)}：{reason}" for reason, ids in groups.items()]
+                summary = f"{len(failed_assertions)}/{expected_total} 条必需断言未通过；" + "；".join(parts)
+            else:
+                summary = ""
+            if summary:
+                message = summary + ("；" + "；".join(assertion_messages) if assertion_messages else "")
+            elif assertion_messages:
+                message = "；".join(assertion_messages)
+            elif status == "passed":
+                message = "Oracle 必需断言、当前证据和副作用证据全部通过"
+            else:
+                message = f"Oracle 结论为 {status}，但未记录具体原因"
         normalized.append(
             {
                 "oracle_id": oracle_id,

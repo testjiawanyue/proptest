@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from generators.common import has_code, lines
+from generators.common import has_code, lines, trace_fields
 
 
 class ResilienceGenerator:
@@ -50,7 +50,7 @@ class ResilienceGenerator:
                 output += [f"    {line}" for line in lines(safety['cleanup'])]
                 output += ["  }", "});", ""]
                 status = "generated"
-            statuses.append({"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": title, "status": status, "index": index})
+            statuses.append({"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": title, "status": status, "index": index, **trace_fields(case)})
         return "\n".join(output), statuses
 
 

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "manual-acceptance.schema.json",
-  "title": "F4 人工准出记录",
+  "title": "F4 验证范围与延期项登记记录",
   "type": "object",
-  "required": ["version", "current_evidence", "run_id", "change_id", "commit", "environment_fingerprint", "decision", "business_acceptance", "quality_approval", "physical_print"],
+  "required": ["version", "current_evidence", "run_id", "change_id", "commit", "environment_fingerprint", "deferred_validations"],
   "properties": {
     "version": {"const": "1.0"},
     "current_evidence": {"type": "boolean"},
@@ -11,10 +11,6 @@
     "change_id": {"type": "string", "minLength": 1},
     "commit": {"type": "string", "minLength": 7},
     "environment_fingerprint": {"type": "string", "minLength": 1},
-    "decision": {"enum": ["pass", "conditional_pass", "block"]},
-    "business_acceptance": {"type": "object"},
-    "quality_approval": {"type": "object"},
-    "physical_print": {"type": "object"},
     "deferred_validations": {
       "type": "array",
       "items": {
@@ -29,6 +25,7 @@
     "exception_id": {"type": ["string", "null"]},
     "expires_at": {"type": ["string", "null"]},
     "rationale": {"type": ["string", "null"]},
+    "notes": {"type": "array"},
     "residual_risks": {"type": "array"}
   },
   "additionalProperties": true

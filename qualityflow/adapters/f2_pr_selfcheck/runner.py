@@ -33,6 +33,7 @@ if __package__ in {None, ""}:
     from adapters.f2_pr_selfcheck.secret_adapter import scan_secrets
     from adapters.f2_pr_selfcheck.self_review_adapter import validate_self_review
     from adapters.f2_pr_selfcheck.semgrep_adapter import run_semgrep
+    from adapters.gate_exceptions import load_stage_gate, upstream_gate_state
 else:
     from .architecture_adapter import run_architecture_check
     from .command_adapter import run_profile_command
@@ -46,6 +47,27 @@ else:
     from .secret_adapter import scan_secrets
     from .self_review_adapter import validate_self_review
     from .semgrep_adapter import run_semgrep
+    from adapters.gate_exceptions import load_stage_gate, upstream_gate_state
+
+
+def _command_error_hint(result: Any) -> str:
+    """从命令输出里摘出最能说明失败原因的一行。
+
+    优先取 ``error`` 关键字所在行及其下一行（构建工具常把真正原因写在下一行，
+    例如 ``error during build:`` 后面紧跟 ``[safe-delete]...``），找不到再退回
+    ``failed`` 关键字。只用于消息可读性，不参与判定。
+    """
+    text = "\n".join([str(getattr(result, "stdout", "") or ""), str(getattr(result, "stderr", "") or "")])
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    for keyword in ("error", "failed"):
+        for index, line in enumerate(lines):
+            if keyword not in line.lower():
+                continue
+            detail = line
+            if index + 1 < len(lines):
+                detail = f"{line} / {lines[index + 1]}"
+            return detail[:220]
+    return ""
 
 
 def _load_inputs(args: argparse.Namespace) -> tuple[Path, dict[str, Any], Path, dict[str, Any], Path, dict[str, Any]]:
@@ -80,7 +102,7 @@ def _load_inputs(args: argparse.Namespace) -> tuple[Path, dict[str, Any], Path, 
 
 
 def _check_upstream(run_dir: Path, manifest: dict[str, Any]) -> tuple[bool, str]:
-    """检查F1是否已通过；阶段3不得越过未批准的方案门禁。"""
+    """检查F1是否已放行；pass 或未过期的 conditional_pass 均可进入阶段3。"""
     stages = manifest.get("stages", [])
     f1 = next((item for item in stages if item.get("flow_id") == "F1"), None)
     if not f1:
@@ -89,9 +111,8 @@ def _check_upstream(run_dir: Path, manifest: dict[str, Any]) -> tuple[bool, str]
     if not path.exists():
         return False, "F1结果不存在"
     result = read_json(path)
-    if result.get("outcome") != "pass":
-        return False, f"F1当前结论为 {result.get('outcome')}，阶段3不得越过G1"
-    return True, "G1已通过"
+    state = upstream_gate_state(result, gate=load_stage_gate(run_dir, f1), label="G1")
+    return state["ok"], state["message"]
 
 
 def _command_evidence(result: Any, run_dir: Path, description: str) -> list[dict[str, Any]]:
@@ -208,6 +229,12 @@ def run_stage3(args: argparse.Namespace) -> int:
         "raw_dir": str(raw_dir),
         "python": sys.executable,
     }
+    # 把 toolchain 里的工具路径注入占位符上下文，供 {maven}/{npm}/{npx} 等使用。
+    toolchain = profile.get("toolchain", {}) or {}
+    for key in ("java_home", "maven", "node", "npm", "npx", "semgrep"):
+        value = str(toolchain.get(key) or "").strip()
+        if value:
+            context[key] = value
     env = command_env(profile)
     _tool_versions(profile, context, raw_dir, env)
 
@@ -356,8 +383,20 @@ def run_stage3(args: argparse.Namespace) -> int:
         if isinstance(item, dict):
             all_findings.append({"source": "self-review", **item})
 
-    frontend_status = "passed" if frontend_typecheck.passed and frontend_build.passed else "failed"
-    frontend_message = "前端类型检查和生产构建通过" if frontend_status == "passed" else "前端类型检查或生产构建失败"
+    frontend_failed_parts: list[str] = []
+    if not frontend_typecheck.passed:
+        frontend_failed_parts.append("类型检查")
+    if not frontend_build.passed:
+        frontend_failed_parts.append("生产构建")
+    frontend_status = "passed" if not frontend_failed_parts else "failed"
+    frontend_message = "前端类型检查和生产构建通过"
+    if frontend_failed_parts:
+        # 只说"失败"无法区分代码缺陷与环境阻断（例如沙箱安全删除拦截 dist 清理），
+        # 把日志里的首个错误行带上，避免把环境问题读成代码问题。
+        frontend_message = f"前端{'、'.join(frontend_failed_parts)}失败"
+        detail = _command_error_hint(frontend_build if not frontend_build.passed else frontend_typecheck)
+        if detail:
+            frontend_message = f"{frontend_message}：{detail}"
     fingerprint_evidence = evidence(after_path, evidence_type="worktree-fingerprint", description="执行后工作树指纹", root=run_dir)
 
     git_scope_evidence = evidence(raw_dir / "git-scope.json", evidence_type="git-scope", description="PR提交、差异和工作树指纹", root=run_dir)
@@ -448,7 +487,7 @@ def run_stage3(args: argparse.Namespace) -> int:
     print(f"  运行目录：{run_dir}")
     print(f"  检查：{result.get('summary', {}).get('passed', 0)} passed / {result.get('summary', {}).get('total', 0)}")
     print(f"  结果：{stage_dir / 'result.md'}")
-    return 0 if result.get("outcome") == "pass" else 1
+    return 0 if result.get("outcome") in {"pass", "conditional_pass"} else 1
 
 
 def build_parser() -> argparse.ArgumentParser:

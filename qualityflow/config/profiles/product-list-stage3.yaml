@@ -1,0 +1,151 @@
+version: 1
+id: product-list-stage3
+module: product-list
+module_label: 产品列表
+description: 产品列表阶段3 PR提交前自审配置
+mode_default: local-diff
+repository:
+  path: E:\proptest\prop_new
+  expected_remote_host: cnb.cool
+  requirement_id_pattern: '(?:FEAT-\d+(?:-[A-Za-z0-9]+)*|PRD-[A-Z0-9-]+|D-PRD-\d{3})'
+scope:
+  allowed_paths:
+    - ruoyi-prop/src/main/java/com/ruoyi/prop/production/**
+    - ruoyi-prop/src/main/resources/mapper/prop/production/**
+    - ruoyi-prop/src/test/java/com/ruoyi/prop/production/**
+    - ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropProductionController.java
+    - ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropProductionControllerPagingTest.java
+    - ruoyi-ui/src/views/prop/product/**
+    - ruoyi-ui/src/api/prop/production.js
+    - ruoyi-ui/tests/prop-production.test.mjs
+    - ruoyi-ui/tests/prop-production-pages.test.mjs
+    - ruoyi-ui/tests/production-presentation.test.mjs
+    - ruoyi-ui/tests/prop-dashboard.test.mjs
+    - ruoyi-ui/src/locales/ja-JP/product.js
+    - ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropDashboardAssemblyTest.java
+    - docs/spec/docs/features/FEAT-08-product/**
+    - openspec/changes/order-and-actual-fulfillment/**
+  forbidden_paths:
+    - .env
+    - '**/*.pem'
+    - '**/*.key'
+    - sql/**
+    - ruoyi-ui/dist/**
+    - ruoyi-ui/node_modules/**
+  allow_empty_diff: false
+  require_requirement_id: true
+  require_pr_description: true
+toolchain:
+  java_home: C:\Program Files\Java\jdk-17.0.2
+  maven: D:\Maven\apache-maven-3.9.6\bin\mvn.cmd
+  node: D:\Nodejs\node.exe
+  npm: D:\Nodejs\npm.cmd
+  npx: D:\Nodejs\npx.cmd
+  semgrep: E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe
+commands:
+  backend_build:
+    executable: '{maven}'
+    args:
+      - --no-transfer-progress
+      - -pl
+      - ruoyi-admin
+      - -am
+      - -DskipTests
+      - clean
+      - package
+    cwd: '{repo_root}'
+    timeout_sec: 1200
+    log: backend-build.log
+  frontend_typecheck:
+    executable: '{npm}'
+    args: [run, typecheck]
+    cwd: '{repo_root}/ruoyi-ui'
+    timeout_sec: 600
+    log: frontend-typecheck.log
+  frontend_build:
+    executable: '{npm}'
+    args: [run, build:prod]
+    cwd: '{repo_root}/ruoyi-ui'
+    timeout_sec: 900
+    log: frontend-build.log
+  frontend_lint:
+    executable: '{npx}'
+    args: [eslint, src, --no-cache]
+    cwd: '{repo_root}/ruoyi-ui'
+    timeout_sec: 600
+    log: frontend-lint.log
+lint:
+  baseline_file: null
+  allow_existing_baseline: true
+  require_new_issue_comparison: true
+semgrep:
+  executable: E:\proptest\tools\semgrep-venv\Scripts\semgrep.exe
+  expected_version: 1.187.0
+  timeout_sec: 900
+  configs:
+    - p/java
+    - p/javascript
+  scan_mode: changed-files
+  targets:
+    - ruoyi-prop/src/main/java/com/ruoyi/prop/production
+    - ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop
+    - ruoyi-ui/src/views/prop/product
+    - ruoyi-ui/src/api
+  blocking_severities: [ERROR]
+  require_scan: true
+external_review:
+  providers: [coderabbit, cnb-codebuddy]
+  default_provider: coderabbit
+  required: false
+  accepted_dispositions: [pending, valid, false-positive, duplicate, resolved, confirmed, accepted-risk]
+  closed_dispositions: [resolved, false-positive, duplicate, accepted-risk]
+  requirement_id_pattern: '(?:FEAT-\d+(?:-[A-Za-z0-9]+)*|PRD-[A-Z0-9-]+|D-PRD-\d{3})'
+  tool_version: configured
+  cli:
+    enabled: false
+    provider: coderabbit
+    executable: null
+    args: []
+    cwd: '{repo_root}'
+    timeout_sec: 900
+    output_file: null
+    log: coderabbit-command.log
+architecture:
+  forbidden_import_terms: [qualityflow, f2_pr_selfcheck]
+  required_controller_paths:
+    - ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropProductionController.java
+secret_scan:
+  scan_changed_files: true
+  scan_paths:
+    - ruoyi-prop/src/main/java/com/ruoyi/prop/production
+    - ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop
+    - ruoyi-ui/src/views/prop/product
+    - ruoyi-ui/src/api
+  max_file_bytes: 2097152
+  exclude_dirs: [.git, node_modules, dist, target]
+  patterns:
+    - id: private-key
+      regex: '-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----'
+    - id: aws-access-key
+      regex: '\bAKIA[0-9A-Z]{16}\b'
+    - id: github-token
+      regex: '\bghp_[A-Za-z0-9]{30,}\b'
+    - id: openai-style-key
+      regex: '\bsk-[A-Za-z0-9]{20,}\b'
+    - id: generic-secret-assignment
+      regex: '(?i)\b(?:api[_-]?key|secret|password|token)\b\s*[:=]\s*["''][^"''$<{][^"'']{7,}["'']'
+self_review:
+  required_checklist_ids: [REQ, SCOPE, API, AUTH, DATA, SECURITY, ERROR, ARCH, TEST_IMPACT, AI_TRIAGE]
+  allow_not_applicable: true
+outputs:
+  stage_dir: stages/f2-implementation-selfcheck
+  raw_dir: raw
+  files:
+    self_check: self-check.md
+    gate_results: gate-results.json
+    failure_classification: failure-classification.json
+    findings: findings.json
+    pr_review: pr-review.json
+    self_review: self-review.json
+    machine_result: result.json
+    human_result: result.md

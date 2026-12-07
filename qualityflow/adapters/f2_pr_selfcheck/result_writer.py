@@ -5,7 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from adapters.gate_exceptions import redline_ids, resolve_outcome
+
 from .common import now_iso, read_json, sha256_file, write_json, write_text
+
+EXCEPTION_KEYS = ("exception_id", "expires_at", "exception_scope", "exception_reason", "decided_by")
 
 CHECK_TITLES = {
     "SELF-001": "PR、提交和差异范围与需求追溯",
@@ -77,6 +81,36 @@ def classify_failure(check: dict[str, Any], command_results: list[dict[str, Any]
     }
 
 
+def _merge_exception_declaration(stage_dir: Path, decision: dict[str, Any]) -> dict[str, Any]:
+    """合并例外声明：先取已有结果，再被 ``exception.json`` 覆盖。
+
+    F2 的例外通常由执行人在运行前写入 ``exception.json``（例如 Lint 基线顺延），
+    这样例外是一份可校验的输入，而不是事后改 ``result.md`` 写"通过"。
+    """
+    merged = {key: (decision or {}).get(key) for key in EXCEPTION_KEYS}
+    path = Path(stage_dir) / "exception.json"
+    if path.exists():
+        try:
+            payload = read_json(path)
+        except Exception:
+            payload = {}
+        if isinstance(payload, dict):
+            for key in EXCEPTION_KEYS:
+                if payload.get(key) is not None:
+                    merged[key] = payload[key]
+    return merged
+
+
+def _decision_reason(outcome: str, resolved: dict[str, Any], blocking_findings: list[dict[str, Any]]) -> str:
+    """生成可读的阶段3结论理由。"""
+    if outcome == "pass":
+        return "阶段3自动检查全部必需项通过"
+    details = "；".join(resolved.get("notes") or [])
+    if blocking_findings:
+        details += f"；存在 {len(blocking_findings)} 项未关闭高危发现"
+    return f"阶段3结论 {outcome}" + (f"：{details}" if details else "")
+
+
 def write_stage3_result(
     *,
     run_dir: Path,
@@ -110,7 +144,26 @@ def write_stage3_result(
         and str(item.get("disposition") or item.get("status") or "") not in {"resolved", "false-positive", "duplicate", "accepted-risk", "passed"}
     ]
 
-    outcome = "pass" if not required_not_passed and not blocking_findings else "block"
+    result_path = stage_dir / "result.json"
+    existing = read_json(result_path) if result_path.exists() else {}
+    decision_input = _merge_exception_declaration(stage_dir, existing.get("decision") or {})
+    # 初始化结果里的占位审批人不能被自动阶段原样继承，否则 pass 会被最终校验判为审批人缺失。
+    decided_by = str(decision_input.get("decided_by") or "").strip()
+    if not decided_by or decided_by == "待指定":
+        decided_by = "阶段3自动检查器"
+    resolved = resolve_outcome(
+        status_by_id={item["id"]: str(item.get("status") or "error") for item in checks},
+        required_ids={cid for cid, definition in expected.items() if definition.get("required")},
+        decision=decision_input,
+        redline=redline_ids(gate),
+        extra_blocking=[
+            f"{item.get('checkId') or item.get('source') or 'finding'}"
+            for item in blocking_findings
+        ],
+    )
+    outcome = resolved["outcome"]
+    required_not_passed = resolved["blocking"] + resolved["errors"] + resolved["pending"]
+
     summary_counts = {key: 0 for key in ("passed", "failed", "error", "unconfirmed", "not_run", "skipped")}
     for item in checks:
         summary_counts[str(item.get("status") or "error")] += 1
@@ -209,7 +262,7 @@ def write_stage3_result(
             "commit": manifest.get("commit"),
             "generated_at": now_iso(),
             "mode": "shadow-deterministic",
-            "shadowWouldBlock": outcome != "pass",
+            "shadowWouldBlock": outcome in {"block", "not_run", "error"},
             "outcome": outcome,
             "checks": checks,
             "commands": command_results,
@@ -251,11 +304,13 @@ def write_stage3_result(
         "summary": summary,
         "decision": {
             "outcome": outcome,
-            "reason": "阶段3自动检查全部必需项通过" if outcome == "pass" else f"阶段3阻断：{', '.join(required_not_passed) or '存在未关闭高危发现'}",
-            "decided_by": "阶段3自动检查器",
+            "reason": _decision_reason(outcome, resolved, blocking_findings),
+            "decided_by": decided_by,
             "decided_at": timestamp,
-            "expires_at": None,
-            "exception_id": None,
+            "expires_at": decision_input.get("expires_at"),
+            "exception_id": decision_input.get("exception_id"),
+            "exception_scope": decision_input.get("exception_scope") or [],
+            "exception_reason": decision_input.get("exception_reason"),
         },
         "source_refs": existing.get("source_refs", []),
     }

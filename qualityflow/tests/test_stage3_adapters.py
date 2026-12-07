@@ -453,6 +453,59 @@ class Stage3AdapterTest(unittest.TestCase):
         self.assertTrue((self.stage_dir / "failure-classification.json").exists())
         self.assertTrue((self.stage_dir / "result.md").exists())
 
+    def test_result_writer_replaces_placeholder_decider(self) -> None:
+        """初始化占位的“待指定”不能导致自动通过结果在最终校验中失败。"""
+        evidence_file = self.raw_dir / "scope-check.json"
+        write_json(evidence_file, {"status": "passed"})
+        write_json(self.stage_dir / "result.json", {"decision": {"decided_by": "待指定"}})
+        manifest = {
+            "run_id": "RUN-001",
+            "change_id": "CHANGE-001",
+            "module": "order-management",
+            "commit": "abc1234",
+            "working_tree": {"status": "clean", "diff_hash": "clean"},
+            "environment": {"fingerprint": "env123"},
+            "owners": {"author": "作者", "reviewer": "评审人"},
+        }
+        gate = {
+            "checks": [
+                {
+                    "id": "SELF-001",
+                    "required": True,
+                    "severity": "blocking",
+                    "source": "hybrid",
+                }
+            ]
+        }
+        check = make_check(
+            "SELF-001",
+            "passed",
+            "范围检查通过",
+            [
+                {
+                    "type": "scope-check",
+                    "path": evidence_file.relative_to(self.run_dir).as_posix(),
+                    "sha256": "test",
+                    "redacted": False,
+                    "description": "范围检查",
+                }
+            ],
+            source="hybrid",
+        )
+        result = write_stage3_result(
+            run_dir=self.run_dir,
+            stage_dir=self.stage_dir,
+            manifest=manifest,
+            gate=gate,
+            check_results=[check],
+            all_findings=[],
+            command_results=[],
+            pr_review_payload=None,
+            run_notes={"startedAt": "2026-11-24T10:00:00+08:00", "mode": "local-diff"},
+        )
+        self.assertEqual("pass", result["outcome"])
+        self.assertEqual("阶段3自动检查器", result["decision"]["decided_by"])
+
     def test_self_review_rejects_non_object(self) -> None:
         """人工自审顶层不是对象时必须失败而不是抛出异常。"""
         review_file = self.root / "invalid-self-review.json"

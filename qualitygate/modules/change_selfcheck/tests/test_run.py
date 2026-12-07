@@ -13,6 +13,25 @@ SPEC.loader.exec_module(MODULE)
 
 
 class ChangeSelfcheckTests(unittest.TestCase):
+    def test_changed_paths_keep_non_ascii_characters(self):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "--allow-empty", "-qm", "base"], cwd=repo, check=True)
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+            path = repo / "docs" / "日本語" / "README.md"
+            path.parent.mkdir(parents=True)
+            path.write_text("证据\n", encoding="utf-8")
+            subprocess.run(["git", "add", str(path)], cwd=repo, check=True)
+
+            self.assertEqual(MODULE.changed_files(repo, base, None, "local-diff"), ["docs/日本語/README.md"])
+
     def test_semgrep_blocks_configured_severity_without_storing_source_snippets(self):
         import subprocess
         import tempfile

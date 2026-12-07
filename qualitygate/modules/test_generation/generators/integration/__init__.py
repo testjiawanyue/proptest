@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from generators.common import has_code, identifier, lines
+from generators.common import has_code, identifier, lines, trace_fields
 
 
 class IntegrationGenerator:
@@ -73,7 +73,7 @@ def _validate_cases(cases: Any) -> None:
 
 
 def _status(case: dict[str, Any], status: str, index: int) -> dict[str, Any]:
-    return {"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": str(case.get("title") or case["id"]), "status": status, "index": index}
+    return {"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": str(case.get("title") or case["id"]), "status": status, "index": index, **trace_fields(case)}
 
 
 GENERATOR = IntegrationGenerator()

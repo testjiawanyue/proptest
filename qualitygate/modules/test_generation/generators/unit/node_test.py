@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from generators.common import has_code, lines as text_lines
+from generators.common import has_code, lines as text_lines, trace_fields
 
 
 def render(request: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
@@ -30,6 +30,6 @@ def render(request: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
         else:
             result += ["", f"test({json.dumps(title + ' [' + case['id'] + ']')}, {{ skip: '待补齐 Arrange/Act/Assert 后启用' }}, () => {{}});"]
             status = "scaffolded-disabled"
-        statuses.append({"id": case["id"], "status": status})
+        statuses.append({"id": case["id"], "requirement_ids": case["requirement_ids"], "title": title, "status": status, **trace_fields(case)})
     result.append("")
     return "\n".join(result), statuses

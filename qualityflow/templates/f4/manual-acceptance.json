@@ -5,31 +5,6 @@
   "change_id": "CHANGE-ID",
   "commit": "COMMIT-SHA",
   "environment_fingerprint": "ENVIRONMENT-FINGERPRINT",
-  "decision": "block",
-  "business_acceptance": {
-    "accepted_by": null,
-    "role": "业务验收人",
-    "accepted_at": null,
-    "signature_ref": null,
-    "evidence_path": null
-  },
-  "quality_approval": {
-    "approved_by": null,
-    "role": "质量审批人",
-    "approved_at": null,
-    "signature_ref": null,
-    "evidence_path": null
-  },
-  "physical_print": {
-    "required": true,
-    "completed": false,
-    "printer_or_device": null,
-    "operator": null,
-    "checked_at": null,
-    "document_version": null,
-    "result": null,
-    "evidence_path": null
-  },
   "deferred_validations": [
     {
       "id": "D-ORD-007",
@@ -47,5 +22,6 @@
   "exception_id": null,
   "expires_at": null,
   "rationale": null,
+  "notes": [],
   "residual_risks": []
 }

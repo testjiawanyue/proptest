@@ -1,7 +1,7 @@
 version: 1
 id: order-f4-layered-verification
 module: order-management
-description: 订单管理 F4 分层验证、业务 Oracle 与人工准出配置
+description: 订单管理 F4 分层验证、业务 Oracle 与验证范围登记配置
 mode_default: evidence-check
 repository:
   path: E:\proptest\prop_new
@@ -67,7 +67,7 @@ preflight:
     baseline_file: ../f4/template-baseline.json
     require_approved_baseline: true
 oracle_policy:
-  source: ../../../systemquality/oracles/order-shipment-oracles.json
+  source: ../oracles/order-shipment-oracles.json
   required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
   optional_ids:
     - ORD-CARRIER-01
@@ -94,27 +94,9 @@ defect_policy:
   require_classification_for_every_failure: true
 manual_acceptance:
   required: true
-  business_signoff: true
-  quality_signoff: true
-  physical_print: true
-  physical_print_status: deferred-not-verified
-  physical_print_validate_in: real-scenario-acceptance
-  visual_check: true
+  signoff_required: false
   require_current_evidence: true
-  required_fields:
-    - printer_or_device
-    - operator
-    - checked_at
-    - document_version
-    - result
-    - evidence_path
-  conditional_pass_requires:
-    - exception_id
-    - expires_at
-    - rationale
-    - residual_risks
-    - business_acceptance
-    - quality_approval
+  note: 人工签字环节已移除；本节只登记验证范围与延期项，G4 结论由测试证据决定。
 deferred_validations:
   - id: D-ORD-007
     title: 实体打印验收

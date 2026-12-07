@@ -49,7 +49,7 @@ checks:
     required: true
     severity: blocking
     source: automated
-    adapter: systemquality-g2
+    adapter: legacy-g2
   - id: SEC-001
     title: 无新增 Secret、Token 或生产凭据
     required: true
@@ -69,8 +69,8 @@ checks:
     source: automated
     adapter: git
 execution:
-  legacy_orchestrator: ../../../systemquality/tools/g2_shadow_orchestrator.py
-  legacy_classifier: ../../../systemquality/tools/classify_g2_failures.py
-  legacy_latest_run: ../../../systemquality/gates/G2-20261123-153435-W1-08-DRYRUN-02
+  legacy_orchestrator: ../../tools/legacy/g2_shadow_orchestrator.py
+  legacy_classifier: ../../tools/legacy/classify_g2_failures.py
+  legacy_latest_run: ../../assets/legacy-g2/G2-20261123-153435-W1-08-DRYRUN-02
   normalize_to_result_json: true
   preserve_raw_logs: true

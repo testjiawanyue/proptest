@@ -1,0 +1,207 @@
+version: 1
+id: oracle-registry
+updated_at: "2026-12-03"
+description: 业务 Oracle 的唯一登记表。任何模块配置或 F4 profile 引用的 Oracle 必须在此登记，否则 validate-config 报错。
+path_base: 相对本文件所在目录 qualityflow/config/oracles/
+policy:
+  unregistered_oracle: error
+  missing_oracle_file: error
+  missing_spec_file: warning
+  assertion_spec_refs: pending
+  assertion_spec_refs_note: 逐条断言的 specRefs 字段尚未强制；已知超出需求范围的断言在 known_gaps 中逐条登记，不伪装为已对齐。
+
+modules:
+  product-list:
+    primary_spec: ../../../prop_new/openspec/specs/product-management/spec.md
+    primary_spec_note: 本轮 F0/F1 与实施的实际依据（openspec 变更规格）
+    reference_specs:
+      - ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/spec.md
+    reference_note: 旧目录规格仅作历史参考；两套规格并存时以 primary_spec 为准
+  order-management:
+    primary_spec: ../../../spec/spec11-24/docs/features/FEAT-10-order/spec.md
+    reference_specs:
+      - ../../../spec/spec11-24/docs/features/FEAT-11-shipment/spec.md
+      - ../../../spec/spec11-24/docs/features/FEAT-19-order-batch-print/spec.md
+  return-delivery-note:
+    primary_spec: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/spec.md
+    reference_specs:
+      - ../../../spec/spec10-28/spec/docs/features/FEAT-18-return-batch-print/spec.md
+
+oracles:
+  - id: PRD-LIST-01
+    name: 产品列表默认视图、筛选、查询与分页集合一致
+    module: product-list
+    file: product-list-oracles.json
+    priority: P2
+    assertions: 9
+    owner: 贾婉月
+    redline: false
+    gap_review: reviewed
+    known_gaps:
+      - assertion: PRD-LIST-01-A7
+        title: 重置清空编号输入和范围条件，首次出货恢复全部，生产阶段/前缀/查询模式保留
+        kind: spec-gap
+        reason: primary_spec 未定义“重置”场景，只有 Requirement 正文提及筛选条件，断言超出需求表述
+        action: 待业务负责人确认补充 spec 场景，或从必需断言中移除
+        recorded_at: "2026-12-03"
+
+  - id: PRD-DETAIL-01
+    name: 产品详情内容与列表和数据库一致，返回恢复上下文
+    module: product-list
+    file: product-list-oracles.json
+    priority: P1
+    assertions: 8
+    owner: 贾婉月
+    redline: false
+    gap_review: reviewed
+    known_gaps: []
+
+  - id: PRD-DELETE-01
+    name: 删除产品按阻断条件拒绝，通过后历史保留且不误删部件
+    module: product-list
+    file: product-list-oracles.json
+    priority: P0
+    assertions: 13
+    owner: 贾婉月
+    redline: true
+    gap_review: reviewed
+    known_gaps:
+      - assertion: PRD-DELETE-01-A11
+        title: 删除后衣体不再计入入库记录当前有效成员，无有效成员的入库记录不再作为有效记录展示
+        kind: spec-gap
+        reason: primary_spec 仅描述“制造编号可重新入库”，未定义入库记录当前有效成员的判定口径
+        action: 待业务负责人确认补充场景，或降级为非必需断言
+        recorded_at: "2026-12-03"
+      - assertion: PRD-DELETE-01-A13
+        title: 不出现已删除产品查询页、回收站或恢复入口
+        kind: spec-gap
+        reason: primary_spec 未出现“回收站”“恢复入口”表述，属断言自行扩展
+        action: 待业务负责人确认补充场景，或从必需断言中移除
+        recorded_at: "2026-12-03"
+
+  - id: PRD-AUTH-01
+    name: admin 可操作且 admin1 无产品权限时不能查看或操作
+    module: product-list
+    file: product-list-oracles.json
+    priority: P0
+    assertions: 6
+    owner: 贾婉月
+    redline: true
+    gap_review: reviewed
+    known_gaps:
+      - assertion: PRD-AUTH-01-A4
+        title: 前端隐藏菜单不能替代后端 prop:product:page 校验
+        kind: evidence-gap
+        reason: ui 侧取证受限于 admin1 注入 Cookie 后被路由 /404，改由 http 断言证明服务端拒绝
+        action: 已以 PRD-D-004 登记，不作为断言阻塞
+        recorded_at: "2026-12-03"
+
+  - id: ORD-STATE-01
+    name: 寄送确认后的状态与事实一致
+    module: order-management
+    file: order-shipment-oracles.json
+    priority: P0
+    assertions: 7
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: ORD-DATA-01
+    name: 寄送产品数量与订单剩余数量一致
+    module: order-management
+    file: order-shipment-oracles.json
+    priority: P0
+    assertions: 5
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: ORD-FILE-01
+    name: 寄送通知与面单文件可追溯
+    module: order-management
+    file: order-shipment-oracles.json
+    priority: P0
+    assertions: 7
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: ORD-AUTH-01
+    name: admin 可操作且 admin1 无订单权限时不能查看或操作寄送
+    module: order-management
+    file: order-shipment-oracles.json
+    priority: P0
+    assertions: 5
+    owner: 贾婉月
+    redline: true
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-STATE-01
+    name: 返送确认后的状态与事实一致
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 6
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-DATA-01
+    name: 返送数量与受付包裹集合一致
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 6
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-FILE-01
+    name: 返送納品書与返送面单文件可追溯
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 9
+    owner: 贾婉月
+    redline: false
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-AUTH-01
+    name: admin 可操作且 admin1 无返送权限时不能查看或操作
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 6
+    owner: 贾婉月
+    redline: true
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-DIRECT-ACCESS-01
+    name: 无权限直接访问返送页面和接口的拒绝行为一致
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 4
+    owner: 张树旸
+    redline: true
+    gap_review: unreviewed
+    known_gaps: []
+
+  - id: RET-IDEMPOTENCY-01
+    name: 并发创建返送和重复确认不产生重复或部分写入
+    module: return-delivery-note
+    file: return-delivery-note-oracles.json
+    priority: P0
+    assertions: 4
+    owner: 张树旸
+    redline: true
+    gap_review: unreviewed
+    known_gaps: []

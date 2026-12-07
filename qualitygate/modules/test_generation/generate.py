@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from generators import GENERATION_TYPES, generator_for
+from suite_common import source_records
 
 
 SUPPORTED_TYPES = set(GENERATION_TYPES)
@@ -58,35 +59,12 @@ def validate_request(request: Any, repo: Path, generation_type: str) -> tuple[li
 
 
 def collect_sources(request: dict[str, Any], repo: Path) -> list[dict[str, Any]]:
-    """校验并摘要需求、实现源码、现有测试和项目约定等来源。"""
-    records: list[dict[str, Any]] = []
-    groups = ("requirement_sources", "implementation_sources", "existing_test_sources", "project_conventions")
-    for group in groups:
-        values = request.get(group, []) or []
-        if not isinstance(values, list):
-            raise ValueError(f"{group} 必须是数组")
-        for item in values:
-            if not isinstance(item, dict) or not item.get("path"):
-                raise ValueError(f"{group} 中每项都必须包含 path")
-            source = (repo / str(item["path"])).resolve()
-            try:
-                source.relative_to(repo.resolve())
-            except ValueError as exc:
-                raise ValueError(f"来源文件必须位于目标仓库内：{item['path']}") from exc
-            if not source.is_file():
-                raise ValueError(f"来源文件不存在：{source}")
-            records.append({
-                "category": group,
-                "kind": str(item.get("kind") or "unspecified"),
-                "path": source.relative_to(repo.resolve()).as_posix(),
-                "sha256": sha256(source),
-                "requirement_ids": item.get("requirement_ids", []),
-            })
-    if not request.get("requirement_sources"):
-        raise ValueError("至少提供一项 requirement_sources，避免脱离需求生成测试")
-    if not request.get("implementation_sources"):
-        raise ValueError("至少提供一项 implementation_sources，目标源码用于确定实际 API 和构造方式")
-    return records
+    """校验并摘要需求、实现源码、现有测试和项目约定等来源。
+
+    仓库外需求文档必须在 request.source_roots 中显式授权；输出文件和其他
+    来源仍被限制在目标仓库内。
+    """
+    return source_records(request, repo)
 
 
 def generate(args: argparse.Namespace) -> int:

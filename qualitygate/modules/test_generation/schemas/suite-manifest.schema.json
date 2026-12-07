@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "suite-manifest.schema.json",
+  "title": "五类测试套件生成清单",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "repo_root", "coverage_matrix", "requests"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generated_at": {"type": "string"},
+    "repo_root": {"type": "string"},
+    "coverage_matrix": {"type": "string"},
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["layer", "request_file", "output_file", "report_file"],
+        "properties": {
+          "layer": {"enum": ["unit", "contract", "integration", "e2e", "resilience"]},
+          "request_file": {"type": "string"},
+          "output_file": {"type": "string"},
+          "report_file": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

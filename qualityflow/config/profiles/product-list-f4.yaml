@@ -1,0 +1,131 @@
+version: 1
+id: product-list-f4-layered-verification
+module: product-list
+description: 产品列表 F4 分层验证、业务 Oracle 与验证范围登记配置
+mode_default: evidence-check
+repository:
+  path: E:\proptest\prop_new
+  expected_remote_host: cnb.cool
+risk_layers:
+  P0: [L0, L1, L2, L3, L4, L5]
+  P1: [L0, L1, L2, L3, L4]
+  P2: [L0, L1, L4-lite]
+  P3: [L0-lite]
+source_checks:
+  VER-003: ui
+  VER-004: api
+  VER-005: db
+  VER-006: file
+  VER-007: permission
+  VER-008: concurrency
+environment:
+  forbid_production: true
+  freshness_hours: 24
+  required_services: [backend, frontend, mysql]
+  database_readonly_required: true
+  current_environment_recheck_required: true
+accounts:
+  matrix_required: true
+  secret_storage: external-reference-only
+  permission_model: menu-only
+  required_roles:
+    - product-admin
+    - no-permission
+  deferred_checks:
+    - id: D-PRD-001
+      account_scope: no-concurrency-harness
+      scope: product-delete-versus-binding-race
+      status: deferred-not-verified
+      validate_in: real-scenario-acceptance
+      note: 当前没有并发压测工具链；删除与部件绑定/出货并发交错的实际数据库行为在真实场景确认，不得记为通过。
+data_policy:
+  readonly_same_database_instance_allowed: true
+  readonly_requires_separate_principal: true
+  readonly_probe_template: ../../templates/f4/db-readonly-probe.sql
+  isolation_id_pattern: QF4_<yyyyMMddTHHmmss>_<short-run>
+  seed_plan_template: ../../templates/f4/data-isolation-cleanup-plan.md
+  cleanup_requires_dry_run: true
+  cleanup_requires_id_manifest: true
+  allow_global_clear: false
+  cleanup_covers_external_files: false
+preflight:
+  require_g3_pass: true
+  require_clean_worktree_for_formal_pass: true
+  require_current_commit: true
+  require_current_environment: true
+  require_account_matrix: true
+  require_readonly_database: true
+  require_seed_isolation_cleanup: true
+  historical_evidence_usable_as_current: false
+  required_f1_artifacts:
+    - test-plan.md
+    - data-plan.md
+    - contracts/api-contracts.md
+    - contracts/permission-matrix.json
+  template_integrity:
+    required: false
+    baseline_file: ../f4/product-list-template-baseline.json
+    require_approved_baseline: false
+oracle_policy:
+  source: ../oracles/product-list-oracles.json
+  required_ids: [PRD-LIST-01, PRD-DETAIL-01, PRD-DELETE-01, PRD-AUTH-01]
+  optional_ids:
+    - PRD-PAGE-01
+    - PRD-SORT-01
+    - PRD-RETURN-01
+  require_all_required_assertions: true
+  require_current_evidence: true
+  redline_ids: [PRD-DELETE-01, PRD-AUTH-01]
+  require_ui_api_db_file_permission_evidence: true
+  blocked_maps_to: unconfirmed
+defect_policy:
+  accepted_classes:
+    - real-defect
+    - requirement-gap
+    - environment-issue
+    - test-defect
+    - data-issue
+    - tool-error
+    - pending-confirmation
+    - accepted-risk
+  closed_statuses: [resolved, false-positive, duplicate, accepted-risk, no-fix]
+  block_unclosed_priorities: [P0, P1]
+  require_classification_for_every_failure: true
+manual_acceptance:
+  required: true
+  signoff_required: false
+  require_current_evidence: true
+  note: 人工签字环节已移除；本节只登记验证范围与延期项，G4 结论由测试证据决定。
+deferred_validations:
+  - id: D-PRD-001
+    title: 删除与部件绑定并发竞争
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前只验证单线程删除的阻断与历史保留；删除与绑定/出货并发交错的实际数据库行为在真实场景确认。
+  - id: D-PRD-002
+    title: 大数据量分页性能与排序稳定性
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: false
+    note: 当前只验证功能正确性与分页集合一致；万级数据下的响应时间和索引执行计划不在本次范围。
+evidence_contract:
+  current_evidence_marker: required
+  run_identity_fields: [run_id, change_id, commit, environment_fingerprint]
+  required_sources: [ui, api, db, permission, concurrency]
+  allow_template_as_evidence: false
+  allow_historical_evidence_as_current: false
+  raw_evidence_required: true
+outputs:
+  stage_dir: stages/f4-layered-verification
+  input_dir: stages/f4-layered-verification/inputs
+  files:
+    verification_report: verification-report.md
+    layers: layers.json
+    oracle_results: oracle-results.json
+    defects: defects.json
+    manual_acceptance: manual-acceptance.json
+    machine_result: result.json
+    human_result: result.md
+    preflight: preflight.json
+    raw: raw

@@ -1,210 +1,343 @@
-import "dotenv/config";
-import mysql from "mysql2/promise";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { chromium } from "playwright";
+import { ReturnF4Context, must, requestId } from "./return-f4-utils.js";
 
-const outDir = process.env.RETURN_NOTE_EVIDENCE_DIR ?? "E:/proptest/qualityflow/runs/ORDER-F4-REAL-001/20261126-114111-00a6df7-01/evidence/return-delivery-note";
-const base = `${process.env.APP_BASE_URL!.replace(/\/$/, "")}${process.env.APP_API_PREFIX ?? "/prod-api"}`;
-const log: any[] = [];
-const results: any = { runAt: new Date().toISOString(), baseUrl: base, account: process.env.APP_LOGIN_USER, seedPrefix: "AUTO-DN-", checks: {}, fixtures: [], calls: log };
-const db = await mysql.createConnection({ host: process.env.QF_ORDER_DB_READONLY_HOST, port: Number(process.env.QF_ORDER_DB_READONLY_PORT), user: process.env.QF_ORDER_DB_READONLY_USER, password: process.env.QF_ORDER_DB_READONLY_PASSWORD, database: process.env.QF_ORDER_DB_READONLY_NAME });
-const claimedProducts = new Set<number>();
-const api = async (method: string, endpoint: string, payload?: unknown) => {
-  const response = await fetch(`${base}${endpoint}`, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: payload === undefined ? undefined : JSON.stringify(payload) });
-  const raw = await response.text(); let body: any; try { body = JSON.parse(raw); } catch { body = { raw: raw.slice(0, 500) }; }
-  log.push({ method, endpoint, httpStatus: response.status, code: body.code ?? null, outcome: body.data?.outcome ?? null, data: body.data ?? null, msg: body.msg ?? null });
-  return { response, body };
-};
-let token = "";
-const must = (condition: unknown, message: string) => { if (!condition) throw new Error(message); };
-const value = (res: any, label: string) => { must(res.response.ok && res.body.code === 200, `${label} 失败：HTTP ${res.response.status} code=${res.body.code} ${res.body.msg ?? ""}`); return res.body.data ?? (Array.isArray(res.body.rows) && typeof res.body.total === "number" ? res.body : undefined); };
-const parseJson = (input: any) => typeof input === "string" ? JSON.parse(input) : input;
-const ro = async (sql: string, params: unknown[] = []) => (await db.execute(sql, params))[0] as any[];
-const request = () => randomUUID();
-async function createFixture(label: string) {
-  const candidate = results.safeAutoProducts.find((row: any) => !claimedProducts.has(Number(row.product_id)));
-  must(candidate, "没有可安全复用的 AUTO 前缀且未受付产品；禁止选择或改造真实业务产品");
-  const no = String(candidate.manufacturing_no);
-  const productId = Number(candidate.product_id);
-  claimedProducts.add(productId);
-  const madeBatch = value(await api("POST", "/prop/reception/batches", { requestId: request() }), `创建受付批次-${label}`);
-  const batchId = Number(madeBatch.id);
-  const packages = await ro("SELECT package_id FROM prop_reception_package WHERE batch_id=? AND package_no=1", [batchId]);
-  must(packages.length === 1, `批次 ${batchId} 的首个包装未找到`);
-  const rec = value(await api("POST", `/prop/reception/batches/${batchId}/first-reception`, { requestId: request(), packageId: packages[0].package_id, manufacturingNo: no, companyName: `AUTO-DN 公司-${label}`, recipientName: `AUTO-DN 支店-${label}`, postalText: "1000001", address: `AUTO-DN 地址-${label}` }), `创建首台受付-${label}`);
-  const receptionId = Number(rec.id);
-  value(await api("PUT", `/prop/reception/receptions/${receptionId}/fields/plan`, { value: "return" }), `设置返送计划-${label}`);
-  const created = value(await api("POST", `/prop/return/batches/${batchId}/preparations`, { requestId: request(), receptionIds: [receptionId], carrier: "yamato", shipDate: "2026-11-26", boxCount: 1, trackingNumbers: [] }), `创建返送-${label}`);
-  const fixture = { label, manufacturingNo: no, productId, batchId, receptionId, returnId: Number(created.returnId) };
-  results.fixtures.push(fixture);
-  return fixture;
+const ctx = new ReturnF4Context();
+const expected = [
+  ["RET-STATE-01-A1", "首次确认后返送状态由 preparing 变为 shipped", "api"],
+  ["RET-STATE-01-A2", "重复确认不新增返送记录和明细", "db"],
+  ["RET-STATE-01-A3", "返送确认人和确认时间非空", "db"],
+  ["RET-STATE-01-A4", "确认前后产品集合一致", "db"],
+  ["RET-STATE-01-A5", "納品書 prepare 默认取当前返送", "api"],
+  ["RET-STATE-01-A6", "不存在或跨批次返送被拒绝且无副作用", "api"],
+  ["RET-FILE-01-A1", "文件绑定正确 return_id", "db"],
+  ["RET-FILE-01-A2", "file_type 合法且版本单调递增", "db"],
+  ["RET-FILE-01-A3", "request_id、payload_hash、template_version 非空", "db"],
+  ["RET-FILE-01-A4", "相同请求幂等且不新增版本", "db"],
+  ["RET-FILE-01-A5", "版本快照生成后内容冻结", "db"],
+  ["RET-FILE-01-A6", "历史接口列出全部版本且旧版 PDF 可下载", "file"],
+  ["RET-FILE-01-A7", "过期源数据拒绝出文件且无半成品", "db"],
+  ["RET-FILE-01-A8", "納品書 PDF 可打开且关键字段与数据库一致", "file"],
+  ["RET-FILE-01-A9", "面单 XLSX 可打开且承运商、箱数和收件信息匹配", "file"],
+  ["RET-FILE-01-A10", "返送详情页面可访问并展示納品書与送り状入口", "ui"],
+];
+
+function add(id: string, title: string, source: string, passed: boolean, message: string, evidenceRef: string) {
+  ctx.add({ assertion_id: id, title, source, status: passed ? "passed" : "failed", message, evidence_ref: evidenceRef });
 }
-async function main() {
-  must(process.env.APP_LOGIN_USER === "admin" && process.env.QF_ORDER_DB_READONLY_USER === "qf_order_ro", "账号配置与已确认的 admin / qf_order_ro 不符");
-  const login = await api("POST", "/login", { username: process.env.APP_LOGIN_USER, password: process.env.APP_LOGIN_PASSWORD });
-  must(login.body.code === 200 && login.body.token, `登录失败 code=${login.body.code} ${login.body.msg ?? ""}`);
-  token = login.body.token;
-  const [identity] = await ro("SELECT CURRENT_USER() currentUser, DATABASE() dbName, VERSION() version");
-  must(identity.dbName === process.env.QF_ORDER_DB_READONLY_NAME, "只读连接目标库不符");
-  results.database = { user: process.env.QF_ORDER_DB_READONLY_USER, currentUser: identity.currentUser, database: identity.dbName, version: identity.version };
-  results.seedPreflight = await ro("SELECT p.profile_id,p.part_type,p.status,v.number_prefix FROM prop_part_profile p JOIN prop_part_profile_version v ON v.version_id=p.current_version_id WHERE p.profile_id IN (18,19)");
-  results.productSequence = await ro("SELECT sequence_id,next_value FROM prop_product_sequence WHERE sequence_id=1");
-  results.productMax = await ro("SELECT MAX(CAST(SUBSTRING(m_no,2) AS UNSIGNED)) maxM FROM prop_product WHERE m_no REGEXP '^M[0-9]+$'");
-  results.receptionSequences = await ro("SELECT sequence_scope,sequence_year,last_used_value FROM prop_fulfillment_sequence WHERE sequence_scope IN ('reception_id','reception_batch','reception_small') ORDER BY sequence_scope,sequence_year");
-  results.deliveryNoteTemplateConfig = await ro("SELECT config_key,config_value FROM sys_config WHERE LOWER(config_key)=LOWER('prop.returnDeliveryNote.template')");
-  results.latestIntakeBatches = await ro("SELECT batch_id,profile_id,total_count,success_count,skip_count,failure_count FROM prop_intake_batch ORDER BY batch_id DESC LIMIT 6");
-  results.safeAutoProducts = await ro("SELECT p.product_id,p.manufacturing_no,p.m_no FROM prop_product p WHERE p.active_manufacturing_no IS NOT NULL AND p.deleted_time IS NULL AND p.manufacturing_no LIKE 'AUTO-%' AND NOT EXISTS (SELECT 1 FROM prop_reception r WHERE r.product_id=p.product_id) AND NOT EXISTS (SELECT 1 FROM prop_shipment_product sp WHERE sp.product_id=p.product_id) ORDER BY p.product_id LIMIT 10");
-  results.safeAutoProductRelations = await ro("SELECT p.product_id,p.manufacturing_no,(SELECT COUNT(*) FROM prop_product_order_relation r WHERE r.product_id=p.product_id) orderRefs,(SELECT COUNT(*) FROM prop_shipment_reservation sr WHERE sr.product_id=p.product_id) reservationRefs,(SELECT COUNT(*) FROM prop_return_item ri WHERE ri.product_id=p.product_id) returnRefs FROM prop_product p WHERE p.active_manufacturing_no IS NOT NULL AND p.deleted_time IS NULL AND p.manufacturing_no LIKE 'AUTO-%' AND NOT EXISTS (SELECT 1 FROM prop_reception r WHERE r.product_id=p.product_id) AND NOT EXISTS (SELECT 1 FROM prop_shipment_product sp WHERE sp.product_id=p.product_id) ORDER BY p.product_id LIMIT 10");
-  const before = await ro("SELECT (SELECT COUNT(*) FROM prop_return) returnsCount,(SELECT COUNT(*) FROM prop_return_file WHERE file_type='delivery_note') filesCount,(SELECT COUNT(*) FROM prop_return_request WHERE kind='delivery_note') requestsCount");
-  results.beforeCounts = before[0];
-  if (process.env.RESUME_RETURN_ID) {
-    const returnId = Number(process.env.RESUME_RETURN_ID);
-    const rows = await ro("SELECT r.return_id,r.batch_id,r.status,i.reception_id,i.product_id FROM prop_return r JOIN prop_return_item i ON i.return_id=r.return_id WHERE r.return_id=?", [returnId]);
-    must(rows.length === 1, `恢复返送 ${returnId} 不唯一`);
-    const preparing = { label: "PREP-RESUME", manufacturingNo: "AUTO-DEL01", productId: Number(rows[0].product_id), batchId: Number(rows[0].batch_id), receptionId: Number(rows[0].reception_id), returnId };
-    results.fixtures.push(preparing);
-    const versions = await ro("SELECT file_id,version,snapshot_json FROM prop_return_file WHERE return_id=? AND file_type='delivery_note' ORDER BY version", [returnId]);
-    must((versions.length === 1 && Number(versions[0].version) === 1) || (versions.length === 2 && Number(versions[0].version) === 1 && Number(versions[1].version) === 2), "恢复前提要求已有第一版或连续两版文件");
-    const frozen1 = parseJson(versions[0].snapshot_json);
-    must(frozen1.fields.companyName === "AUTO-DN 公司-改名A", "第一版冻结值与预期不符");
-    results.checks.staleSourceRejectedNoFile = true;
-    results.staleProbeEvidence = "attempt-01-partial.json：旧 sourceToken 请求被拒绝且文件数仍为0，随后生成v1";
-    let secondFileId: number;
-    let frozen2: any;
-    if (versions.length === 1) {
-      const arrival = value(await api("GET", `/prop/reception/batches/${preparing.batchId}/arrival`), "读取批次抬头");
-      value(await api("PUT", `/prop/reception/batches/${preparing.batchId}/arrival`, { arrival: { ...arrival.savedArrival, companyName: "AUTO-DN 公司-改名B", recipientName: "AUTO-DN 支店-改名B" }, packageNote: arrival.packageNote ?? "", revision: arrival.revision }), "第二次变更大番号名称");
-      const fresh = value(await api("GET", `/prop/return-delivery-notes/returns/${returnId}/prepare`), "读取新版准备信息");
-      const createV2 = value(await api("POST", `/prop/return-delivery-notes/returns/${returnId}`, { requestId: request(), revision: fresh.revision, sourceToken: fresh.sourceToken, issueDate: "2026-11-26", overrides: {} }), "生成第二版納品書");
-      secondFileId = Number(createV2.fileId);
-      must(createV2.version === 2, "第二版版本号不为2");
-      const snap2Rows = await ro("SELECT snapshot_json FROM prop_return_file WHERE file_id=? AND return_id=? AND file_type='delivery_note'", [secondFileId, returnId]);
-      must(snap2Rows.length === 1, "第二版数据库记录不存在");
-      frozen2 = parseJson(snap2Rows[0].snapshot_json);
-    } else {
-      secondFileId = Number(versions[1].file_id);
-      frozen2 = parseJson(versions[1].snapshot_json);
+
+async function binary(endpoint: string) {
+  const response = await fetch(`${ctx.apiBase}${endpoint}`, { headers: { Authorization: `Bearer ${ctx.adminToken}` } });
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return {
+    status: response.status,
+    contentType: response.headers.get("content-type") || "",
+    contentDisposition: response.headers.get("content-disposition") || "",
+    bytes,
+  };
+}
+
+function extractPdf(filePath: string) {
+  const script = `from pypdf import PdfReader\nimport json,sys\nr=PdfReader(sys.argv[1])\nt='\\n'.join((p.extract_text() or '') for p in r.pages)\nprint(json.dumps({'pages':len(r.pages),'text':t},ensure_ascii=True))`;
+  return JSON.parse(execFileSync("py", ["-3.11", "-c", script, filePath], { encoding: "utf8" }));
+}
+
+function extractWorkbook(filePath: string) {
+  const script = `import openpyxl,json,sys\nw=openpyxl.load_workbook(sys.argv[1],data_only=True,read_only=True)\nsheets=[]\nfor ws in w.worksheets:\n cells={}\n for row in ws.iter_rows():\n  for c in row:\n   if c.value not in (None,''): cells[c.coordinate]=c.value\n sheets.append({'title':ws.title,'cells':cells})\nprint(json.dumps({'sheets':sheets},ensure_ascii=True,default=str))`;
+  return JSON.parse(execFileSync("py", ["-3.11", "-c", script, filePath], { encoding: "utf8" }));
+}
+
+async function captureUi(batchNo: string, returnNo: string) {
+  const uiDir = path.join(ctx.outDir, "ui");
+  await mkdir(uiDir, { recursive: true });
+  const browser = await chromium.launch({ headless: (process.env.HEADLESS || "true") === "true" });
+  const browserContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await browserContext.addCookies([{ name: "Admin-Token", value: ctx.adminToken, domain: "localhost", path: "/" }]);
+  await browserContext.tracing.start({ screenshots: true, snapshots: true, sources: true });
+  const page = await browserContext.newPage();
+  try {
+    const query = new URLSearchParams({ batchNo });
+    await page.goto(`${ctx.baseUrl}/periodic-inspection/returns?${query}`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(2500);
+    let row = page.locator(".ant-table-row").filter({ hasText: batchNo }).first();
+    let rowVisible = (await row.count()) > 0 && (await row.isVisible().catch(() => false));
+    let reloadAttempts = 0;
+    // 列表首次加载可能返回瞬态接口错误；命中“再読み込み”后重试，缺失时整页刷新。
+    while (!rowVisible && reloadAttempts < 4) {
+      reloadAttempts += 1;
+      const reloadButton = page.getByText("再読み込み", { exact: true }).first();
+      if ((await reloadButton.count()) > 0 && (await reloadButton.isVisible().catch(() => false))) {
+        await reloadButton.click();
+        await page.waitForTimeout(2200);
+      } else {
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.waitForTimeout(2500);
+      }
+      row = page.locator(".ant-table-row").filter({ hasText: batchNo }).first();
+      rowVisible = (await row.count()) > 0 && (await row.isVisible().catch(() => false));
     }
-    must(frozen1.fields.companyName === "AUTO-DN 公司-改名A" && frozen2.fields.companyName === "AUTO-DN 公司-改名B", "新旧版冻结抬头不一致");
-    const history = value(await api("GET", `/prop/return-delivery-notes/returns/${returnId}/history?pageNum=1&pageSize=20`), "读取納品書历史");
-    must(history.total === 2, "历史版本数量不为2");
-    const pdfResp = await fetch(`${base}/prop/return-delivery-notes/returns/${returnId}/versions/${versions[0].file_id}/pdf`, { headers: { Authorization: `Bearer ${token}` } });
-    const pdfBytes = Buffer.from(await pdfResp.arrayBuffer());
-    must(pdfResp.ok && pdfResp.headers.get("content-type")?.includes("application/pdf") && pdfBytes.subarray(0, 5).toString() === "%PDF-", "旧版PDF下载失败或内容无效");
-    await mkdir(path.join(outDir, "pdf"), { recursive: true });
-    await writeFile(path.join(outDir, "pdf", "version-1.pdf"), pdfBytes);
-    results.checks.versionSnapshotsFrozen = true;
-    results.checks.historyAndOldPdf = true;
-    results.versions = { returnId, v1: { fileId: versions[0].file_id, frozenCompany: frozen1.fields.companyName }, v2: { fileId: secondFileId, frozenCompany: frozen2.fields.companyName }, historyTotal: history.total, oldPdfBytes: pdfBytes.length };
-    const shippedRows = await ro("SELECT r.return_id,r.batch_id,r.status,i.reception_id,i.product_id,p.manufacturing_no FROM prop_return r JOIN prop_return_item i ON i.return_id=r.return_id JOIN prop_product p ON p.product_id=i.product_id JOIN prop_reception_batch b ON b.batch_id=r.batch_id WHERE b.company_name='AUTO-DN 公司-SHIPPED' ORDER BY r.return_id DESC LIMIT 1");
-    const shipped = shippedRows.length ? { label: "SHIPPED", manufacturingNo: String(shippedRows[0].manufacturing_no), productId: Number(shippedRows[0].product_id), batchId: Number(shippedRows[0].batch_id), receptionId: Number(shippedRows[0].reception_id), returnId: Number(shippedRows[0].return_id) } : await createFixture("SHIPPED");
-    results.shippedFixture = shipped;
-    if (shippedRows.length && shippedRows[0].status === "preparing") {
-      const prep = value(await api("GET", `/prop/return/${shipped.returnId}`), "读取待寄出返送");
-      value(await api("POST", `/prop/return/${shipped.returnId}/confirm`, { requestId: request(), revision: prep.sheet.revision, trackingNumbers: ["AUTO-DN-TRACK-001"] }), "确认返送寄出");
-    } else if (!shippedRows.length) {
-      const prep = value(await api("GET", `/prop/return/${shipped.returnId}`), "读取待寄出返送");
-      value(await api("POST", `/prop/return/${shipped.returnId}/confirm`, { requestId: request(), revision: prep.sheet.revision, trackingNumbers: ["AUTO-DN-TRACK-001"] }), "确认返送寄出");
+    const listText = (await page.locator("body").innerText()).replace(/\s+/g, " ");
+    let detailOpened = false;
+    let drawerOpened = false;
+    let drawerText = "";
+    if (rowVisible) {
+      await row.locator('a[role="button"]').first().click();
+      await page.waitForTimeout(2000);
+      detailOpened = /\/periodic-inspection\/returns\/\d+/.test(page.url());
+      const returnRow = page.locator(".ant-table-row").filter({ hasText: returnNo }).last();
+      if ((await returnRow.count()) > 0) {
+        const drawerAction = returnRow.locator('button,a[role="button"]').filter({
+          hasText: /返送を続ける|返送を確認|表示|詳細/,
+        }).last();
+        if ((await drawerAction.count()) > 0) {
+          await drawerAction.click();
+          await page.waitForTimeout(1800);
+        }
+      }
+      const drawer = page.locator(".ant-drawer").last();
+      drawerOpened = (await drawer.count()) > 0 && (await drawer.isVisible().catch(() => false));
+      if (drawerOpened) drawerText = (await drawer.innerText()).replace(/\s+/g, " ");
     }
-    const shippedPrepare = value(await api("GET", `/prop/return-delivery-notes/returns/${shipped.returnId}/prepare`), "读取已寄出返送納品書准备信息");
-    must(shippedPrepare.status === "shipped" && shippedPrepare.defaults.companyName === "AUTO-DN 公司-SHIPPED" && shippedPrepare.defaults.recipientName === "AUTO-DN 支店-SHIPPED", "已寄出状态默认抬头或状态不符");
-    results.checks.shippedDefaultsCurrentBatch = true;
-    const absentId = 999999999999;
-    const missingPrepare = await api("GET", `/prop/return-delivery-notes/returns/${absentId}/prepare`);
-    const missingCreate = await api("POST", `/prop/return-delivery-notes/returns/${absentId}`, { requestId: request(), revision: 1, sourceToken: "missing", issueDate: "2026-11-26", overrides: {} });
-    must(missingPrepare.body.code !== 200 && missingCreate.body.code !== 200, "不存在的返送记录应被拒绝");
-    results.checks.nonexistentReturnRejected = true;
-    results.checks.missingBatchRace = "未验证：未删除/破坏关联批次";
-    results.afterCounts = (await ro("SELECT (SELECT COUNT(*) FROM prop_return) returnsCount,(SELECT COUNT(*) FROM prop_return_file WHERE file_type='delivery_note') filesCount,(SELECT COUNT(*) FROM prop_return_request WHERE kind='delivery_note') requestsCount"))[0];
-    results.databaseSnapshot = {
-      returns: await ro("SELECT r.return_id,r.return_no,r.batch_id,r.status,r.revision,b.batch_no,b.company_name,b.recipient_name FROM prop_return r JOIN prop_reception_batch b ON b.batch_id=r.batch_id WHERE b.company_name LIKE 'AUTO-DN 公司-%' ORDER BY r.return_id"),
-      files: await ro("SELECT f.file_id,f.return_id,f.file_type,f.version,f.request_id,f.template_version,JSON_UNQUOTE(JSON_EXTRACT(f.snapshot_json,'$.fields.companyName')) companyName,JSON_UNQUOTE(JSON_EXTRACT(f.snapshot_json,'$.fields.recipientName')) recipientName FROM prop_return_file f JOIN prop_return r ON r.return_id=f.return_id JOIN prop_reception_batch b ON b.batch_id=r.batch_id WHERE b.company_name LIKE 'AUTO-DN 公司-%' AND f.file_type='delivery_note' ORDER BY f.return_id,f.version"),
-      requests: await ro("SELECT q.request_id,q.kind,q.result_id,q.result_kind,q.result_deleted FROM prop_return_request q WHERE q.kind='delivery_note' ORDER BY q.create_time,q.request_id")
+    const detailText = (await page.locator("body").innerText()).replace(/\s+/g, " ");
+    await page.screenshot({ path: path.join(uiDir, "return-file-flow.png"), fullPage: true });
+    return {
+      capturedAt: new Date().toISOString(),
+      url: page.url(),
+      batchNo,
+      returnNo,
+      rowVisible,
+      reloadAttempts,
+      detailOpened,
+      drawerOpened,
+      listContainsBatch: listText.includes(batchNo),
+      detailContainsBatch: detailText.includes(batchNo),
+      detailContainsReturn: detailText.includes(returnNo),
+      drawerContainsReturn: drawerText.includes(returnNo),
+      drawerContainsDeliveryNote: drawerText.includes("納品書"),
+      drawerContainsWaybill: drawerText.includes("送り状"),
+      textHead: (drawerText || detailText).slice(0, 1800),
     };
-    results.status = "partial";
-    results.note = "夹具保留；UI人工输入保留与缺失批次竞态仍需后续见证。";
-    return;
+  } finally {
+    await browserContext.tracing.stop({ path: path.join(uiDir, "return-file-flow-trace.zip") });
+    await browser.close();
   }
-  if (process.env.PREFLIGHT_ONLY === "true") {
-    const absentId = 999999999999;
-    const beforeNegative = await ro("SELECT COUNT(*) fileCount FROM prop_return_file WHERE file_type='delivery_note'");
-    const prepareMissing = await api("GET", `/prop/return-delivery-notes/returns/${absentId}/prepare`);
-    const createMissing = await api("POST", `/prop/return-delivery-notes/returns/${absentId}`, { requestId: request(), revision: 1, sourceToken: "missing-source", issueDate: "2026-11-26", overrides: {} });
-    const afterNegative = await ro("SELECT COUNT(*) fileCount FROM prop_return_file WHERE file_type='delivery_note'");
-    results.nonexistentReturnProbe = { prepareCode: prepareMissing.body.code, createCode: createMissing.body.code, fileCountBefore: beforeNegative[0].fileCount, fileCountAfter: afterNegative[0].fileCount, noFileSideEffect: Number(beforeNegative[0].fileCount) === Number(afterNegative[0].fileCount) };
-    results.afterCounts = (await ro("SELECT (SELECT COUNT(*) FROM prop_product WHERE manufacturing_no LIKE 'PTG-AUTO-DN-%') attemptedProducts,(SELECT COUNT(*) FROM prop_reception_batch) receptionBatches,(SELECT COUNT(*) FROM prop_reception) receptions,(SELECT COUNT(*) FROM prop_return) returnsCount,(SELECT COUNT(*) FROM prop_return_file WHERE file_type='delivery_note') filesCount,(SELECT COUNT(*) FROM prop_return_request WHERE kind='delivery_note') requestsCount"))[0];
-    results.status = results.nonexistentReturnProbe.prepareCode !== 200 && results.nonexistentReturnProbe.createCode !== 200 && results.nonexistentReturnProbe.noFileSideEffect ? "preflight_complete_with_negative_probe" : "negative_probe_failed";
-    return;
-  }
-
-  const preparing = await createFixture("PREP");
-  const initial = value(await api("GET", `/prop/return-delivery-notes/returns/${preparing.returnId}/prepare`), "准备返送納品書");
-  must(initial.defaults.companyName === `AUTO-DN 公司-PREP` && initial.defaults.recipientName === `AUTO-DN 支店-PREP`, "准备中抬头未分别使用受付批次现值");
-  const staleCommand = { requestId: request(), revision: initial.revision, sourceToken: initial.sourceToken, issueDate: "2026-11-26", overrides: { companyName: "AUTO-DN 用户输入保留" } };
-  const arrival = value(await api("GET", `/prop/reception/batches/${preparing.batchId}/arrival`), "读取批次抬头");
-  const updatedArrival = { ...arrival.savedArrival, companyName: "AUTO-DN 公司-改名A", recipientName: "AUTO-DN 支店-改名A" };
-  value(await api("PUT", `/prop/reception/batches/${preparing.batchId}/arrival`, { arrival: updatedArrival, packageNote: arrival.packageNote ?? "", revision: arrival.revision }), "变更大番号名称");
-  const stale = await api("POST", `/prop/return-delivery-notes/returns/${preparing.returnId}`, staleCommand);
-  must(stale.body.code !== 200, "过期 sourceToken 未被拒绝");
-  const afterStale = await ro("SELECT COUNT(*) filesCount FROM prop_return_file WHERE return_id=? AND file_type='delivery_note'", [preparing.returnId]);
-  must(Number(afterStale[0].filesCount) === 0, "过期 sourceToken 产生了文件副作用");
-  results.checks.staleSourceRejectedNoFile = true;
-  const fresh1 = value(await api("GET", `/prop/return-delivery-notes/returns/${preparing.returnId}/prepare`), "刷新准备信息");
-  must(fresh1.defaults.companyName === "AUTO-DN 公司-改名A" && fresh1.defaults.recipientName === "AUTO-DN 支店-改名A", "改名后准备中默认抬头不匹配");
-  const createV1 = value(await api("POST", `/prop/return-delivery-notes/returns/${preparing.returnId}`, { requestId: request(), revision: fresh1.revision, sourceToken: fresh1.sourceToken, issueDate: "2026-11-26", overrides: {} }), "生成第一版納品書");
-  must(createV1.version === 1, "第一版版本号不是1");
-  const snap1 = await ro("SELECT file_id,version,request_id,snapshot_json FROM prop_return_file WHERE file_id=? AND return_id=? AND file_type='delivery_note'", [createV1.fileId, preparing.returnId]);
-  must(snap1.length === 1 && parseJson(snap1[0].snapshot_json).fields.companyName === "AUTO-DN 公司-改名A", "第一版数据库冻结快照不符");
-  const arrival2 = value(await api("GET", `/prop/reception/batches/${preparing.batchId}/arrival`), "再次读取批次抬头");
-  value(await api("PUT", `/prop/reception/batches/${preparing.batchId}/arrival`, { arrival: { ...arrival2.savedArrival, companyName: "AUTO-DN 公司-改名B", recipientName: "AUTO-DN 支店-改名B" }, packageNote: arrival2.packageNote ?? "", revision: arrival2.revision }), "再次变更大番号名称");
-  const fresh2 = value(await api("GET", `/prop/return-delivery-notes/returns/${preparing.returnId}/prepare`), "读取新版默认抬头");
-  const createV2 = value(await api("POST", `/prop/return-delivery-notes/returns/${preparing.returnId}`, { requestId: request(), revision: fresh2.revision, sourceToken: fresh2.sourceToken, issueDate: "2026-11-26", overrides: {} }), "生成第二版納品書");
-  const snap2 = await ro("SELECT file_id,version,snapshot_json FROM prop_return_file WHERE file_id=? AND return_id=? AND file_type='delivery_note'", [createV2.fileId, preparing.returnId]);
-  must(createV2.version === 2 && snap2.length === 1, "第二版未产生或版本不符");
-  const frozen1 = parseJson(snap1[0].snapshot_json);
-  const frozen2 = parseJson(snap2[0].snapshot_json);
-  must(frozen1.fields.companyName === "AUTO-DN 公司-改名A" && frozen2.fields.companyName === "AUTO-DN 公司-改名B", "新旧版本冻结抬头发生漂移或未更新");
-  const history = value(await api("GET", `/prop/return-delivery-notes/returns/${preparing.returnId}/history?pageNum=1&pageSize=20`), "读取納品書历史");
-  must(history.total === 2, "历史版本数量不为2");
-  const pdfResp = await fetch(`${base}/prop/return-delivery-notes/returns/${preparing.returnId}/versions/${createV1.fileId}/pdf`, { headers: { Authorization: `Bearer ${token}` } });
-  const pdfBytes = Buffer.from(await pdfResp.arrayBuffer());
-  must(pdfResp.ok && pdfResp.headers.get("content-type")?.includes("application/pdf") && pdfBytes.subarray(0, 5).toString() === "%PDF-", "旧版PDF下载失败或内容无效");
-  await mkdir(path.join(outDir, "pdf"), { recursive: true });
-  await writeFile(path.join(outDir, "pdf", "version-1.pdf"), pdfBytes);
-  results.checks.preparingDefaultsCurrentBatch = true;
-  results.checks.versionSnapshotsFrozen = true;
-  results.checks.historyAndOldPdf = true;
-  results.versions = { returnId: preparing.returnId, v1: { fileId: createV1.fileId, frozenCompany: frozen1.fields.companyName }, v2: { fileId: createV2.fileId, frozenCompany: frozen2.fields.companyName }, historyTotal: history.total, oldPdfBytes: pdfBytes.length };
-
-  const shipped = await createFixture("SHIPPED");
-  const prep = value(await api("GET", `/prop/return/${shipped.returnId}`), "读取待寄出返送");
-  value(await api("POST", `/prop/return/${shipped.returnId}/confirm`, { requestId: request(), revision: prep.sheet.revision, trackingNumbers: ["AUTO-DN-TRACK-001"] }), "确认返送寄出");
-  const shippedPrepare = value(await api("GET", `/prop/return-delivery-notes/returns/${shipped.returnId}/prepare`), "已寄出返送准备納品書");
-  must(shippedPrepare.status === "shipped" && shippedPrepare.defaults.companyName === "AUTO-DN 公司-SHIPPED" && shippedPrepare.defaults.recipientName === "AUTO-DN 支店-SHIPPED", "已寄出状态默认抬头或状态不符");
-  results.checks.shippedDefaultsCurrentBatch = true;
-  results.shippedFixture = shipped;
-
-  const nonexistentId = 999999999999;
-  const missingPrepare = await api("GET", `/prop/return-delivery-notes/returns/${nonexistentId}/prepare`);
-  must(missingPrepare.body.code !== 200, "不存在的返送记录准备接口应失败");
-  const missingCreate = await api("POST", `/prop/return-delivery-notes/returns/${nonexistentId}`, { requestId: request(), revision: 1, sourceToken: "missing", issueDate: "2026-11-26", overrides: {} });
-  must(missingCreate.body.code !== 200, "不存在的返送记录生成接口应失败");
-  results.checks.nonexistentReturnRejected = true;
-  results.checks.missingBatchRace = "未验证：不删除/破坏关联批次；本地真实业务数据无安全缺失批次夹具";
-  const after = await ro("SELECT (SELECT COUNT(*) FROM prop_return) returnsCount,(SELECT COUNT(*) FROM prop_return_file WHERE file_type='delivery_note') filesCount,(SELECT COUNT(*) FROM prop_return_request WHERE kind='delivery_note') requestsCount");
-  results.afterCounts = after[0];
-  const requestRows = await ro("SELECT request_id,kind,result_id,result_kind,result_deleted FROM prop_return_request WHERE request_id IN (?)", [log.filter(x => x.method === "POST" && x.endpoint.includes("return-delivery-notes/returns/")).map(x => x.endpoint)]).catch(() => []);
-  results.checks = { ...results.checks, apiLogin: true, readonlyDbConnected: true, requestRowsQueried: requestRows.length };
-  results.status = "partial";
-  results.note = "脚本只使用业务API写入隔离夹具及只读数据库断言；夹具按用户要求保留。L3输入保留需UI见证，缺失批次竞态需安全隔离库。";
 }
-try { await main(); }
-catch (error) { results.status = "blocked_or_failed"; results.error = String(error); }
-finally {
-  await mkdir(outDir, { recursive: true });
-  await writeFile(path.join(outDir, "runtime-result.json"), JSON.stringify(results, null, 2), "utf8");
-  await writeFile(path.join(outDir, "api-call-log.json"), JSON.stringify(log, null, 2), "utf8");
-  await db.end();
-  console.log(JSON.stringify({ status: results.status, checks: results.checks, fixtures: results.fixtures, shippedFixture: results.shippedFixture, error: results.error, evidence: outDir }, null, 2));
+
+function asJson(value: any) {
+  return typeof value === "string" ? JSON.parse(value) : value;
+}
+
+function itemIds(rows: any[]) {
+  return rows.map((row) => Number(row.reception_id)).sort((a, b) => a - b);
+}
+
+let status: "passed" | "failed" | "blocked_or_failed" = "failed";
+let detail: any = null;
+
+try {
+  await ctx.init();
+  const main = await ctx.createFixture("FILE", { createReturn: true, carrier: "sagawa", shipDate: "2026-12-04" });
+  const cross = await ctx.createFixture("CROSS", { createReturn: false });
+
+  const initial = ctx.value(await ctx.api("GET", `/prop/return-delivery-notes/returns/${main.returnId}/prepare`), "读取准备信息");
+  const itemsBefore = await ctx.ro<any>("SELECT reception_id,product_id FROM prop_return_item WHERE return_id=? ORDER BY reception_id", [main.returnId]);
+  const requestsBeforeReject = await ctx.ro<any>("SELECT request_id FROM prop_return_request ORDER BY request_id");
+  const crossReject = await ctx.api("PUT", `/prop/return/${main.returnId}/preparation`, {
+    requestId: requestId(), revision: initial.revision, receptionIds: [cross.receptionId], carrier: "sagawa",
+    shipDate: "2026-12-04", boxCount: 1, trackingNumbers: [],
+  });
+  const missingReject = await ctx.api("PUT", `/prop/return/${main.returnId}/preparation`, {
+    requestId: requestId(), revision: initial.revision, receptionIds: [999999999999], carrier: "sagawa",
+    shipDate: "2026-12-04", boxCount: 1, trackingNumbers: [],
+  });
+  const itemsAfterReject = await ctx.ro<any>("SELECT reception_id,product_id FROM prop_return_item WHERE return_id=? ORDER BY reception_id", [main.returnId]);
+  const requestsAfterReject = await ctx.ro<any>("SELECT request_id FROM prop_return_request ORDER BY request_id");
+  const noPartialWrite = JSON.stringify(itemsBefore) === JSON.stringify(itemsAfterReject)
+    && JSON.stringify(requestsBeforeReject) === JSON.stringify(requestsAfterReject);
+  const crossRejected = crossReject.code !== 200 || crossReject.data?.outcome === "rejected";
+  const missingRejected = missingReject.code !== 200 || missingReject.data?.outcome === "rejected";
+
+  const v1Command = {
+    requestId: requestId(), revision: initial.revision, sourceToken: initial.sourceToken,
+    issueDate: "2026-12-04", overrides: {},
+  };
+  const v1 = ctx.value(await ctx.api("POST", `/prop/return-delivery-notes/returns/${main.returnId}`, v1Command), "生成納品書 v1");
+  const fileCountAfterV1 = Number((await ctx.ro<any>("SELECT COUNT(*) count FROM prop_return_file WHERE return_id=? AND file_type='delivery_note'", [main.returnId]))[0].count);
+  const replay = ctx.value(await ctx.api("POST", `/prop/return-delivery-notes/returns/${main.returnId}`, v1Command), "重放納品書 v1");
+  const fileCountAfterReplay = Number((await ctx.ro<any>("SELECT COUNT(*) count FROM prop_return_file WHERE return_id=? AND file_type='delivery_note'", [main.returnId]))[0].count);
+
+  const fileV1Rows = await ctx.ro<any>(`SELECT file_id,return_id,file_type,version,request_id,payload_hash,template_key,template_version,snapshot_json
+    FROM prop_return_file WHERE file_id=? AND return_id=?`, [v1.fileId, main.returnId]);
+  must(fileV1Rows.length === 1, "納品書 v1 数据库记录不存在");
+  const snapshotV1 = asJson(fileV1Rows[0].snapshot_json);
+
+  const arrival = ctx.value(await ctx.api("GET", `/prop/reception/batches/${main.batchId}/arrival`), "读取大番号抬头");
+  const updatedName = "AUTO-DN 公司-冻结B";
+  const updatedRecipient = "AUTO-DN 支店-冻结B";
+  ctx.value(await ctx.api("PUT", `/prop/reception/batches/${main.batchId}/arrival`, {
+    arrival: { ...arrival.savedArrival, companyName: updatedName, recipientName: updatedRecipient },
+    packageNote: arrival.packageNote ?? "", revision: arrival.revision,
+  }), "修改大番号抬头");
+
+  const fileCountBeforeStale = Number((await ctx.ro<any>("SELECT COUNT(*) count FROM prop_return_file WHERE return_id=? AND file_type='delivery_note'", [main.returnId]))[0].count);
+  const stale = await ctx.api("POST", `/prop/return-delivery-notes/returns/${main.returnId}`, {
+    requestId: requestId(), revision: initial.revision, sourceToken: initial.sourceToken,
+    issueDate: "2026-12-04", overrides: {},
+  });
+  const fileCountAfterStale = Number((await ctx.ro<any>("SELECT COUNT(*) count FROM prop_return_file WHERE return_id=? AND file_type='delivery_note'", [main.returnId]))[0].count);
+
+  const fresh = ctx.value(await ctx.api("GET", `/prop/return-delivery-notes/returns/${main.returnId}/prepare`), "刷新准备信息");
+  const v2 = ctx.value(await ctx.api("POST", `/prop/return-delivery-notes/returns/${main.returnId}`, {
+    requestId: requestId(), revision: fresh.revision, sourceToken: fresh.sourceToken,
+    issueDate: "2026-12-04", overrides: {},
+  }), "生成納品書 v2");
+  const noteFiles = await ctx.ro<any>(`SELECT file_id,return_id,file_type,version,request_id,payload_hash,template_key,template_version,snapshot_json
+    FROM prop_return_file WHERE return_id=? AND file_type='delivery_note' ORDER BY version`, [main.returnId]);
+  const snapshotV2 = asJson(noteFiles.find((row) => Number(row.file_id) === Number(v2.fileId))?.snapshot_json || "{}");
+  const history = ctx.value(await ctx.api("GET", `/prop/return-delivery-notes/returns/${main.returnId}/history?pageNum=1&pageSize=20`), "读取納品書历史");
+  const oldPdf = await binary(`/prop/return-delivery-notes/returns/${main.returnId}/versions/${v1.fileId}/pdf`);
+  must(oldPdf.status === 200 && oldPdf.contentType.includes("application/pdf"), `旧 PDF 下载失败：${oldPdf.status}`);
+
+  const waybillPrep = ctx.value(await ctx.api("GET", `/prop/return/${main.returnId}/waybill-source`), "准备面单");
+  const waybill = ctx.value(await ctx.api("POST", `/prop/return/${main.returnId}/waybill-versions`, {
+    requestId: requestId(), carrier: "sagawa", issueDate: waybillPrep.issueDate,
+    members: [{ returnId: main.returnId, returnNo: main.returnNo, revision: waybillPrep.revision, sourceToken: waybillPrep.sourceToken, copies: 1, edits: {} }],
+  }), "生成面单");
+  const waybillRows = await ctx.ro<any>(`SELECT file_id,return_id,file_type,version,request_id,payload_hash,template_key,template_version,snapshot_json
+    FROM prop_return_file WHERE file_id=? AND return_id=?`, [waybill.members?.[0]?.fileId, main.returnId]);
+  must(waybillRows.length === 1, "面单数据库记录不存在");
+  const waybillSnapshot = asJson(waybillRows[0].snapshot_json);
+  const xlsx = await binary(`/prop/return/waybills/requests/${waybill.requestId}/workbook`);
+  must(xlsx.status === 200 && xlsx.contentType.includes("spreadsheetml.sheet"), `面单下载失败：${xlsx.status}`);
+
+  const filesDir = path.join(ctx.outDir, "files");
+  await mkdir(filesDir, { recursive: true });
+  const pdfPath = path.join(filesDir, "delivery-note-v1.pdf");
+  const xlsxPath = path.join(filesDir, "waybill-sagawa-v1.xlsx");
+  await writeFile(pdfPath, oldPdf.bytes);
+  await writeFile(xlsxPath, xlsx.bytes);
+  const pdf = extractPdf(pdfPath);
+  const workbook = extractWorkbook(xlsxPath);
+
+  const ui = await captureUi(main.batchNo, main.returnNo);
+  const uiRef = await ctx.write("ui/return-file-flow.json", ui);
+
+  const prepIds = (initial.products || []).map((row: any) => Number(row.receptionId)).sort((a: number, b: number) => a - b);
+  const beforeIds = itemIds(itemsBefore);
+  const confirmPayload = { requestId: requestId(), revision: fresh.revision, trackingNumbers: ["AUTO-DN-TRACK-001"] };
+  const firstConfirm = await ctx.api("POST", `/prop/return/${main.returnId}/confirm`, confirmPayload);
+  must(firstConfirm.code === 200 && firstConfirm.data?.outcome === "saved", `确认返送失败：${firstConfirm.code}/${firstConfirm.data?.outcome}`);
+  const countsSql = `SELECT
+    (SELECT COUNT(*) FROM prop_return WHERE return_id=?) returnsCount,
+    (SELECT COUNT(*) FROM prop_return_item WHERE return_id=?) itemsCount,
+    (SELECT COUNT(*) FROM prop_return_file WHERE return_id=? AND file_type='mail') mailFiles,
+    (SELECT COUNT(*) FROM prop_return_file WHERE return_id=?) totalFiles,
+    (SELECT COUNT(*) FROM prop_return_request WHERE result_id=? OR request_id IN (SELECT request_id FROM prop_return_file WHERE return_id=?)) requestsCount`;
+  const afterFirst = (await ctx.ro<any>(countsSql, [main.returnId, main.returnId, main.returnId, main.returnId, main.returnId, main.returnId]))[0];
+  const duplicateConfirm = await ctx.api("POST", `/prop/return/${main.returnId}/confirm`, confirmPayload);
+  const afterDuplicate = (await ctx.ro<any>(countsSql, [main.returnId, main.returnId, main.returnId, main.returnId, main.returnId, main.returnId]))[0];
+  const secondRequest = await ctx.api("POST", `/prop/return/${main.returnId}/confirm`, {
+    requestId: requestId(), revision: fresh.revision, trackingNumbers: ["AUTO-DN-TRACK-002"],
+  });
+  const afterSecondRequest = (await ctx.ro<any>(countsSql, [main.returnId, main.returnId, main.returnId, main.returnId, main.returnId, main.returnId]))[0];
+  const returnState = (await ctx.ro<any>("SELECT status,revision,confirmed_at,confirmed_by FROM prop_return WHERE return_id=?", [main.returnId]))[0];
+  const itemsAfterConfirm = await ctx.ro<any>("SELECT reception_id,product_id FROM prop_return_item WHERE return_id=? ORDER BY reception_id", [main.returnId]);
+  const afterIds = itemIds(itemsAfterConfirm);
+  const preparedAfter = ctx.value(await ctx.api("GET", `/prop/return-delivery-notes/returns/${main.returnId}/prepare`), "读取确认后准备信息");
+
+  const pdfCompact = String(pdf.text || "").replace(/\s+/g, "");
+  const firstSheet = workbook.sheets?.[0];
+  const xlsxCells = firstSheet?.cells || {};
+  const xlsxText = Object.values(xlsxCells).map((value: any) => String(value)).join("\n");
+  const carrierMatched = waybillSnapshot.carrier === "sagawa" && String(waybillRows[0].template_key).toLowerCase().includes("sagawa");
+  const boxMatched = Number(xlsxCells.K3) === Number(waybillSnapshot.fields?.boxCount ?? 1);
+  const waybillCompany = String(waybillSnapshot.fields?.companyName || "");
+  const waybillRecipient = String(waybillSnapshot.fields?.recipientName || "");
+  const waybillAddress = String(waybillSnapshot.fields?.address || "");
+  const recipientMatched = xlsxText.includes(waybillCompany) && xlsxText.includes(waybillRecipient)
+    && xlsxText.includes(waybillAddress)
+    && xlsxText.includes(String(waybillSnapshot.products?.[0]?.manufacturingNo || main.manufacturingNo));
+  const compact = (value: unknown) => String(value || "").replace(/\s+/g, "");
+  const pdfMatched = Number(pdf.pages) === 1
+    && pdfCompact.includes(compact(snapshotV1.returnNo))
+    && pdfCompact.includes(compact(snapshotV1.fields?.companyName))
+    && pdfCompact.includes(compact(snapshotV1.fields?.recipientName))
+    && pdfCompact.includes(compact(snapshotV1.products?.[0]?.manufacturingNo || main.manufacturingNo));
+
+  const dbRef = await ctx.write("file-db-snapshots.json", {
+    main, cross, initial, itemsBefore, itemsAfterReject, requestsBeforeReject, requestsAfterReject,
+    crossReject: { status: crossReject.status, code: crossReject.code, outcome: crossReject.data?.outcome },
+    missingReject: { status: missingReject.status, code: missingReject.code, outcome: missingReject.data?.outcome },
+    v1: { response: v1, file: fileV1Rows[0], snapshot: snapshotV1 },
+    replay: { response: replay, fileCountAfterV1, fileCountAfterReplay },
+    v2: { response: v2, snapshot: snapshotV2 },
+    noteFiles: noteFiles.map((row) => ({ file_id: row.file_id, return_id: row.return_id, file_type: row.file_type, version: row.version, request_id: row.request_id, payload_hash: row.payload_hash, template_key: row.template_key, template_version: row.template_version })),
+    history, stale: { status: stale.status, code: stale.code, outcome: stale.data?.outcome, fileCountBeforeStale, fileCountAfterStale },
+    waybill: { response: waybill, file: waybillRows[0], snapshot: waybillSnapshot },
+    pdf: { pages: pdf.pages, text: pdf.text, file: pdfPath, bytes: oldPdf.bytes.length },
+    xlsx: { file: xlsxPath, bytes: xlsx.bytes.length, workbook },
+    afterFirst, afterDuplicate, afterSecondRequest, returnState,
+    secondRequest: { status: secondRequest.status, code: secondRequest.code, outcome: secondRequest.data?.outcome },
+  });
+  const dbRefPath = `evidence/f4/${ctx.caseId}/file-db-snapshots.json`;
+
+  const versions = noteFiles.map((row) => Number(row.version));
+  const monotonic = versions.length === 2 && versions[0] === 1 && versions[1] === 2;
+  const fieldsComplete = noteFiles.every((row) => row.request_id && row.payload_hash && row.template_version !== null && row.template_version !== undefined);
+  const frozen = snapshotV1.fields?.companyName !== updatedName
+    && snapshotV2.fields?.companyName === updatedName
+    && snapshotV1.fields?.recipientName !== updatedRecipient
+    && snapshotV2.fields?.recipientName === updatedRecipient;
+  const historyAndOldPdf = Number(history.total) === 2 && oldPdf.status === 200 && oldPdf.contentType.includes("application/pdf");
+  const staleRejected = (stale.code !== 200 || stale.data?.outcome === "rejected") && fileCountBeforeStale === fileCountAfterStale;
+  const stateA1 = Array.isArray(initial.products) && initial.status === "preparing" && firstConfirm.code === 200 && returnState.status === "shipped";
+  const stateA2 = duplicateConfirm.code === 200
+    && ["saved", "already_shipped"].includes(String(duplicateConfirm.data?.outcome))
+    && JSON.stringify(afterFirst) === JSON.stringify(afterDuplicate)
+    && JSON.stringify(afterDuplicate) === JSON.stringify(afterSecondRequest)
+    && secondRequest.code === 200 && secondRequest.data?.outcome === "already_shipped";
+  const stateA3 = Boolean(returnState.confirmed_at) && Boolean(returnState.confirmed_by);
+  const stateA4 = JSON.stringify(prepIds) === JSON.stringify(beforeIds) && JSON.stringify(beforeIds) === JSON.stringify(afterIds);
+  const stateA5 = preparedAfter.status === "shipped" && preparedAfter.defaults?.companyName === updatedName && preparedAfter.defaults?.recipientName === updatedRecipient;
+  const stateA6 = crossRejected && missingRejected && noPartialWrite;
+  const fileA1 = Number(fileV1Rows[0].return_id) === main.returnId;
+  const fileA3 = fieldsComplete;
+  const fileA4 = Number(replay.fileId) === Number(v1.fileId) && fileCountAfterV1 === fileCountAfterReplay;
+
+  add("RET-STATE-01-A1", "首次确认后返送状态由 preparing 变为 shipped", "api", stateA1, `确认前=${initial.status}，确认后=${returnState.status}，revision=${returnState.revision}`, dbRefPath);
+  add("RET-STATE-01-A2", "重复确认不新增返送记录和明细", "db", stateA2, `首次=${JSON.stringify(afterFirst)}；重放后=${JSON.stringify(afterDuplicate)}；新请求=${JSON.stringify(afterSecondRequest)}`, dbRefPath);
+  add("RET-STATE-01-A3", "返送确认人和确认时间非空", "db", stateA3, `confirmed_by=${returnState.confirmed_by}，confirmed_at=${returnState.confirmed_at}`, dbRefPath);
+  add("RET-STATE-01-A4", "确认前后产品集合一致", "db", stateA4, `准备=${JSON.stringify(prepIds)}，确认前=${JSON.stringify(beforeIds)}，确认后=${JSON.stringify(afterIds)}`, dbRefPath);
+  add("RET-STATE-01-A5", "納品書 prepare 默认取当前返送", "api", stateA5, `status=${preparedAfter.status}，company=${preparedAfter.defaults?.companyName}，recipient=${preparedAfter.defaults?.recipientName}`, dbRefPath);
+  add("RET-STATE-01-A6", "不存在或跨批次返送被拒绝且无副作用", "api", stateA6, `跨批次=${crossReject.code}/${crossReject.data?.outcome}，缺失受付=${missingReject.code}/${missingReject.data?.outcome}，无副作用=${noPartialWrite}`, dbRefPath);
+  add("RET-FILE-01-A1", "文件绑定正确 return_id", "db", fileA1, `file.return_id=${fileV1Rows[0].return_id}，returnId=${main.returnId}`, dbRefPath);
+  add("RET-FILE-01-A2", "file_type 合法且版本单调递增", "db", monotonic && noteFiles.every((row) => row.file_type === "delivery_note"), `file_type=${noteFiles.map((row) => row.file_type).join(",")}，versions=${versions.join(",")}`, dbRefPath);
+  add("RET-FILE-01-A3", "request_id、payload_hash、template_version 非空", "db", fileA3, `request_id/payload_hash/template_version=${noteFiles.map((row) => `${Boolean(row.request_id)}/${Boolean(row.payload_hash)}/${row.template_version}`).join("、")}`, dbRefPath);
+  add("RET-FILE-01-A4", "相同请求幂等且不新增版本", "db", fileA4, `v1/replay fileId=${v1.fileId}/${replay.fileId}，文件数=${fileCountAfterV1}/${fileCountAfterReplay}`, dbRefPath);
+  add("RET-FILE-01-A5", "版本快照生成后内容冻结", "db", frozen, `v1=${snapshotV1.fields?.companyName}；v2=${snapshotV2.fields?.companyName}；源数据=${updatedName}`, dbRefPath);
+  add("RET-FILE-01-A6", "历史接口列出全部版本且旧版 PDF 可下载", "file", historyAndOldPdf, `history.total=${history.total}，旧 PDF=${oldPdf.status}/${oldPdf.contentType}/${oldPdf.bytes.length}B`, dbRefPath);
+  add("RET-FILE-01-A7", "过期源数据拒绝出文件且无半成品", "db", staleRejected, `旧 sourceToken=${stale.code}/${stale.data?.outcome}，文件数=${fileCountBeforeStale}/${fileCountAfterStale}`, dbRefPath);
+  add("RET-FILE-01-A8", "納品書 PDF 可打开且关键字段与数据库一致", "file", pdfMatched, `pages=${pdf.pages}，returnNo/company/recipient/manufacturingNo 匹配=${pdfMatched}，文件=${pdfPath}`, dbRefPath);
+  add("RET-FILE-01-A9", "面单 XLSX 可打开且承运商、箱数和收件信息匹配", "file", carrierMatched && boxMatched && recipientMatched, `sheets=${workbook.sheets?.map((sheet: any) => sheet.title).join(",")}，carrier=${waybillSnapshot.carrier}，box=${xlsxCells.K3}，recipient=${recipientMatched}，文件=${xlsxPath}`, dbRefPath);
+  const uiPassed = ui.rowVisible && ui.listContainsBatch && ui.detailOpened && ui.detailContainsBatch
+    && ui.detailContainsReturn && ui.drawerOpened && ui.drawerContainsReturn
+    && ui.drawerContainsDeliveryNote && ui.drawerContainsWaybill;
+  add("RET-FILE-01-A10", "返送详情页面可访问并展示納品書与送り状入口", "ui", uiPassed, `列表命中=${ui.listContainsBatch}，详情=${ui.detailOpened}，抽屉=${ui.drawerOpened}，納品書入口=${ui.drawerContainsDeliveryNote}，送り状入口=${ui.drawerContainsWaybill}`, uiRef);
+
+  status = ctx.assertions.every((item) => item.status === "passed") ? "passed" : "failed";
+  detail = { main, cross, v1FileId: v1.fileId, v2FileId: v2.fileId, waybillFileId: waybill.members?.[0]?.fileId, pdfPath, xlsxPath };
+} catch (error) {
+  const message = error instanceof Error ? `${error.message}\n${error.stack || ""}` : String(error);
+  for (const [id, title, source] of expected) {
+    if (!ctx.assertions.some((item) => item.assertion_id === id)) {
+      ctx.add({ assertion_id: id, title, source, status: "error", message, evidence_ref: `evidence/f4/${ctx.caseId}/runtime-result.json` });
+    }
+  }
+  status = "blocked_or_failed";
+  detail = { error: message };
+  await ctx.write("runtime/fatal-error.json", { error: message, at: new Date().toISOString() });
+} finally {
+  await ctx.finish(status, detail);
 }

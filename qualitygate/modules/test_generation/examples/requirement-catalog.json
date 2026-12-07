@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "project": {"id": "replace-with-project"},
+  "module": {"id": "REPLACE-MODULE", "name": "替换为模块名"},
+  "status": "draft",
+  "requirement_sources": [
+    {"kind": "specification", "path": "docs/spec.md", "requirement_ids": ["REQ-001"]}
+  ],
+  "implementation_sources": [
+    {"kind": "source", "path": "src/target.mjs", "requirement_ids": ["REQ-001"]}
+  ],
+  "existing_test_sources": [],
+  "project_conventions": [],
+  "test_points": [
+    {
+      "id": "TP-EXAMPLE-001",
+      "title": "合法输入返回期望值",
+      "risk_level": "P2",
+      "disposition": "automated",
+      "requirement_ids": ["REQ-001"],
+      "preconditions": ["测试环境不依赖外部服务"],
+      "inputs": {"value": "  abc  "},
+      "expected_results": [
+        {"id": "OR-EXAMPLE-001", "description": "返回值去除首尾空白"}
+      ],
+      "recommended_layers": ["unit"],
+      "verification": {
+        "unit": {
+          "case_id": "UT-TP-EXAMPLE-001",
+          "title": "合法输入去除首尾空白",
+          "assertion_ids": ["OR-EXAMPLE-001"],
+          "arrange": ["const input = '  abc  ';"],
+          "act": "const actual = target.normalize(input);",
+          "assert": ["assert.equal(actual, 'abc');"]
+        }
+      }
+    },
+    {
+      "id": "TP-EXAMPLE-MANUAL-001",
+      "title": "仅适合人工观察的视觉效果",
+      "risk_level": "P3",
+      "disposition": "manual",
+      "requirement_ids": ["REQ-002"],
+      "expected_results": [
+        {"id": "OR-EXAMPLE-MANUAL-001", "description": "人工确认视觉效果符合设计稿"}
+      ],
+      "rationale": "当前没有稳定的视觉回归基线，经测试负责人批准保留人工验收。"
+    }
+  ]
+}

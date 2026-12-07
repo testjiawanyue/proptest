@@ -40,6 +40,26 @@ class UnitGeneratorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.collect_sources({"requirement_sources": [{"path": "../secret.md"}]}, Path("E:/project"))
 
+    def test_authorized_source_root_allows_only_requirement_documents(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            repo = root / "service"
+            (repo / "src").mkdir(parents=True)
+            (root / "spec").mkdir()
+            (root / "spec" / "spec.md").write_text("REQ-1: normalize input", encoding="utf-8")
+            (repo / "src" / "target.mjs").write_text("export const x = 1;", encoding="utf-8")
+            request = {
+                "source_roots": [{"path": "..", "purpose": "需求工作区"}],
+                "requirement_sources": [{"kind": "spec", "path": "../spec/spec.md", "requirement_ids": ["REQ-1"]}],
+                "implementation_sources": [{"kind": "source", "path": "src/target.mjs"}],
+            }
+            records = MODULE.collect_sources(request, repo)
+            self.assertTrue(records[0]["outside_repo"])
+            self.assertEqual(records[0]["sha256"], MODULE.sha256(root / "spec" / "spec.md"))
+            request["implementation_sources"][0]["path"] = "../spec/implementation.mjs"
+            with self.assertRaisesRegex(ValueError, "implementation_sources"):
+                MODULE.collect_sources(request, repo)
+
     def test_generate_writes_test_file_and_source_hash_report(self):
         with tempfile.TemporaryDirectory() as folder:
             repo = Path(folder)
@@ -77,6 +97,14 @@ class UnitGeneratorTests(unittest.TestCase):
         source, cases = generator.render(request)
         self.assertIn("assert.equal(response.status, 200);", source)
         self.assertIn("assert.equal(actual.items.length, 0);", source)
+
+    def test_contract_renders_actual_assertions_even_without_response_json_flag(self):
+        generator = MODULE.generator_for("contract")
+        request = {"profile": {"framework": "node-test-fetch", "output_file": "tests/api.test.mjs", "base_url": "http://localhost:8080"}, "cases": [{"id": "CT-1", "requirement_ids": ["REQ-1"], "method": "GET", "path": "/api/items/1", "expected_status": 200, "assertions": ["assert.equal(actual.name, 'demo');"]}]}
+        source, cases = generator.render(request)
+        self.assertEqual(cases[0]["status"], "generated")
+        self.assertIn("const actual = await response.json();", source)
+        self.assertIn("assert.equal(actual.name, 'demo');", source)
         self.assertEqual(cases[0]["status"], "generated")
 
     def test_contract_renders_authenticated_setup_and_headers(self):
@@ -92,6 +120,19 @@ class UnitGeneratorTests(unittest.TestCase):
         self.assertIn("const token = 'test-token';", source)
         self.assertIn("'Authorization': `Bearer ${token}`", source)
 
+    def test_contract_renders_approved_dynamic_request_body(self):
+        generator = MODULE.generator_for("contract")
+        request = {"profile": {"framework": "node-test-fetch", "output_file": "tests/api.test.mjs", "base_url": "http://localhost/dev-api/"},
+                   "cases": [{"id": "CT-3", "requirement_ids": ["REQ-3"], "method": "POST", "path": "prop/order",
+                              "expected_status": 200, "request_body_code": "buildPayload()",
+                              "request_setup": ["const payload = buildPayload();"],
+                              "assertions": ["assert.equal(actual.code, 200);"]}]}
+        generator.validate(request)
+        source, cases = generator.render(request)
+        self.assertEqual(cases[0]["status"], "generated")
+        self.assertIn("body: JSON.stringify(buildPayload()),", source)
+        self.assertNotIn('"request_body_code"', source)
+
     def test_integration_missing_behavior_is_disabled(self):
         generator = MODULE.generator_for("integration")
         request = {"profile": {"framework": "java-spring-junit5", "output_file": "src/test/java/ExampleTest.java", "package": "example", "test_class": "ExampleTest"}, "cases": [{"id": "IT-1", "requirement_ids": ["REQ-1"]}]}
@@ -102,11 +143,14 @@ class UnitGeneratorTests(unittest.TestCase):
 
     def test_e2e_generates_confirmed_playwright_steps(self):
         generator = MODULE.generator_for("e2e")
-        request = {"profile": {"framework": "playwright-test", "output_file": "tests/e2e/example.spec.ts", "base_url": "http://localhost"}, "cases": [{"id": "E2E-1", "requirement_ids": ["REQ-1"], "setup": ["await page.goto('/');"], "steps": ["await page.getByRole('button', { name: 'Save' }).click();"], "assertions": ["await expect(page.getByText('Saved')).toBeVisible();"]}]}
+        request = {"profile": {"framework": "playwright-test", "output_file": "tests/e2e/example.spec.ts", "base_url": "http://localhost", "helper_import": "./helpers.mjs", "helper_namespace": "h"}, "cases": [{"id": "E2E-1", "requirement_ids": ["REQ-1"], "setup": ["const h = await import('./helpers.mjs');", "await page.goto('/');"], "steps": ["await page.getByRole('button', { name: 'Save' }).click();"], "assertions": ["await expect(page.getByText('Saved')).toBeVisible();"]}]}
         generator.validate(request)
         source, cases = generator.render(request)
         self.assertIn("import { test, expect } from '@playwright/test';", source)
-        self.assertIn("await page.goto(baseUrl);", source)
+        self.assertIn("import assert from 'node:assert/strict';", source)
+        self.assertIn('import * as h from "./helpers.mjs";', source)
+        self.assertIn("await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });", source)
+        self.assertNotIn("const h = await import('./helpers.mjs');", source)
         self.assertIn("getByRole('button'", source)
         self.assertEqual(cases[0]["status"], "generated")
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from adapters.f2_pr_selfcheck.common import read_json, read_yaml, sha256_file
+from adapters.gate_exceptions import load_stage_gate, upstream_gate_state
 from .environment_adapter import validate_account_matrix, validate_environment_snapshot
 from .f4_common import resolve_configured_path, worst_status
 
@@ -71,6 +72,9 @@ def _f1_artifacts(run_dir: Path, manifest: dict[str, Any], profile: dict[str, An
             "status": "unconfirmed",
             "message": f"F1 当前结论为 {result.get('outcome')}，不能直接进入 F4",
         }
+    f1_state = upstream_gate_state(result, gate=load_stage_gate(run_dir, stage), label="G1")
+    if not f1_state["ok"]:
+        return {"status": "unconfirmed", "message": f1_state["message"]}
     if result.get("commit") != manifest.get("commit"):
         return {"status": "unconfirmed", "message": "F1 结果未绑定当前提交"}
     if result.get("environment_fingerprint") != (manifest.get("environment") or {}).get("fingerprint"):
@@ -132,22 +136,51 @@ def run_preflight(
     checks: list[dict[str, Any]] = []
 
     g3_result, g3_error = _result_for_stage(run_dir, manifest, "F3")
+    g3_state = upstream_gate_state(
+        g3_result,
+        gate=load_stage_gate(run_dir, _stage(manifest, "F3")),
+        label="G3",
+    )
+    upstream_conditional = False
+    blockers: list[str] = []
+    # 结论与证据分开记录：结论未放行只封顶 F4 的最终结论，不阻断 F4 自己执行和留证。
+    evidence_status = "passed"
+    evidence_message = "G3 结果存在并绑定当前提交和环境"
     if g3_error:
-        upstream_status = "not_run"
-        upstream_message = g3_error
-    elif g3_result.get("outcome") != "pass":
-        upstream_status = "not_run"
-        upstream_message = f"G3 当前结论为 {g3_result.get('outcome')}，不得越过独立评审"
+        evidence_status, evidence_message = "unconfirmed", g3_error
     elif g3_result.get("commit") != manifest.get("commit"):
-        upstream_status = "unconfirmed"
-        upstream_message = "G3 结论未绑定当前提交"
+        evidence_status, evidence_message = "unconfirmed", "G3 结论未绑定当前提交"
     elif g3_result.get("environment_fingerprint") != (manifest.get("environment") or {}).get("fingerprint"):
-        upstream_status = "unconfirmed"
-        upstream_message = "G3 结论未绑定当前环境指纹"
+        evidence_status, evidence_message = "unconfirmed", "G3 结论未绑定当前环境指纹"
+
+    conclusion_status = "passed"
+    conclusion_message = "G3 已放行"
+    if g3_error:
+        conclusion_status = "unconfirmed"
+        conclusion_message = f"G3 结果不可用：{g3_error}，不得越过独立评审签发"
+        blockers.append(f"G3 未执行：{g3_error}")
+    elif not g3_state["ok"]:
+        conclusion_status = "failed"
+        conclusion_message = f"{g3_state['message']}，不得越过独立评审签发"
+        blockers.append(f"G3 未放行：{g3_state['message']}")
     else:
-        upstream_status = "passed"
-        upstream_message = "G3 已通过且绑定当前提交和环境"
-    checks.append({"id": "UPSTREAM-G3", "status": upstream_status, "message": upstream_message})
+        upstream_conditional = bool(g3_state.get("conditional"))
+        conclusion_message = "G3 已通过且绑定当前提交和环境" if not upstream_conditional else g3_state["message"]
+    checks.append(
+        {
+            "id": "UPSTREAM-G3-EVIDENCE",
+            "status": evidence_status,
+            "message": evidence_message,
+        }
+    )
+    checks.append(
+        {
+            "id": "UPSTREAM-G3-CONCLUSION",
+            "status": conclusion_status,
+            "message": conclusion_message,
+            "upstream_conditional": upstream_conditional,
+        }
+    )
 
     working_tree = manifest.get("working_tree", {}) or {}
     if working_tree.get("status") != "clean":
@@ -202,14 +235,35 @@ def run_preflight(
     template_result = _template_integrity(profile, profile_path)
     checks.append({"id": "TEMPLATE-INTEGRITY", **template_result})
 
+    # UPSTREAM-G3-CONCLUSION 只决定 F4 结论封顶，不参与前置条件状态计算，
+    # 否则上游一次 block 就会把 VER-001 等可追溯性检查一起拉红。
     status = worst_status(
-        [str(item.get("status")) for item in checks if item.get("status") != "skipped"]
+        [
+            str(item.get("status"))
+            for item in checks
+            if item.get("status") != "skipped" and item.get("id") != "UPSTREAM-G3-CONCLUSION"
+        ]
     )
-    messages = [f"{item['id']}={item['status']}: {item['message']}" for item in checks if item.get("status") != "passed"]
+    messages = [
+        f"{item['id']}={item['status']}: {item['message']}"
+        for item in checks
+        if item.get("status") != "passed" and item.get("id") != "UPSTREAM-G3-CONCLUSION"
+    ]
     if status == "passed":
         message = "F4 前置条件全部满足"
     elif status == "skipped":
         message = "F4 前置存在不适用项，不能直接判定通过"
     else:
         message = "；".join(messages)
-    return {"status": status, "message": message, "checks": checks}
+    return {
+        "status": status,
+        "message": message,
+        "checks": checks,
+        "upstream": {
+            "ok": not blockers,
+            "conditional": upstream_conditional,
+            "conclusion_status": conclusion_status,
+            "conclusion_message": conclusion_message,
+            "blockers": blockers,
+        },
+    }

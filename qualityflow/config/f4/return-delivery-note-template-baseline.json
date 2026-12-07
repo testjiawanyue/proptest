@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "status": "approved",
+  "reviewed_by": "张树旸",
+  "reviewed_at": "2026-12-04",
+  "note": "已由业务负责人批准当前返送納品書与面单模板字段、版式及 SHA256/字节数作为模板完整性基线。",
+  "templates": [
+    {
+      "name": "return-delivery-note-v1-html",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v1\\report.xhtml",
+      "sha256": "ab67d7a3e1a492cba2070d94db69b845ba40a9b9789fd4d6543bb754c99d9e27",
+      "bytes": 234
+    },
+    {
+      "name": "return-delivery-note-v1-css",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v1\\report.css",
+      "sha256": "2c80af8c2ac51861d12e8a28df5f3abeec526fa229f1e8d5998129eadda7ca96",
+      "bytes": 2159
+    },
+    {
+      "name": "return-delivery-note-v2-html",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v2\\report.xhtml",
+      "sha256": "ab67d7a3e1a492cba2070d94db69b845ba40a9b9789fd4d6543bb754c99d9e27",
+      "bytes": 234
+    },
+    {
+      "name": "return-delivery-note-v2-css",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v2\\report.css",
+      "sha256": "b12db2b89dc4027667b105c0e01236d75644bf4b128868776f5d689f33c93c5a",
+      "bytes": 2241
+    },
+    {
+      "name": "return-delivery-note-v3-html",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v3\\report.xhtml",
+      "sha256": "539668bee2448c16d22f6da8e4d2c2035b712ff1267818983b87175d07e950a5",
+      "bytes": 196
+    },
+    {
+      "name": "return-delivery-note-v3-css",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v3\\report.css",
+      "sha256": "beb385ea7c71475e50585e40626a12a360bf04f3b3fe6b42d6314d283c1d5b7c",
+      "bytes": 2171
+    },
+    {
+      "name": "return-delivery-note-v4-html",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v4\\report.xhtml",
+      "sha256": "539668bee2448c16d22f6da8e4d2c2035b712ff1267818983b87175d07e950a5",
+      "bytes": 196
+    },
+    {
+      "name": "return-delivery-note-v4-css",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-delivery-notes\\v4\\report.css",
+      "sha256": "beb385ea7c71475e50585e40626a12a360bf04f3b3fe6b42d6314d283c1d5b7c",
+      "bytes": 2171
+    },
+    {
+      "name": "yamato-return-waybill-v1",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-waybills\\yamato\\v1\\template.xlsx",
+      "sha256": "9046f3e7e28a925504ea9167eb1240b9b5ff74fcd3d776f702760d9f05f96a7e",
+      "bytes": 6375
+    },
+    {
+      "name": "sagawa-return-waybill-v1",
+      "path": "E:\\proptest\\prop_new\\ruoyi-prop\\src\\main\\resources\\prop\\return-waybills\\sagawa\\v1\\template.xlsx",
+      "sha256": "da34fbbb37dad098bfc2f970fde07ec02ae22de72c08734c4bf34d1030bb2896",
+      "bytes": 6758
+    }
+  ]
+}

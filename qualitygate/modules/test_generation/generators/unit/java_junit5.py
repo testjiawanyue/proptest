@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from generators.common import has_code, identifier, lines as text_lines
+from generators.common import has_code, identifier, lines as text_lines, trace_fields
 
 
 def render(request: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
@@ -38,6 +38,7 @@ def render(request: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
             result.append("")
             result.extend("        " + value if value else "" for value in assertions)
         result += ["    }", ""]
-        statuses.append({"id": case["id"], "method_name": method, "status": "generated" if complete else "scaffolded-disabled"})
+        status = "generated" if complete else "scaffolded-disabled"
+        statuses.append({"id": case["id"], "requirement_ids": case["requirement_ids"], "title": title, "method_name": method, "status": status, **trace_fields(case)})
     result += ["}", ""]
     return "\n".join(result), statuses

@@ -34,3 +34,20 @@ def has_code(value: Any) -> bool:
             continue
         return True
     return False
+
+
+def string_list(value: Any) -> list[str]:
+    """规范化追踪 ID 数组。"""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        return []
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def trace_fields(case: dict[str, Any]) -> dict[str, list[str]]:
+    """返回覆盖报告使用的测试点和断言追踪字段。"""
+    return {
+        "test_point_ids": string_list(case.get("test_point_ids")),
+        "assertion_ids": string_list(case.get("assertion_ids")),
+    }

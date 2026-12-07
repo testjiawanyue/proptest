@@ -37,12 +37,12 @@
   ],
   "source_refs": [
     {
-      "system": "systemquality",
-      "kind": "reference",
-      "path": "E:\\proptest\\systemquality",
+      "system": "qualityflow",
+      "kind": "in-repo-governance-assets",
+      "path": "config",
       "run_id": null,
       "usable_as_current_evidence": false,
-      "note": "历史资产仅作参考"
+      "note": "业务 Oracle、环境指纹、基线与历史 G2 证据已并入 qualityflow，仅作参考"
     }
   ],
   "created_at": "2026-11-24T00:00:00+08:00",

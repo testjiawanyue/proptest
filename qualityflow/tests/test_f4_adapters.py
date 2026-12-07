@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""F4 分层验证、Oracle、缺陷和人工准出适配器测试。"""
+"""F4 分层验证、Oracle、缺陷和验证范围登记适配器测试。"""
 from __future__ import annotations
 
 import argparse
@@ -20,7 +20,7 @@ from adapters.f4_layered_verification.layer_evaluator import evaluate_layers
 from adapters.f4_layered_verification.manual_acceptance import evaluate_manual_acceptance
 from adapters.f4_layered_verification.oracle_evaluator import evaluate_oracles
 from adapters.f4_layered_verification.preflight import run_preflight
-from adapters.f4_layered_verification.result_writer import validate_f4_artifacts, write_f4_result
+from adapters.f4_layered_verification.result_writer import _result_outcome, validate_f4_artifacts, write_f4_result
 from adapters.f4_layered_verification.runner import run_f4
 
 
@@ -250,10 +250,7 @@ class F4AdapterTest(unittest.TestCase):
         }
 
     def _manual(self, *, decision: str = "pass", signed: bool = True) -> dict:
-        if signed:
-            self._ensure_evidence("evidence/manual/business.pdf")
-            self._ensure_evidence("evidence/manual/quality.pdf")
-            self._ensure_evidence("evidence/manual/print.jpg")
+        """构造验证范围登记记录；参数名仅为兼容旧用例，不再生成任何签字字段。"""
         return {
             "version": "1.0",
             "current_evidence": True,
@@ -261,34 +258,18 @@ class F4AdapterTest(unittest.TestCase):
             "change_id": self.manifest["change_id"],
             "commit": self.commit,
             "environment_fingerprint": "env-f4-001",
-            "decision": decision,
-            "business_acceptance": {
-                "accepted_by": "业务验收人" if signed else None,
-                "role": "业务负责人",
-                "accepted_at": now_iso() if signed else None,
-                "signature_ref": "sig://business" if signed else None,
-                "evidence_path": "evidence/manual/business.pdf" if signed else None,
-            },
-            "quality_approval": {
-                "approved_by": "质量审批人" if signed else None,
-                "role": "质量负责人",
-                "approved_at": now_iso() if signed else None,
-                "signature_ref": "sig://quality" if signed else None,
-                "evidence_path": "evidence/manual/quality.pdf" if signed else None,
-            },
-            "physical_print": {
-                "required": True,
-                "completed": signed,
-                "printer_or_device": "PRINTER-01" if signed else None,
-                "operator": "打印验收人" if signed else None,
-                "checked_at": now_iso() if signed else None,
-                "document_version": "delivery-note-v3" if signed else None,
-                "result": "passed" if signed else None,
-                "evidence_path": "evidence/manual/print.jpg" if signed else None,
-            },
+            "deferred_validations": [
+                {
+                    "id": "D-1",
+                    "title": "并发场景",
+                    "status": "deferred-not-verified",
+                    "validate_in": "real-scenario-acceptance",
+                }
+            ],
             "exception_id": None,
             "expires_at": None,
-            "rationale": "业务验收通过" if decision == "pass" else None,
+            "rationale": None,
+            "notes": [],
             "residual_risks": [],
         }
 
@@ -302,8 +283,10 @@ class F4AdapterTest(unittest.TestCase):
             account_document=self.accounts,
             repo_root=self.repo,
         )
-        upstream = next(item for item in preflight["checks"] if item["id"] == "UPSTREAM-G3")
-        self.assertEqual("not_run", upstream["status"])
+        conclusion = next(item for item in preflight["checks"] if item["id"] == "UPSTREAM-G3-CONCLUSION")
+        self.assertNotEqual("passed", conclusion["status"])
+        self.assertFalse(preflight["upstream"]["ok"])
+        self.assertTrue(preflight["upstream"]["blockers"])
         self.assertNotEqual("passed", preflight["status"])
 
     def test_production_and_fingerprint_mismatch_block(self) -> None:
@@ -421,35 +404,58 @@ class F4AdapterTest(unittest.TestCase):
         result = evaluate_defects(document)
         self.assertEqual("failed", result["status"])
 
-    def test_manual_signature_missing_blocks(self) -> None:
+    def test_verification_scope_without_signoff_passes(self) -> None:
         result = evaluate_manual_acceptance(self._manual(signed=False), manifest=self.manifest, profile=self.profile)
-        self.assertEqual("unconfirmed", result["status"])
+        self.assertEqual("passed", result["status"])
+        self.assertIsNone(result["decision"])
 
-    def test_manual_unhashable_field_value_fails_closed(self) -> None:
+    def test_verification_scope_binding_mismatch_fails(self) -> None:
         document = self._manual()
-        document["business_acceptance"]["accepted_by"] = ["不应作为签字人"]
+        document["commit"] = "0000000"
         result = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
-        self.assertEqual("unconfirmed", result["status"])
-        self.assertIn("业务验收签字缺失字段", result["message"])
+        self.assertEqual("failed", result["status"])
+        self.assertIn("未绑定当前运行", result["message"])
 
-    def test_expired_conditional_acceptance_blocks(self) -> None:
-        document = self._manual(decision="conditional_pass")
-        document["exception_id"] = "EX-001"
-        document["expires_at"] = "2000-01-01T00:00:00+08:00"
-        document["rationale"] = "受控例外"
-        document["residual_risks"] = [
-            {
-                "id": "R-1",
-                "risk": "模板格式风险",
-                "compensating_control": "人工核对",
-                "owner": "质量负责人",
-                "expires_at": "2000-01-01T00:00:00+08:00",
-                "approved_by": "质量审批人",
-            }
-        ]
+    def test_incomplete_deferred_item_fails(self) -> None:
+        document = self._manual()
+        document["deferred_validations"] = [{"id": "D-1"}]
+        result = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
+        self.assertEqual("failed", result["status"])
+        self.assertIn("延期验证项", result["message"])
+
+    def test_formal_blocking_deferred_validation_cannot_pass(self) -> None:
+        """标记为正式准出阻断的延期项必须让 VER-010 保持未确认。"""
+        document = self._manual()
+        document["deferred_validations"][0]["formal_pass_blocking"] = True
         result = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
         self.assertEqual("unconfirmed", result["status"])
-        self.assertIn("已过期", result["message"])
+        self.assertIn("D-1", result["message"])
+
+    def test_waived_formal_item_requires_auditable_approval(self) -> None:
+        """正式阻断项豁免必须记录审批人、时间和理由。"""
+        document = self._manual()
+        item = document["deferred_validations"][0]
+        item.update({"status": "waived", "formal_pass_blocking": True})
+        missing = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
+        self.assertEqual("failed", missing["status"])
+        self.assertIn("豁免缺少字段", missing["message"])
+
+        item.update({"approved_by": "负责人", "approved_at": "2026-12-04", "rationale": "本轮豁免"})
+        passed = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
+        self.assertEqual("passed", passed["status"])
+
+    def test_verified_formal_item_requires_evidence(self) -> None:
+        """正式阻断项标记验收时必须提供验收人、时间和证据路径。"""
+        document = self._manual()
+        item = document["deferred_validations"][0]
+        item.update({"status": "verified", "formal_pass_blocking": True})
+        missing = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
+        self.assertEqual("failed", missing["status"])
+        self.assertIn("验收缺少字段", missing["message"])
+
+        item.update({"verified_by": "负责人", "verified_at": "2026-12-04", "evidence_path": "evidence/print.json"})
+        passed = evaluate_manual_acceptance(document, manifest=self.manifest, profile=self.profile)
+        self.assertEqual("passed", passed["status"])
 
     def test_expired_accepted_risk_defect_blocks(self) -> None:
         document = {
@@ -502,6 +508,91 @@ class F4AdapterTest(unittest.TestCase):
         for name in ("verification-report.md", "layers.json", "oracle-results.json", "defects.json", "raw/inputs.json"):
             self.assertTrue((self.stage_dir / name).exists(), name)
 
+    def test_module_oracle_expands_and_foreign_oracle_is_dropped(self) -> None:
+        """模块 Oracle 应动态展开为检查项，全局门禁中其他模块的 Oracle 不参与本模块判定。"""
+        import copy
+
+        profile = copy.deepcopy(self.profile)
+        profile["oracle_policy"] = {
+            "required_ids": ["PRD-X-01"],
+            "optional_ids": [],
+            "redline_ids": ["PRD-X-01"],
+        }
+        source = {
+            "version": "1.0",
+            "oracles": [
+                {
+                    "id": "PRD-X-01",
+                    "name": "产品列表测试 Oracle",
+                    "priority": "P0",
+                    "requiredAssertions": ["产品列表默认视图正确"],
+                    "evidence": ["api"],
+                }
+            ],
+        }
+        base_results = self._oracle_results()
+        results = {
+            **{key: value for key, value in base_results.items() if key != "oracle_results"},
+            "oracle_results": [
+                {
+                    "oracle_id": "PRD-X-01",
+                    "status": "passed",
+                    "assertions": [
+                        {
+                            "assertion_id": "PRD-X-01-A1",
+                            "source": "api",
+                            "title": "产品列表默认视图正确",
+                            "status": "passed",
+                            "evidence_ref": "evidence/api.json",
+                        }
+                    ],
+                }
+            ],
+        }
+        oracles = evaluate_oracles(
+            source_document=source,
+            results_document=results,
+            required_ids=["PRD-X-01"],
+            optional_ids=[],
+            manifest=self.manifest,
+        )
+        preflight = {"status": "passed", "message": "通过", "checks": [{"id": "UPSTREAM-G3", "status": "passed", "message": "通过"}]}
+        layers = evaluate_layers(self._layers(), manifest=self.manifest, test_manifest=self.test_manifest, profile=self.profile)
+        defects = evaluate_defects({"version": "1.0", "defects": []})
+        manual = evaluate_manual_acceptance(self._manual(), manifest=self.manifest, profile=profile)
+        result = write_f4_result(
+            run_dir=self.run_dir,
+            manifest=self.manifest,
+            gate=self.gate,
+            profile=profile,
+            test_manifest=self.test_manifest,
+            preflight=preflight,
+            layers_eval=layers,
+            oracle_eval=oracles,
+            defects_eval=defects,
+            manual_eval=manual,
+            environment_document=self.environment,
+            account_document=self.accounts,
+            input_provenance=[{"label": "fixture", "kind": "memory"}],
+        )
+        ids = [item["id"] for item in result["checks"]]
+        self.assertIn("PRD-X-01", ids)
+        for foreign in ORACLE_IDS:
+            self.assertNotIn(foreign, ids, f"其他模块的 Oracle 不应出现在本模块结果中：{foreign}")
+        # 红线覆盖：模块 Oracle 声明为红线时，例外登记不得把它从阻断集里剔除
+        verdict = _result_outcome(
+            status_by_id={"PRD-X-01": "failed"},
+            required_ids={"PRD-X-01"},
+            decision={
+                "outcome": "conditional_pass",
+                "exception_id": "EXC-TEST-001",
+                "expires_at": "2027-03-01T00:00:00+08:00",
+                "exception_scope": ["PRD-X-01"],
+            },
+            redline={"PRD-X-01"},
+        )
+        self.assertEqual("block", verdict["outcome"])
+
     def test_missing_artifacts_block_validation(self) -> None:
         self.stage_dir.mkdir(parents=True, exist_ok=True)
         errors = validate_f4_artifacts(run_dir=self.run_dir, stage_dir=self.stage_dir, manifest=self.manifest, required_oracle_ids=ORACLE_IDS)
@@ -538,7 +629,9 @@ class F4AdapterTest(unittest.TestCase):
             account_document=None,
             input_provenance=[],
         )
-        self.assertEqual("not_run", result["outcome"])
+        # 上游未放行只封顶结论，不把本阶段检查改写成 not_run
+        self.assertEqual("block", result["outcome"])
+        self.assertTrue(result["decision"]["inherited_blockers"])
         self.assertEqual(
             [],
             validate_f4_artifacts(
@@ -587,6 +680,130 @@ class F4AdapterTest(unittest.TestCase):
             validate_only=True,
         )
         self.assertEqual(0, run_f4(args))
+
+    def test_upstream_block_still_records_own_check_results(self) -> None:
+        """G3 未放行时 F4 仍产出各检查项结论，只把总结论封顶为 block。"""
+        preflight = {
+            "status": "passed",
+            "message": "F4 前置条件全部满足",
+            "checks": [
+                {"id": "UPSTREAM-G3-EVIDENCE", "status": "passed", "message": "绑定"},
+                {"id": "UPSTREAM-G3-CONCLUSION", "status": "failed", "message": "G3 阻断"},
+            ],
+            "upstream": {
+                "ok": False,
+                "conditional": False,
+                "conclusion_status": "failed",
+                "conclusion_message": "G3 阻断",
+                "blockers": ["G3 未放行：独立评审未通过"],
+            },
+        }
+        layers = evaluate_layers(
+            self._layers(), manifest=self.manifest, test_manifest=self.test_manifest, profile=self.profile
+        )
+        oracles = evaluate_oracles(
+            source_document=self._oracle_source(),
+            results_document=self._oracle_results(),
+            required_ids=ORACLE_IDS,
+            optional_ids=[],
+            manifest=self.manifest,
+            run_dir=self.run_dir,
+        )
+        result = write_f4_result(
+            run_dir=self.run_dir,
+            manifest=self.manifest,
+            gate=self.gate,
+            profile=self.profile,
+            test_manifest=self.test_manifest,
+            preflight=preflight,
+            layers_eval=layers,
+            oracle_eval=oracles,
+            defects_eval=evaluate_defects({"version": "1.0", "defects": []}),
+            manual_eval=evaluate_manual_acceptance(self._manual(), manifest=self.manifest, profile=self.profile),
+            environment_document=self.environment,
+            account_document=self.accounts,
+            input_provenance=[],
+        )
+        status_by_id = {item["id"]: item["status"] for item in result["checks"]}
+        self.assertEqual("block", result["outcome"])
+        self.assertEqual(["G3 未放行：独立评审未通过"], result["decision"]["inherited_blockers"])
+        # 本阶段真实结论不被上游改写
+        self.assertEqual("passed", status_by_id["VER-006"])
+        self.assertNotEqual("not_run", status_by_id["VER-002"])
+        self.assertFalse(
+            all(item["status"] == "not_run" for item in result["checks"]),
+            "上游阻断不应把全部检查写成 not_run",
+        )
+
+    def test_source_failure_does_not_contaminate_other_evidence_sources(self) -> None:
+        """api 断言失败只让 VER-004 失败，ui/db 源与执行覆盖不受影响。"""
+        document = self._layers()
+        for case in document["case_results"]:
+            if case["case_id"] == "C-L2":
+                case["status"] = "failed"
+                case["source_status"] = {"api": "failed", "db": "passed"}
+        result = evaluate_layers(
+            document,
+            manifest=self.manifest,
+            test_manifest=self.test_manifest,
+            profile=self.profile,
+        )
+        sources = result["source_results"]
+        self.assertEqual("failed", sources["VER-004"]["status"])
+        self.assertEqual("passed", sources["VER-003"]["status"])
+        self.assertEqual("passed", sources["VER-005"]["status"])
+        # 案例执行了、证据齐了，执行轴不应因业务断言失败而变红
+        self.assertEqual("passed", result["status"])
+        self.assertEqual("executed", result["execution"]["status"])
+
+    def test_oracle_evidence_required_is_union_of_assertion_sources(self) -> None:
+        """断言只声明 api 时，不再因缺少 ui 截图整体判 unconfirmed。"""
+        source = {
+            "version": "1.0",
+            "oracles": [
+                {
+                    "id": "AUTH-U-01",
+                    "name": "权限",
+                    "priority": "P0",
+                    "requiredAssertions": ["拒绝路径"],
+                    "evidence": ["ui", "api", "db-optional"],
+                }
+            ],
+        }
+        self._ensure_evidence("evidence/api.json")
+        results = {
+            "version": "1.0",
+            "current_evidence": True,
+            "run_id": self.manifest["run_id"],
+            "change_id": self.manifest["change_id"],
+            "commit": self.commit,
+            "environment_fingerprint": "env-f4-001",
+            "oracle_results": [
+                {
+                    "oracle_id": "AUTH-U-01",
+                    "status": "passed",
+                    "assertions": [
+                        {
+                            "assertion_id": "AUTH-U-01-A1",
+                            "source": "api",
+                            "title": "拒绝路径",
+                            "status": "passed",
+                            "evidence_ref": "evidence/api.json",
+                        }
+                    ],
+                    "evidence": [self._evidence_object("api")],
+                }
+            ],
+        }
+        evaluated = evaluate_oracles(
+            source_document=source,
+            results_document=results,
+            required_ids=["AUTH-U-01"],
+            optional_ids=[],
+            manifest=self.manifest,
+            run_dir=self.run_dir,
+        )
+        self.assertEqual("passed", evaluated["checks"]["AUTH-U-01"]["status"])
 
 
 if __name__ == "__main__":

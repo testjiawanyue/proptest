@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from generators.common import has_code, lines
+from generators.common import has_code, lines, trace_fields
 
 
 class ContractGenerator:
@@ -40,17 +40,20 @@ class ContractGenerator:
                 body = case.get("request_body")
                 setup = lines(case.get("request_setup")) if case.get("request_setup") is not None else []
                 request_headers = lines(case.get("request_headers")) if case.get("request_headers") is not None else []
-                output += [f"test({json.dumps(name)}, async () => {{"]
+                output += [f"test({json.dumps(name)}, async (t) => {{"]
                 output += [f"  {line}" for line in setup]
                 output += [f"  const response = await fetch(new URL({json.dumps(case['path'])}, baseUrl), {{", f"    method: {json.dumps(method)},", "    headers: { 'content-type': 'application/json',"]
                 output += [f"      {line}" for line in request_headers]
                 output.append("    },")
                 if body is not None:
                     output.append(f"    body: JSON.stringify({json.dumps(body, ensure_ascii=False)}),")
+                elif case.get("request_body_code"):
+                    output.append(f"    body: JSON.stringify({case['request_body_code']}),")
                 output += ["  });", f"  assert.equal(response.status, {int(case['expected_status'])});"]
-                if case.get("response_json"):
+                assertion_text = "\n".join(assertions)
+                if case.get("response_json") or "actual" in assertion_text:
                     output.append("  const actual = await response.json();")
-                    output += [f"  {line}" for line in assertions]
+                output += [f"  {line}" for line in assertions]
                 output += ["});", ""]
                 status = "generated"
             statuses.append(_case_status(case, status, index))
@@ -70,7 +73,7 @@ def _validate_case_ids(cases: list[Any]) -> None:
 
 
 def _case_status(case: dict[str, Any], status: str, index: int) -> dict[str, Any]:
-    return {"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": str(case.get("title") or case["id"]), "status": status, "index": index}
+    return {"id": str(case["id"]), "requirement_ids": case["requirement_ids"], "title": str(case.get("title") or case["id"]), "status": status, "index": index, **trace_fields(case)}
 
 
 GENERATOR = ContractGenerator()

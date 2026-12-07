@@ -1,0 +1,179 @@
+version: 1
+id: product-list
+name: 产品列表
+status: configured-not-verified
+owner_roles:
+  business: 业务负责人
+  development: 开发负责人
+  quality: 质量负责人
+  security: 安全接口人
+  release: 发布负责人
+
+guard_features:
+  - FEAT-08-product
+
+features:
+  - id: FEAT-08-product
+    name: 产品列表与详情
+    spec: ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/spec.md
+    validation: ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/validation.md
+
+path_rules:
+  backend:
+    - ../../../prop_new/ruoyi-prop/src/main/java/com/ruoyi/prop/production/**
+    - ../../../prop_new/ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropProductionController.java
+  frontend:
+    - ../../../prop_new/ruoyi-ui/src/views/prop/product/**
+    - ../../../prop_new/ruoyi-ui/src/api/prop/production.js
+  sql:
+    - ../../../prop_new/sql/**
+  tests:
+    - ../../../prop_new/ruoyi-prop/src/test/java/com/ruoyi/prop/production/**
+    - ../../../prop_new/ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropProductionControllerPagingTest.java
+    - ../../../prop_new/ruoyi-ui/tests/prop-production.test.mjs
+    - ../../../prop_new/ruoyi-ui/tests/prop-production-pages.test.mjs
+    - ../../../prop_new/ruoyi-ui/tests/production-presentation.test.mjs
+  docs:
+    - ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/**
+
+default_risk:
+  product_delete: P0
+  product_detail: P1
+  list_query: P2
+  list_display: P2
+  documentation: P3
+
+risk_keywords:
+  P0:
+    - delete
+    - 删除
+    - transaction
+    - 并发
+    - permission
+    - 权限
+  P1:
+    - detail
+    - 详情
+    - storage-path
+    - 资料存放路径
+  P2:
+    - list
+    - 列表
+    - 查询
+    - 分页
+  P3:
+    - docs
+    - 文档
+
+layers:
+  P0: [L0, L1, L2, L3, L4, L5]
+  P1: [L0, L1, L2, L3, L4]
+  P2: [L0, L1, L4-lite]
+  P3: [L0-lite]
+
+oracles:
+  source: ../oracles/product-list-oracles.json
+  required_ids: [PRD-LIST-01, PRD-DETAIL-01, PRD-DELETE-01, PRD-AUTH-01]
+  additional_candidates:
+    - id: PRD-PAGE-01
+      title: 分页、条数切换和筛选组合的集合稳定
+      risk: P2
+    - id: PRD-SORT-01
+      title: 入库时间倒序与同时间身份倒序在分页前后一致
+      risk: P2
+    - id: PRD-RETURN-01
+      title: 详情返回恢复查询模式、筛选、条数和页码
+      risk: P2
+
+account_matrix:
+  - role: product-admin
+    account: admin
+    expected: allow-all-product-menu-actions
+  - role: no-permission
+    account: admin1
+    expected: deny-all-product-menu-actions
+
+manual_acceptance:
+  physical_print: false
+  physical_print_status: not-applicable
+  visual_check: true
+  business_signoff: true
+  required_fields:
+    - operator
+    - checked_at
+    - result
+    - evidence_path
+
+deferred_validations:
+  - id: D-PRD-001
+    title: 删除与部件绑定并发竞争
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前只验证单线程删除的阻断与历史保留；删除与绑定/出货并发交错的实际数据库行为在真实场景确认。
+  - id: D-PRD-002
+    title: 大数据量分页性能与排序稳定性
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: false
+    note: 当前只验证功能正确性与分页集合一致；万级数据下的响应时间和索引执行计划不在本次范围。
+
+evidence_requirements:
+  ui: screenshot-and-trace
+  api: request-response-and-status
+  db: readonly-query-result-before-after
+  files: build-artifact-path-and-hash
+  permissions: matrix-result-and-side-effect-check
+  manual: signed-record-with-role-and-time
+
+stage3:
+  profile: ../profiles/product-list-stage3.yaml
+  unit_tests_stage: F4
+  pr_review:
+    semgrep_required: true
+    external_review_required: false
+    external_review_providers: [coderabbit, cnb-codebuddy]
+    coderabbit_cli_optional: true
+    cnb_codebuddy_platform_optional: true
+  evidence_contract:
+    require_pr_metadata: true
+    require_requirement_traceability: true
+    require_human_self_review: true
+
+stage4:
+  profile: ../profiles/product-list-stage4.yaml
+  codeql_location: local-windows-cli
+  cnb_online_build: false
+  review_checklist_required: true
+  g3_decision_required: true
+  evidence_contract:
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_license_confirmation: true
+
+f4:
+  profile: ../profiles/product-list-f4.yaml
+  test_manifest: ../f4/product-list-test-manifest.json
+  oracle_source: ../oracles/product-list-oracles.json
+  required_oracle_ids: [PRD-LIST-01, PRD-DETAIL-01, PRD-DELETE-01, PRD-AUTH-01]
+  optional_oracle_ids:
+    - PRD-PAGE-01
+    - PRD-SORT-01
+    - PRD-RETURN-01
+  evidence_contract:
+    require_g3_pass: true
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_current_environment: true
+    require_account_matrix: true
+    require_readonly_database: true
+    require_current_oracle_evidence: true
+    require_business_and_quality_signoff: true
+    allow_historical_evidence_as_current: false
+
+source_assets:
+  legacy_oracles: ../oracles/product-list-oracles.json
+  requirement_spec: ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/spec.md
+  requirement_validation: ../../../spec/spec10-28/spec/docs/features/FEAT-08-product/validation.md
+  environment_fingerprint: ../environments/2026-11-23-environment-fingerprint.json
+  responsibility: ../ownership.yaml

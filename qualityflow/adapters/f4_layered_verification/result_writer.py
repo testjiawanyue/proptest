@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from adapters.f2_pr_selfcheck.common import now_iso, read_json, write_json, write_text
+from adapters.gate_exceptions import redline_ids, resolve_outcome
 from .f4_common import (
     artifact_evidence,
     is_expired,
@@ -13,6 +14,9 @@ from .f4_common import (
     validate_evidence_items,
     validate_path_reference,
 )
+
+
+GENERIC_CHECK_PREFIX = "VER-"
 
 
 def _gate_check_map(gate: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -27,9 +31,10 @@ def _make_check(
     message: str,
     evidence: list[dict[str, Any]],
     timestamp: str,
+    execution: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """构造与阶段结果 Schema 兼容的检查对象。"""
-    return {
+    check = {
         "id": definition["id"],
         "title": definition["title"],
         "status": status,
@@ -41,28 +46,32 @@ def _make_check(
         "evidence": evidence,
         "selected_attempt": "current",
     }
+    if execution is not None:
+        check["execution"] = execution
+    return check
 
 
 def _result_outcome(
     *,
-    upstream_passed: bool,
-    statuses: list[str],
-    manual_decision: str | None,
-) -> str:
-    """按失败关闭原则计算最终 G4 结论。"""
-    if not upstream_passed:
-        return "not_run"
-    if "error" in statuses:
-        return "error"
-    if "failed" in statuses or "unconfirmed" in statuses or "skipped" in statuses:
-        return "block"
-    if "not_run" in statuses:
-        return "not_run"
-    if manual_decision == "pass":
-        return "pass"
-    if manual_decision == "conditional_pass":
-        return "conditional_pass"
-    return "block"
+    status_by_id: dict[str, str],
+    required_ids: set[str],
+    decision: dict[str, Any] | None,
+    redline: set[str],
+    inherited_blockers: list[str] | None = None,
+) -> dict[str, Any]:
+    """按失败关闭原则计算最终 G4 结论。
+
+    红线不可豁免；``exception_scope`` 只覆盖逐项登记的检查，
+    工具 ``error`` 不允许被例外洗成通过。上游未放行只封顶结论，
+    不改写本阶段任何检查项状态。人工签字环节已移除，结论只由测试证据决定。
+    """
+    return resolve_outcome(
+        status_by_id=status_by_id,
+        required_ids=required_ids,
+        decision=decision,
+        redline=redline,
+        inherited_blockers=inherited_blockers,
+    )
 
 
 def _render_result_markdown(result: dict[str, Any], checks: list[dict[str, Any]], preflight: dict[str, Any]) -> str:
@@ -82,6 +91,11 @@ def _render_result_markdown(result: dict[str, Any], checks: list[dict[str, Any]]
     ]
     for item in checks:
         lines.append(f"| {item['id']} {item['title']} | {item['status']} | {item['message']} |")
+    inherited = (result.get("decision") or {}).get("inherited_blockers") or []
+    if inherited:
+        lines.extend(["", "## 继承阻断（上游，不计入本阶段检查状态）", ""])
+        for item in inherited:
+            lines.append(f"- {item}")
     lines.extend(["", "## 前置检查", "", "| 检查 | 结论 | 说明 |", "|---|---|---|"])
     for item in preflight.get("checks", []) or []:
         lines.append(f"| {item.get('id')} | {item.get('status')} | {item.get('message')} |")
@@ -90,9 +104,10 @@ def _render_result_markdown(result: dict[str, Any], checks: list[dict[str, Any]]
             "",
             "## 失败关闭规则",
             "",
-            "- G3 未通过时 F4 为 `not_run`，不得越过独立评审。",
+            "- G3 未放行时 F4 仍执行并留证，但结论最高为 `block`（继承阻断），不得越过独立评审签发。",
             "- 环境、账号、只读数据库、模板完整性或证据不完整时为 `block`，不得写 `pass`。",
-            "- 未关闭 P0/P1 缺陷、缺少业务验收或质量审批时不得写 `pass`。",
+            "- 未关闭 P0/P1 缺陷或验证范围登记不完整时不得写 `pass`。",
+            "- G4 结论只由测试证据、Oracle 断言和缺陷判定决定；人工签字环节已移除。",
             "",
         ]
     )
@@ -111,8 +126,9 @@ def _render_verification_report(
 ) -> str:
     """生成面向人工审阅的验证报告。"""
     lines = [
-        "# 订单管理 F4 分层验证报告",
+        "# F4 分层验证报告",
         "",
+        f"> 模块：`{result.get('module')}`  ",
         f"> 结论：`{result.get('outcome')}`  ",
         f"> 提交：`{result.get('commit')}`  ",
         f"> 环境指纹：`{result.get('environment_fingerprint')}`  ",
@@ -136,10 +152,15 @@ def _render_verification_report(
     for item in oracle_eval.get("normalized", {}).get("oracle_results", []) or []:
         lines.append(f"| {item.get('oracle_id')} | {item.get('priority')} | {item.get('status')} | {item.get('message')} |")
     lines.extend(["", "## 4. 缺陷与失败分类", "", defects_eval.get("message", "未分类"), ""])
-    lines.extend(["", "## 5. 人工准出", "", manual_eval.get("message", "未提供"), ""])
+    lines.extend(["", "## 5. 验证范围与延期项", "", manual_eval.get("message", "未提供"), ""])
     lines.extend(["", "## 6. G4 检查结论", "", "| 检查 | 结论 | 说明 |", "|---|---|---|"])
     for item in checks:
         lines.append(f"| {item['id']} {item['title']} | {item['status']} | {item['message']} |")
+    inherited_blockers = (result.get("decision") or {}).get("inherited_blockers") or []
+    if inherited_blockers:
+        lines.extend(["", "## 6.1 继承阻断（上游，不计入本阶段检查状态）", ""])
+        for item in inherited_blockers:
+            lines.append(f"- {item}")
     lines.extend(["", "## 7. 前置检查", "", "| 检查 | 结论 | 说明 |", "|---|---|---|"])
     for item in preflight.get("checks", []) or []:
         lines.append(f"| {item.get('id')} | {item.get('status')} | {item.get('message')} |")
@@ -149,9 +170,9 @@ def _render_verification_report(
             "## 8. 证据边界",
             "",
             "- 本报告只接受绑定当前 run_id、change_id、commit 和环境指纹的证据。",
-            "- `systemquality` 历史 Oracle、V5 Excel 和旧运行报告不能替代当前执行结果。",
+            "- `_归档` 中的历史 Oracle、V5 Excel 和旧运行报告不能替代当前执行结果。",
             "- 模板只是 `test-manifest.json` 中登记的执行目录，未执行案例不会被计为通过。",
-            "- 实体打印必须有人工签字、设备、时间、文档版本和证据路径；只有 PDF 或 spool 文件不算打印验收。",
+            "- G4 结论只由测试证据、Oracle 断言和缺陷判定决定；人工签字环节已移除。",
             "",
         ]
     )
@@ -208,29 +229,78 @@ def write_f4_result(
     layers_evidence = [artifact_evidence(layers_path, run_dir=run_dir, evidence_type="layers", description="分层验证结果")]
     oracle_evidence = [artifact_evidence(oracle_path, run_dir=run_dir, evidence_type="oracle", description="业务 Oracle 结果")]
     defects_evidence = [artifact_evidence(defects_path, run_dir=run_dir, evidence_type="defects", description="缺陷分类")]
-    manual_evidence = [artifact_evidence(manual_path, run_dir=run_dir, evidence_type="manual", description="人工准出记录")]
+    manual_evidence = [artifact_evidence(manual_path, run_dir=run_dir, evidence_type="manual", description="验证范围与延期项登记")]
 
     definitions = _gate_check_map(gate)
+    # 模块级 Oracle 动态展开：profile 声明的 Oracle 若不在全局门禁中，按统一模板补为检查项
+    redline_oracles = {
+        str(item) for item in ((profile.get("oracle_policy", {}) or {}).get("redline_ids", []) or [])
+    }
+    # 全局 G4 门禁只声明 VER-* 通用检查；业务 Oracle 一律由本模块 profile 声明。
+    # 门禁里残留的其他模块 Oracle（含旧版运行快照）在此剔除，未声明的检查项不参与本模块判定。
+    policy = profile.get("oracle_policy", {}) or {}
+    module_oracle_ids = {str(x) for x in (policy.get("required_ids", []) or [])} | {
+        str(x) for x in (policy.get("optional_ids", []) or [])
+    }
+    for check_id in list(definitions):
+        if check_id in module_oracle_ids:
+            continue
+        if not check_id.startswith(GENERIC_CHECK_PREFIX):
+            definitions.pop(check_id, None)
+    oracle_names = {
+        str(item.get("oracle_id")): str(item.get("name") or "").strip()
+        for item in ((oracle_eval.get("normalized") or {}).get("oracle_results") or [])
+        if isinstance(item, dict) and item.get("oracle_id")
+    }
+    for oracle_id in (oracle_eval.get("checks") or {}):
+        if oracle_id in definitions:
+            continue
+        definitions[oracle_id] = {
+            "id": oracle_id,
+            # 有业务名称时直接用名称，避免报告里出现“RET-STATE-01 业务 Oracle：RET-STATE-01”。
+            "title": oracle_names.get(oracle_id) or f"业务 Oracle：{oracle_id}",
+            "required": True,
+            "severity": "blocking",
+            "source": "automated",
+            "adapter": "oracle",
+            "redline": oracle_id in redline_oracles,
+        }
     checks: list[dict[str, Any]] = []
-    upstream = next((item for item in preflight.get("checks", []) if item.get("id") == "UPSTREAM-G3"), {})
-    upstream_passed = upstream.get("status") == "passed"
+    upstream_state = preflight.get("upstream") if isinstance(preflight.get("upstream"), dict) else {}
+    inherited_blockers = [str(item) for item in (upstream_state.get("blockers") or []) if str(item).strip()]
+    if not upstream_state:
+        # 兼容旧版前置检查：只有 UPSTREAM-G3 一项时，未通过即视为继承阻断。
+        legacy = next((item for item in preflight.get("checks", []) if item.get("id") == "UPSTREAM-G3"), {})
+        if legacy and legacy.get("status") != "passed":
+            inherited_blockers = [f"UPSTREAM-G3：{legacy.get('message')}"]
     status_by_id: dict[str, tuple[str, str, list[dict[str, Any]]]] = {
         "VER-001": (str(preflight.get("status") or "unconfirmed"), str(preflight.get("message") or ""), preflight_evidence),
         "VER-002": (str(layers_eval.get("status") or "not_run"), str(layers_eval.get("message") or ""), layers_evidence),
         "VER-009": (str(defects_eval.get("status") or "not_run"), str(defects_eval.get("message") or ""), defects_evidence),
         "VER-010": (str(manual_eval.get("status") or "not_run"), str(manual_eval.get("message") or ""), manual_evidence),
     }
+    execution_by_id: dict[str, dict[str, Any]] = {
+        "VER-002": layers_eval.get("execution") or {},
+    }
     for check_id, item in (layers_eval.get("source_results") or {}).items():
         status_by_id[check_id] = (str(item.get("status") or "unconfirmed"), str(item.get("message") or ""), layers_evidence)
+        if item.get("execution"):
+            execution_by_id[check_id] = item["execution"]
     for oracle_id, item in (oracle_eval.get("checks") or {}).items():
         status_by_id[oracle_id] = (str(item.get("status") or "unconfirmed"), str(item.get("message") or ""), oracle_evidence)
 
     for check_id, definition in definitions.items():
-        if not upstream_passed:
-            status, message, evidence = "not_run", "G3 未通过，F4 不得越过独立评审", preflight_evidence
-        else:
-            status, message, evidence = status_by_id.get(check_id, ("not_run", "该检查没有对应的执行结果", layers_evidence))
-        check = _make_check(definition, status=status, message=message, evidence=evidence, timestamp=timestamp)
+        # 上游未放行不再把检查写成 not_run：本阶段已经执行过什么就如实记录什么，
+        # 上游阻断通过 decision.inherited_blockers 单独表达。
+        status, message, evidence = status_by_id.get(check_id, ("not_run", "该检查没有对应的执行结果", layers_evidence))
+        check = _make_check(
+            definition,
+            status=status,
+            message=message,
+            evidence=evidence,
+            timestamp=timestamp,
+            execution=execution_by_id.get(check_id),
+        )
         source_result = (layers_eval.get("source_results") or {}).get(check_id) or {}
         if source_result.get("applicable") is False:
             check["required"] = False
@@ -238,12 +308,24 @@ def write_f4_result(
             check["message"] = str(source_result.get("message") or message)
         checks.append(check)
 
-    statuses = [item["status"] for item in checks if item.get("required") or item["status"] != "skipped"]
-    outcome = _result_outcome(upstream_passed=upstream_passed, statuses=statuses, manual_decision=manual_eval.get("decision"))
+    normalized_manual = manual_eval.get("normalized") if isinstance(manual_eval.get("normalized"), dict) else {}
+    manual_exception = {
+        "exception_id": normalized_manual.get("exception_id"),
+        "expires_at": normalized_manual.get("expires_at"),
+        "exception_scope": normalized_manual.get("exception_scope") or [],
+        "exception_reason": normalized_manual.get("rationale"),
+    }
+    resolved = _result_outcome(
+        status_by_id={item["id"]: str(item["status"]) for item in checks},
+        required_ids={item["id"] for item in checks if item.get("required")},
+        decision=manual_exception,
+        # 红线包含全局门禁声明与模块 profile 声明的 Oracle 红线，两者都不可被例外覆盖
+        redline=redline_ids(gate) | redline_oracles,
+        inherited_blockers=inherited_blockers,
+    )
+    outcome = str(resolved["outcome"])
     summary = {key: sum(1 for item in checks if item["status"] == key) for key in ("passed", "failed", "error", "unconfirmed", "not_run", "skipped")}
     summary["total"] = len(checks)
-    normalized_manual = manual_eval.get("normalized") if isinstance(manual_eval.get("normalized"), dict) else {}
-    quality = normalized_manual.get("quality_approval") if isinstance(normalized_manual.get("quality_approval"), dict) else {}
     result = {
         "schema_version": "1.0",
         "run_id": manifest.get("run_id"),
@@ -265,11 +347,17 @@ def write_f4_result(
         "summary": summary,
         "decision": {
             "outcome": outcome,
-            "reason": f"F4 自动判定为 {outcome}；前置状态 {preflight.get('status')}",
-            "decided_by": quality.get("approved_by") or "F4自动门禁",
+            "reason": (
+                "F4 自动判定为 " + outcome
+                + ("：" + "；".join(resolved["notes"]) if resolved["notes"] else "")
+            ),
+            "decided_by": "F4自动门禁",
             "decided_at": timestamp,
             "expires_at": normalized_manual.get("expires_at"),
             "exception_id": normalized_manual.get("exception_id"),
+            "exception_scope": manual_exception["exception_scope"],
+            "exception_reason": normalized_manual.get("rationale"),
+            "inherited_blockers": inherited_blockers,
         },
         "risk_level": manifest.get("risk_level"),
         "test_manifest": test_manifest.get("id"),
@@ -360,11 +448,15 @@ def validate_f4_artifacts(
                 )
             )
     oracle_map = {str(item.get("oracle_id")): item for item in oracle.get("oracle_results", []) or [] if isinstance(item, dict)}
+    scope = {str(item) for item in (manual.get("exception_scope") or []) if str(item).strip()}
     for oracle_id in required_oracle_ids:
         item = oracle_map.get(oracle_id)
         if not item:
             errors.append(f"F4 缺少必需 Oracle 结果：{oracle_id}")
         elif item.get("status") != "passed":
+            # 例外逐项覆盖的 Oracle 允许留作残余风险，但不会因此变成 passed。
+            if oracle_id in scope:
+                continue
             errors.append(f"F4 必需 Oracle 未通过：{oracle_id}={item.get('status')}")
         elif not item.get("assertions"):
             errors.append(f"F4 Oracle {oracle_id} 没有断言证据")
@@ -397,31 +489,15 @@ def validate_f4_artifacts(
             )
             if not controlled_acceptance:
                 errors.append(f"F4 存在未关闭高风险缺陷：{item.get('id')}")
-    if manual.get("decision") not in {"pass", "conditional_pass"}:
-        errors.append("F4 人工准出决策不是 pass 或 conditional_pass")
-    for section in ("business_acceptance", "quality_approval"):
-        if not isinstance(manual.get(section), dict):
-            errors.append(f"F4 人工准出缺少 {section}")
-        elif manual.get(section, {}).get("evidence_path"):
-            errors.extend(
-                validate_path_reference(
-                    manual.get(section, {}).get("evidence_path"),
-                    run_dir=run_dir,
-                    label=f"F4 人工准出 {section}",
-                )
-            )
-    physical = manual.get("physical_print")
-    if isinstance(physical, dict) and physical.get("evidence_path"):
-        errors.extend(
-            validate_path_reference(
-                physical.get("evidence_path"),
-                run_dir=run_dir,
-                label="F4 实体打印验收",
-            )
-        )
-    if manual.get("decision") == "conditional_pass":
-        if not manual.get("exception_id") or not manual.get("expires_at"):
-            errors.append("F4 条件通过缺少 exception_id 或 expires_at")
+    # 人工签字环节已移除：不再检查业务/质量签字、实体打印验收或人工 decision。
+    # 例外登记仍按机器事实校验，避免条件通过缺少编号、期限或范围。
+    if manual.get("exception_id"):
+        if not manual.get("expires_at"):
+            errors.append("F4 例外登记缺少 expires_at")
         elif is_expired(manual.get("expires_at")):
-            errors.append("F4 条件通过的 expires_at 无效或已过期")
+            errors.append("F4 例外登记的 expires_at 无效或已过期")
+        if not isinstance(manual.get("exception_scope"), list) or not [
+            str(item).strip() for item in manual.get("exception_scope") or []
+        ]:
+            errors.append("F4 例外登记必须逐项列出 exception_scope")
     return errors

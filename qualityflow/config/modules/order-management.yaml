@@ -9,6 +9,11 @@ owner_roles:
   security: 安全接口人
   release: 发布负责人
 
+guard_features:
+  - FEAT-10-order
+  - FEAT-11-shipment
+  - FEAT-19-order-batch-print
+
 features:
   - id: FEAT-10-order
     name: 订单管理
@@ -86,7 +91,7 @@ layers:
   P3: [L0-lite]
 
 oracles:
-  source: ../../../systemquality/oracles/order-shipment-oracles.json
+  source: ../oracles/order-shipment-oracles.json
   required_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
   additional_candidates:
     - id: ORD-CARRIER-01
@@ -175,7 +180,7 @@ stage4:
 f4:
   profile: ../profiles/order-f4-layered-verification.yaml
   test_manifest: ../f4/order-test-manifest.json
-  oracle_source: ../../../systemquality/oracles/order-shipment-oracles.json
+  oracle_source: ../oracles/order-shipment-oracles.json
   required_oracle_ids: [ORD-STATE-01, ORD-DATA-01, ORD-FILE-01, ORD-AUTH-01]
   optional_oracle_ids:
     - ORD-CARRIER-01
@@ -195,8 +200,8 @@ f4:
     allow_historical_evidence_as_current: false
 
 source_assets:
-  legacy_gate_config: ../../../systemquality/quality-gates.json
-  legacy_oracles: ../../../systemquality/oracles/order-shipment-oracles.json
-  legacy_g2_report: ../../../systemquality/12-W1-08-G2影子编排与失败分类.md
-  environment_fingerprint: ../../../systemquality/environments/2026-11-23-environment-fingerprint.json
-  responsibility: ../../../systemquality/00-责任人与审批台账.md
+  legacy_gate_config: ../legacy/quality-gates.json
+  legacy_oracles: ../oracles/order-shipment-oracles.json
+  legacy_g2_report: ../legacy/12-W1-08-G2影子编排与失败分类.md
+  environment_fingerprint: ../environments/2026-11-23-environment-fingerprint.json
+  responsibility: ../ownership.yaml

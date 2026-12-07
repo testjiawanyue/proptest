@@ -1,0 +1,304 @@
+{
+  "version": "1.0",
+  "id": "product-list-f4-test-manifest-v1",
+  "module": "product-list",
+  "generated_at": "2026-12-02",
+  "source_status": "partially-implemented",
+  "note": "L2/L4 已由 scripts/product/verify-product-f4.ts 实现并真跑；L0/L1/L3/L5 仍未实现，必须在 F4 前补齐或登记例外。",
+  "cases": [
+    {
+      "case_id": "PRD-L0-001",
+      "title": "后端与前端构建、Lint、类型检查产物",
+      "layer": "L0",
+      "risk_ids": [
+        "RISK-PRD-BUILD"
+      ],
+      "oracle_ids": [],
+      "runner": "qualityflow-artifact",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "file"
+      ],
+      "evidence_contract": "引用同一运行 F2/G2、F3/G3 当前提交构建产物",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L0-LITE-001",
+      "title": "P2/P3 变更基础构建、静态产物和追溯检查",
+      "layer": "L0-lite",
+      "risk_ids": [
+        "RISK-PRD-BUILD"
+      ],
+      "oracle_ids": [],
+      "runner": "qualityflow-artifact",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "file"
+      ],
+      "evidence_contract": "引用当前提交的构建、静态检查、F2/G2 和 F3/G3 产物摘要",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L1-001",
+      "title": "产品列表查询与详情服务单元测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-PRD-QUERY",
+        "RISK-PRD-DETAIL"
+      ],
+      "oracle_ids": [
+        "PRD-LIST-01",
+        "PRD-DETAIL-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-prop",
+        "-Dtest=PropProductionServiceImplTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit"
+      ],
+      "evidence_contract": "JUnit XML + 测试命令日志 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L1-002",
+      "title": "产品 Mapper 查询契约单元测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-PRD-QUERY"
+      ],
+      "oracle_ids": [
+        "PRD-LIST-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-prop",
+        "-Dtest=PropProductionMapperContractTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit",
+        "db"
+      ],
+      "evidence_contract": "JUnit XML + 查询参数与结果集断言 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L1-003",
+      "title": "产品控制器分页与参数边界测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-PRD-PAGE"
+      ],
+      "oracle_ids": [
+        "PRD-LIST-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-admin",
+        "-Dtest=PropProductionControllerPagingTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit"
+      ],
+      "evidence_contract": "JUnit XML + 分页参数与 total 断言 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L1-004",
+      "title": "前端产品页展示与状态测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-PRD-DISPLAY"
+      ],
+      "oracle_ids": [
+        "PRD-LIST-01"
+      ],
+      "runner": "node-test",
+      "command": [
+        "node",
+        "--test",
+        "tests/prop-production.test.mjs",
+        "tests/prop-production-pages.test.mjs",
+        "tests/production-presentation.test.mjs"
+      ],
+      "cwd": "E:\\proptest\\prop_new\\ruoyi-ui",
+      "required_evidence": [
+        "node-test"
+      ],
+      "evidence_contract": "Node test TAP 输出 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "PRD-L2-001",
+      "title": "产品列表查询与筛选主流程契约",
+      "layer": "L2",
+      "risk_ids": [
+        "RISK-PRD-QUERY"
+      ],
+      "oracle_ids": [
+        "PRD-LIST-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/product/verify-product-f4.ts"
+      ],
+      "cwd": "E://proptest//auto-explore",
+      "required_evidence": [
+        "ui",
+        "api"
+      ],
+      "evidence_contract": "已由 verify-product-f4.ts 覆盖列表默认视图、阶段筛选、范围、单件、分页接口断言；UI 交互类断言仍为 unconfirmed。",
+      "enabled": true,
+      "execution_status": "implemented"
+    },
+    {
+      "case_id": "PRD-L3-001",
+      "title": "详情返回上下文恢复与筛选组合回归",
+      "layer": "L3",
+      "risk_ids": [
+        "RISK-PRD-DETAIL"
+      ],
+      "oracle_ids": [
+        "PRD-DETAIL-01",
+        "PRD-RETURN-01"
+      ],
+      "runner": "manual",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "ui",
+        "api"
+      ],
+      "evidence_contract": "需补自动化脚本；人工执行时须留存进入详情前后的筛选、条数、页码截图与响应。缺少证据记 unconfirmed。",
+      "enabled": true,
+      "execution_status": "not-implemented"
+    },
+    {
+      "case_id": "PRD-L4-001",
+      "title": "列表到详情到删除闭环业务事实",
+      "layer": "L4",
+      "risk_ids": [
+        "RISK-PRD-DELETE",
+        "RISK-PRD-DETAIL"
+      ],
+      "oracle_ids": [
+        "PRD-DELETE-01",
+        "PRD-DETAIL-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/product/verify-product-f4.ts"
+      ],
+      "cwd": "E://proptest//auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "evidence_contract": "已由 verify-product-f4.ts 覆盖列表→详情→删除闭环的 API/DB/UI 证据；质检、出货阻断与重新入库夹具未构造。",
+      "enabled": true,
+      "execution_status": "implemented"
+    },
+    {
+      "case_id": "PRD-L4-002",
+      "title": "admin 与 admin1 产品菜单权限和拒绝副作用",
+      "layer": "L4",
+      "risk_ids": [
+        "RISK-PRD-AUTH"
+      ],
+      "oracle_ids": [
+        "PRD-AUTH-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/product/verify-product-f4.ts"
+      ],
+      "cwd": "E://proptest//auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "permission"
+      ],
+      "evidence_contract": "已由 verify-product-f4.ts 覆盖未登录拒绝与 admin 允许；admin1 实际含 prop:product:page，拒绝路径不可达。",
+      "enabled": true,
+      "execution_status": "implemented"
+    },
+    {
+      "case_id": "PRD-L4-LITE-001",
+      "title": "P2 变更页面、接口和权限冒烟",
+      "layer": "L4-lite",
+      "risk_ids": [
+        "RISK-PRD-QUERY",
+        "RISK-PRD-AUTH"
+      ],
+      "oracle_ids": [
+        "PRD-AUTH-01",
+        "PRD-LIST-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/product/verify-product-f4.ts"
+      ],
+      "cwd": "E://proptest//auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "permission"
+      ],
+      "evidence_contract": "P0 变更按全层执行，L4-lite 由 L4 结果覆盖。",
+      "enabled": true,
+      "execution_status": "implemented"
+    },
+    {
+      "case_id": "PRD-L5-001",
+      "title": "删除与部件绑定并发、重复删除幂等",
+      "layer": "L5",
+      "risk_ids": [
+        "RISK-PRD-CONCURRENCY"
+      ],
+      "oracle_ids": [
+        "PRD-DELETE-01"
+      ],
+      "runner": "manual",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "api",
+        "db",
+        "concurrency"
+      ],
+      "evidence_contract": "需补并发脚本；人工执行时须留存并发删除/绑定时序、最终一致状态和无部分写入证据。按 D-PRD-001 延期，缺少证据记 unconfirmed。",
+      "enabled": true,
+      "execution_status": "not-implemented"
+    }
+  ]
+}

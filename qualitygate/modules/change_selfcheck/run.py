@@ -35,7 +35,15 @@ def write_json(path: Path, value: Any) -> None:
 
 
 def git(repo: Path, *args: str) -> str:
-    proc = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # 保持中文、日文等非 ASCII 路径为 UTF-8 原文，避免 Git 八进制转义影响路径匹配和证据可读性。
+    proc = subprocess.run(
+        ["git", "-c", "core.quotePath=false", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     if proc.returncode:
         raise RuntimeError(f"git {' '.join(args)} 失败：{proc.stderr.strip()}")
     return proc.stdout.strip()
@@ -52,7 +60,7 @@ def changed_files(repo: Path, base: str, head: str | None, mode: str) -> list[st
 
 def fingerprint(repo: Path, base: str) -> str:
     digest = hashlib.sha256()
-    diff = subprocess.run(["git", "diff", "--binary", base], cwd=repo, capture_output=True, check=False)
+    diff = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--binary", base], cwd=repo, capture_output=True, check=False)
     if diff.returncode:
         raise RuntimeError("无法计算工作树差异指纹")
     digest.update(b"DIFF\0" + diff.stdout + b"\0UNTRACKED\0")

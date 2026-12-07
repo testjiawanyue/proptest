@@ -1,0 +1,211 @@
+version: 1
+id: return-delivery-note
+name: 返送納品書
+status: configured-not-verified
+owner_roles:
+  business: 业务负责人
+  development: 开发负责人
+  quality: 质量负责人
+  security: 安全接口人
+  release: 发布负责人
+
+guard_features:
+  - FEAT-17-return
+  - FEAT-18-return-batch-print
+
+features:
+  - id: FEAT-17-return
+    name: 返送与受付返回納品書
+    spec: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/spec.md
+    validation: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/validation.md
+  - id: FEAT-18-return-batch-print
+    name: 返送批量打印
+    spec: ../../../spec/spec10-28/spec/docs/features/FEAT-18-return-batch-print/spec.md
+    validation: ../../../spec/spec10-28/spec/docs/features/FEAT-18-return-batch-print/validation.md
+
+path_rules:
+  backend:
+    - ../../../prop_new/ruoyi-prop/src/main/java/com/ruoyi/prop/returns/**
+    - ../../../prop_new/ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropReturnController.java
+    - ../../../prop_new/ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropReturnDeliveryNoteController.java
+    - ../../../prop_new/ruoyi-admin/src/main/java/com/ruoyi/web/controller/prop/PropReturnWaybillController.java
+  frontend:
+    - ../../../prop_new/ruoyi-ui/src/views/prop/return/**
+    - ../../../prop_new/ruoyi-ui/src/views/prop/return-batch-print/**
+    - ../../../prop_new/ruoyi-ui/src/api/return.js
+    - ../../../prop_new/ruoyi-ui/src/api/deliveryNote.js
+    - ../../../prop_new/ruoyi-ui/src/api/waybill.js
+  sql:
+    - ../../../prop_new/sql/**
+  tests:
+    - ../../../prop_new/ruoyi-prop/src/test/java/com/ruoyi/prop/returns/**
+    - ../../../prop_new/ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropReturnControllerTest.java
+    - ../../../prop_new/ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropReturnDeliveryNoteControllerTest.java
+    - ../../../prop_new/ruoyi-admin/src/test/java/com/ruoyi/web/controller/prop/PropReturnWaybillControllerTest.java
+    - ../../../prop_new/ruoyi-ui/tests/prop-return.test.mjs
+    - ../../../prop_new/ruoyi-ui/tests/return-draft.test.mjs
+  docs:
+    - ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/**
+    - ../../../spec/spec10-28/spec/docs/features/FEAT-18-return-batch-print/**
+
+default_risk:
+  return_state: P0
+  delivery_note_file: P0
+  waybill_file: P0
+  permission: P0
+  batch_print: P1
+  list_and_display: P2
+  documentation: P3
+
+risk_keywords:
+  P0:
+    - permission
+    - return
+    - 返送
+    - 受付返回
+    - 納品書
+    - 纳品书
+    - 面单
+    - waybill
+    - checksum
+    - transaction
+  P1:
+    - batch
+    - 批量打印
+    - 100
+    - export
+    - 导出
+  P2:
+    - list
+    - view
+    - 展示
+  P3:
+    - docs
+    - 文档
+
+layers:
+  P0: [L0, L1, L2, L3, L4, L5]
+  P1: [L0, L1, L2, L3, L4]
+  P2: [L0, L1, L4-lite]
+  P3: [L0-lite]
+
+oracles:
+  source: ../oracles/return-delivery-note-oracles.json
+  required_ids: [RET-STATE-01, RET-DATA-01, RET-FILE-01, RET-AUTH-01]
+  additional_candidates:
+    - id: RET-CARRIER-01
+      title: 返送承运商切换前后准备单与面单状态一致
+      risk: P0
+    - id: RET-LIMIT-01
+      title: 批量返送打印超过上限时有明确提示或拒绝
+      risk: P1
+    - id: RET-DIRECT-ACCESS-01
+      title: 无权限直接访问返送页面和接口的拒绝行为一致
+      risk: P0
+    - id: RET-FILE-FAIL-01
+      title: 納品書生成失败时 UI、API、数据库和文件版本一致
+      risk: P0
+    - id: RET-IDEMPOTENCY-01
+      title: 并发创建返送和重复确认不产生重复或部分写入
+      risk: P0
+
+account_matrix:
+  - role: return-admin
+    account: admin
+    expected: allow-all-return-menu-actions
+  - role: no-permission
+    account: admin1
+    expected: deny-all-return-menu-actions
+
+manual_acceptance:
+  physical_print: true
+  physical_print_status: deferred-not-verified
+  physical_print_validate_in: real-scenario-acceptance
+  visual_check: true
+  business_signoff: true
+  required_fields:
+    - printer_or_device
+    - operator
+    - checked_at
+    - document_version
+    - result
+    - evidence_path
+
+deferred_validations:
+  - id: D-RET-001
+    title: 返送納品書实体打印验收
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前只验证生成文件内容、字段和可打开性；实际出纸、版式、设备与人工签字在真实场景验收。
+  - id: D-RET-002
+    title: 返送批量打印权限语义
+    status: deferred-not-verified
+    validate_in: real-scenario-acceptance
+    formal_pass_blocking: true
+    note: 当前系统只有菜单级权限；批量打印跨功能写接口的权限语义在实际场景确认，不得记为通过。
+
+evidence_requirements:
+  ui: screenshot-and-trace
+  api: request-response-and-status
+  db: readonly-query-result-before-after
+  files: path-sha256-and-structured-fields
+  permissions: matrix-result-and-side-effect-check
+  manual: signed-record-with-role-and-time
+
+stage3:
+  profile: ../profiles/return-delivery-note-stage3.yaml
+  unit_tests_stage: F4
+  pr_review:
+    semgrep_required: true
+    external_review_required: false
+    external_review_providers: [coderabbit, cnb-codebuddy]
+    coderabbit_cli_optional: true
+    cnb_codebuddy_platform_optional: true
+  evidence_contract:
+    require_pr_metadata: true
+    require_requirement_traceability: true
+    require_human_self_review: true
+
+stage4:
+  profile: ../profiles/return-delivery-note-stage4.yaml
+  codeql_location: local-windows-cli
+  cnb_online_build: false
+  review_checklist_required: true
+  g3_decision_required: true
+  evidence_contract:
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_license_confirmation: true
+
+f4:
+  profile: ../profiles/return-delivery-note-f4.yaml
+  test_manifest: ../f4/return-delivery-note-test-manifest.json
+  oracle_source: ../oracles/return-delivery-note-oracles.json
+  required_oracle_ids: [RET-STATE-01, RET-DATA-01, RET-FILE-01, RET-AUTH-01]
+  optional_oracle_ids:
+    - RET-CARRIER-01
+    - RET-LIMIT-01
+    - RET-DIRECT-ACCESS-01
+    - RET-FILE-FAIL-01
+    - RET-IDEMPOTENCY-01
+  evidence_contract:
+    require_g3_pass: true
+    require_current_commit: true
+    require_clean_worktree_for_formal_pass: true
+    require_current_environment: true
+    require_account_matrix: true
+    require_readonly_database: true
+    require_current_oracle_evidence: true
+    require_business_and_quality_signoff: true
+    allow_historical_evidence_as_current: false
+
+source_assets:
+  legacy_oracles: ../oracles/return-delivery-note-oracles.json
+  requirement_spec: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/spec.md
+  requirement_validation: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/validation.md
+  delivery_note_fields: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/delivery-note-fields.md
+  waybill_fields: ../../../spec/spec10-28/spec/docs/features/FEAT-17-return/waybill-fields.md
+  evidence_script: ../../../auto-explore/scripts/returns/verify-return-delivery-note.ts
+  environment_fingerprint: ../environments/2026-11-23-environment-fingerprint.json
+  responsibility: ../ownership.yaml

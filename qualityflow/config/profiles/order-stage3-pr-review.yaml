@@ -1,6 +1,7 @@
 version: 1
 id: order-stage3-pr-review
 module: order-management
+module_label: 订单
 description: 订单管理阶段3 PR提交前自审配置
 mode_default: local-diff
 repository:

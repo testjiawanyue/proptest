@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "requirement-catalog.schema.json",
+  "title": "需求测试点目录",
+  "type": "object",
+  "required": ["schema_version", "project", "module", "status", "requirement_sources", "implementation_sources", "test_points"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project": {"type": "object", "required": ["id"]},
+    "module": {"type": "object", "required": ["id"]},
+    "status": {"enum": ["draft", "approved"]},
+    "approved_by": {"type": "string"},
+    "approved_at": {"type": "string"},
+    "requirement_sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "implementation_sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "existing_test_sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "project_conventions": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "source_roots": {"type": "array", "items": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "purpose": {"type": "string"}}}},
+    "test_points": {"type": "array", "items": {"$ref": "#/$defs/testPoint"}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "kind": {"type": "string"},
+        "path": {"type": "string"},
+        "requirement_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "testPoint": {
+      "type": "object",
+      "required": ["id", "title", "risk_level", "requirement_ids", "expected_results"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "risk_level": {"enum": ["P0", "P1", "P2", "P3"]},
+        "disposition": {"enum": ["automated", "manual", "blocked", "out-of-scope"]},
+        "requirement_ids": {"type": "array", "items": {"type": "string"}},
+        "preconditions": {"type": "array", "items": {"type": "string"}},
+        "inputs": {},
+        "rationale": {"type": "string"},
+        "expected_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description"],
+            "properties": {
+              "id": {"type": "string"},
+              "description": {"type": "string"},
+              "evidence_kind": {"type": "string"}
+            }
+          }
+        },
+        "recommended_layers": {
+          "type": "array",
+          "items": {"enum": ["unit", "contract", "integration", "e2e", "resilience"]}
+        },
+        "verification": {"type": "object"}
+      }
+    }
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "version": "1.0",
+  "id": "return-delivery-note-f4-test-manifest-v1",
+  "module": "return-delivery-note",
+  "generated_at": "2026-12-02",
+  "source_status": "catalog-configured-not-executed",
+  "note": "本清单只是验证目录，不构成执行证据。标记 not-implemented 的用例表示当前没有可自动执行的脚本或人工记录，F4 不得把它们当作已通过。",
+  "cases": [
+    {
+      "case_id": "RET-L0-001",
+      "title": "后端与前端构建、Lint、类型检查产物",
+      "layer": "L0",
+      "risk_ids": [
+        "RISK-RET-BUILD"
+      ],
+      "oracle_ids": [],
+      "runner": "qualityflow-artifact",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "file"
+      ],
+      "evidence_contract": "引用同一运行 F2/G2、F3/G3 当前提交构建产物",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L0-LITE-001",
+      "title": "P2/P3 变更基础构建、静态产物和追溯检查",
+      "layer": "L0-lite",
+      "risk_ids": [
+        "RISK-RET-BUILD"
+      ],
+      "oracle_ids": [],
+      "runner": "qualityflow-artifact",
+      "command": null,
+      "cwd": null,
+      "required_evidence": [
+        "file"
+      ],
+      "evidence_contract": "引用当前提交的构建、静态检查、F2/G2 和 F3/G3 产物摘要",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L1-001",
+      "title": "返送服务与 Mapper 单元测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-RET-STATE",
+        "RISK-RET-DATA"
+      ],
+      "oracle_ids": [
+        "RET-STATE-01",
+        "RET-DATA-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-prop",
+        "-Dtest=ReturnServiceTest,ReturnMapperTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit"
+      ],
+      "evidence_contract": "JUnit XML + 测试命令日志 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L1-002",
+      "title": "返送納品書渲染、模板版本与服务测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-RET-FILE"
+      ],
+      "oracle_ids": [
+        "RET-FILE-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-prop",
+        "-Dtest=DeliveryNoteServiceTest,DeliveryNoteRendererTest,DeliveryNoteV3RendererTest,DeliveryNoteV4RendererTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit",
+        "file"
+      ],
+      "evidence_contract": "JUnit XML、生成文件路径、模板版本和文件摘要",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L1-003",
+      "title": "返送面单与邮件渲染单元测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-RET-FILE"
+      ],
+      "oracle_ids": [
+        "RET-FILE-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-prop",
+        "-Dtest=WaybillServiceTest,WaybillWorkbookWriterTest,ReturnMailRendererTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit",
+        "file"
+      ],
+      "evidence_contract": "JUnit XML、生成 XLSX 文件路径与关键字段",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L1-004",
+      "title": "返送控制器契约单元测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-RET-API",
+        "RISK-RET-AUTH"
+      ],
+      "oracle_ids": [
+        "RET-STATE-01",
+        "RET-AUTH-01"
+      ],
+      "runner": "maven-junit",
+      "command": [
+        "mvn",
+        "-pl",
+        "ruoyi-admin",
+        "-Dtest=PropReturnControllerTest,PropReturnDeliveryNoteControllerTest,PropReturnWaybillControllerTest",
+        "test"
+      ],
+      "cwd": "E:\\proptest\\prop_new",
+      "required_evidence": [
+        "junit"
+      ],
+      "evidence_contract": "JUnit XML + 控制器响应断言 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L1-005",
+      "title": "前端返送页面与草稿状态测试",
+      "layer": "L1",
+      "risk_ids": [
+        "RISK-RET-API",
+        "RISK-RET-STATE"
+      ],
+      "oracle_ids": [
+        "RET-STATE-01"
+      ],
+      "runner": "node-test",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/prop-return.test.mjs",
+        "tests/return-draft.test.mjs"
+      ],
+      "cwd": "E:\\proptest\\prop_new\\ruoyi-ui",
+      "required_evidence": [
+        "node-test"
+      ],
+      "evidence_contract": "Node test TAP 输出 + 当前提交",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L2-001",
+      "title": "受付到返送准备再到确认的主流程契约",
+      "layer": "L2",
+      "risk_ids": [
+        "RISK-RET-STATE",
+        "RISK-RET-DATA"
+      ],
+      "oracle_ids": [
+        "RET-STATE-01",
+        "RET-DATA-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-flow.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "evidence_contract": "runtime-result.json、api-call-log.json、只读 DB 前后快照、页面截图与 trace；执行 QF_CASE_ID=RET-L2-001，任一断言失败必须以非 0 退出。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L3-001",
+      "title": "返送状态流转与跨批次拒绝回归",
+      "layer": "L3",
+      "risk_ids": [
+        "RISK-RET-STATE",
+        "RISK-RET-DATA"
+      ],
+      "oracle_ids": [
+        "RET-DATA-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-flow.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db"
+      ],
+      "evidence_contract": "runtime-result.json、失败请求响应、只读 DB 前后快照、页面截图与 trace；执行 QF_CASE_ID=RET-L3-001。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L4-001",
+      "title": "返送納品書与面单端到端业务事实",
+      "layer": "L4",
+      "risk_ids": [
+        "RISK-RET-STATE",
+        "RISK-RET-FILE"
+      ],
+      "oracle_ids": [
+        "RET-STATE-01",
+        "RET-FILE-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-delivery-note.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "file"
+      ],
+      "evidence_contract": "runtime-result.json、api-call-log.json、只读 DB 快照、可打开的 PDF 与 Sagawa XLSX，以及 pypdf/openpyxl 提取的结构化字段；执行 QF_CASE_ID=RET-L4-001。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L4-002",
+      "title": "admin 与 admin1 返送菜单权限和拒绝副作用",
+      "layer": "L4",
+      "risk_ids": [
+        "RISK-RET-AUTH"
+      ],
+      "oracle_ids": [
+        "RET-AUTH-01",
+        "RET-DIRECT-ACCESS-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-permission.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "permission"
+      ],
+      "evidence_contract": "admin/admin1/未登录权限矩阵、直接路由截图与 trace、PDF/XLSX 拒绝下载、只读 DB 前后计数；执行 QF_CASE_ID=RET-L4-002。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L4-LITE-001",
+      "title": "P2 变更页面、接口和权限冒烟",
+      "layer": "L4-lite",
+      "risk_ids": [
+        "RISK-RET-API",
+        "RISK-RET-AUTH"
+      ],
+      "oracle_ids": [
+        "RET-AUTH-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-permission.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "ui",
+        "api",
+        "db",
+        "permission"
+      ],
+      "evidence_contract": "页面截图与 trace、admin 允许、admin1 拒绝、无副作用计数；执行 QF_CASE_ID=RET-L4-LITE-001。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    },
+    {
+      "case_id": "RET-L5-001",
+      "title": "重复确认、并发创建返送和文件版本竞争",
+      "layer": "L5",
+      "risk_ids": [
+        "RISK-RET-IDEMPOTENCY"
+      ],
+      "oracle_ids": [
+        "RET-IDEMPOTENCY-01",
+        "RET-STATE-01"
+      ],
+      "runner": "tsx-runtime",
+      "command": [
+        "npx",
+        "tsx",
+        "scripts/returns/verify-return-flow.ts"
+      ],
+      "cwd": "E:\\proptest\\auto-explore",
+      "required_evidence": [
+        "api",
+        "db",
+        "concurrency"
+      ],
+      "evidence_contract": "并发请求时序、最终唯一状态、文件/请求/明细计数、无部分写入；执行 QF_CASE_ID=RET-L5-001。",
+      "enabled": true,
+      "execution_status": "configured-not-executed"
+    }
+  ]
+}
